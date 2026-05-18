@@ -5,7 +5,7 @@ export interface DiscordEmbed {
   url: string;
   description: string;
   color: number;
-  timestamp: string;
+  timestamp?: string;
   image?: { url: string };
   author: { name: string; icon_url: string };
   footer: { text: string };
@@ -15,6 +15,27 @@ const ROCKSTAR_GOLD = 0xfcb82a;
 const ROCKSTAR_ICON = 'https://www.rockstargames.com/favicon.ico';
 const MAX_TITLE = 256;
 const MAX_DESCRIPTION = 4000;
+
+function safeIso(raw: string): string | undefined {
+  try {
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return undefined;
+    return d.toISOString();
+  } catch {
+    return undefined;
+  }
+}
+
+function safeHttpUrl(raw: string | null): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const u = new URL(raw);
+    if (u.protocol === 'http:' || u.protocol === 'https:') return raw;
+  } catch {
+    // relative or malformed
+  }
+  return undefined;
+}
 
 export function formatEmbed(article: Article): DiscordEmbed {
   const title = article.title.slice(0, MAX_TITLE);
@@ -31,7 +52,6 @@ export function formatEmbed(article: Article): DiscordEmbed {
     url: article.url,
     description,
     color: ROCKSTAR_GOLD,
-    timestamp: article.publishedAt,
     author: {
       name: 'Rockstar Newswire',
       icon_url: ROCKSTAR_ICON,
@@ -41,9 +61,11 @@ export function formatEmbed(article: Article): DiscordEmbed {
     },
   };
 
-  if (article.imageUrl) {
-    embed.image = { url: article.imageUrl };
-  }
+  const ts = safeIso(article.publishedAt);
+  if (ts) embed.timestamp = ts;
+
+  const imgUrl = safeHttpUrl(article.imageUrl);
+  if (imgUrl) embed.image = { url: imgUrl };
 
   return embed;
 }
