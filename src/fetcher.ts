@@ -12,6 +12,7 @@ export interface Article {
   imageUrl: string | null;
   publishedAt: string;
   tags: string[];
+  breadcrumb?: string;
   sections?: ArticleSection[];
   allImages?: string[];
 }
@@ -20,6 +21,18 @@ const BASE_URL = 'https://www.rockstargames.com';
 const NEWSWIRE_URL = `${BASE_URL}/newswire`;
 
 const BLOCK_RESOURCES = '**/*.{woff,woff2,ttf,mp4,webm}';
+
+// Text that indicates ESRB/ratings boilerplate — skip any element containing these
+const ESRB_SIGNALS = [
+  'blood and gore',
+  'intense violence',
+  'in-game purchases',
+  'users interact',
+  'strong language',
+  'strong sexual content',
+  'use of drugs and alcohol',
+  'mature humor',
+];
 
 async function scrapeListingPage(page: Page): Promise<Article[]> {
   await page.goto(NEWSWIRE_URL, { waitUntil: 'networkidle', timeout: 60000 });
@@ -56,8 +69,6 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
       const headingEl = card.querySelector('h1,h2,h3,h4');
       let title = '';
       if (headingEl) {
-        // Heading may contain category label + date + title concatenated.
-        // Find the longest child text that isn't a date string.
         let best = '';
         headingEl.querySelectorAll('span,a,strong,em,div').forEach((child) => {
           const t = (child.textContent ?? '').trim();
@@ -109,7 +120,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(800);
 
-    const content = await page.evaluate(() => {
+    const content = await page.evaluate((esrbSignals: string[]) => {
       const bodyEl =
         document.querySelector<HTMLElement>('[class*="article-body"]') ??
         document.querySelector<HTMLElement>('[class*="article-content"]') ??
@@ -120,13 +131,23 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
         document.querySelector<HTMLElement>('article') ??
         document.querySelector<HTMLElement>('main');
 
-      if (!bodyEl) return { sections: [] as { image: string | null; text: string }[], allImages: [] as string[] };
+      if (!bodyEl) {
+        return {
+          sections: [] as { image: string | null; text: string }[],
+          allImages: [] as string[],
+          breadcrumb: '',
+        };
+      }
 
-      // Sections: each image in the DOM starts a new section.
-      // Pattern: image → ## header → body paragraphs
       const sections: { image: string | null; text: string }[] = [];
       let currentImage: string | null = null;
       let currentLines: string[] = [];
+      let done = false;
+
+      function isEsrb(text: string): boolean {
+        const lower = text.toLowerCase();
+        return esrbSignals.some((sig) => lower.includes(sig));
+      }
 
       function flushSection() {
         const text = currentLines.join('\n\n').trim();
@@ -159,7 +180,24 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
 
       function walk(el: Element) {
         for (const child of Array.from(el.children)) {
+          if (done) return;
+
           const tag = child.tagName.toLowerCase();
+          const childText = (child.textContent ?? '').trim();
+          const childLower = childText.toLowerCase();
+
+          // Stop at "related story/stories/content" sections
+          if (
+            childLower.includes('related stor') ||
+            childLower === 'related' ||
+            child.getAttribute('class')?.toLowerCase().includes('related')
+          ) {
+            done = true;
+            return;
+          }
+
+          // Skip ESRB ratings boilerplate
+          if (isEsrb(childLower)) continue;
 
           if (tag === 'img') {
             handleImg(child);
@@ -170,21 +208,20 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
             const t = child.textContent?.trim();
             if (t) {
               const level = parseInt(tag[1], 10);
-              currentLines.push(level <= 2 ? `## ${t}` : `### ${t}`);
+              currentLines.push(level <= 2 ? `# ${t}` : `## ${t}`);
             }
           } else if (tag === 'p') {
-            // p may wrap an image (some CMSes do this)
             const img = child.querySelector('img');
             if (img) {
               handleImg(img);
             } else {
               const t = child.textContent?.trim();
-              if (t) currentLines.push(t);
+              if (t && !isEsrb(t.toLowerCase())) currentLines.push(t);
             }
           } else if (tag === 'ul' || tag === 'ol') {
             Array.from(child.querySelectorAll('li')).forEach((li) => {
               const t = li.textContent?.trim();
-              if (t) currentLines.push(`• ${t}`);
+              if (t && !isEsrb(t.toLowerCase())) currentLines.push(`• ${t}`);
             });
           } else if (!['script', 'style', 'noscript', 'nav', 'header', 'footer'].includes(tag)) {
             walk(child);
@@ -195,14 +232,32 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       walk(bodyEl);
       flushSection();
 
+      // Scrape breadcrumb navigation (e.g. "Newswire / GTA Online / Content Updates")
+      let breadcrumb = '';
+      const bcEl =
+        document.querySelector('[class*="breadcrumb"],[class*="Breadcrumb"],[class*="page-path"],[class*="pagePath"]') ??
+        document.querySelector('nav[aria-label*="breadcrumb" i]') ??
+        document.querySelector('nav ol') ??
+        document.querySelector('nav ul');
+
+      if (bcEl) {
+        const links = Array.from(bcEl.querySelectorAll('a'));
+        if (links.length >= 2) {
+          breadcrumb = links
+            .map((a) => a.textContent?.trim())
+            .filter(Boolean)
+            .join(' / ');
+        }
+      }
+
       const allImages: string[] = [];
       bodyEl.querySelectorAll('img').forEach((img) => {
         const src = getImgSrc(img);
         if (src && src.startsWith('http') && !allImages.includes(src)) allImages.push(src);
       });
 
-      return { sections, allImages };
-    });
+      return { sections, allImages, breadcrumb };
+    }, ESRB_SIGNALS);
 
     const articleDate = await page.evaluate(() => {
       const t = document.querySelector<HTMLTimeElement>('time[datetime]');
@@ -211,7 +266,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
 
     const heroImage =
       article.imageUrl ??
-      (content.sections[0]?.image) ??
+      content.sections[0]?.image ??
       content.allImages[0] ??
       null;
 
@@ -219,6 +274,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       ...article,
       publishedAt: articleDate ?? article.publishedAt,
       imageUrl: heroImage,
+      breadcrumb: content.breadcrumb || undefined,
       sections: content.sections,
       allImages: content.allImages,
     };
