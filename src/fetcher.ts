@@ -49,7 +49,26 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
         link;
 
       const headingEl = card.querySelector('h1,h2,h3,h4');
-      const title = (headingEl?.textContent ?? link.textContent ?? '').trim();
+      let title = '';
+      if (headingEl) {
+        // Heading often contains category label + date + title concatenated.
+        // Find the longest child text that isn't a date string.
+        let best = '';
+        headingEl.querySelectorAll('span,a,strong,em,div').forEach((child) => {
+          const t = (child.textContent ?? '').trim();
+          if (/^[A-Z][a-z]+ \d{1,2},?\s*\d{4}$/.test(t)) return; // skip "May 14, 2026"
+          if (t.length > best.length) best = t;
+        });
+        if (best.length >= 10) {
+          title = best;
+        } else {
+          // Strip date patterns as fallback
+          title = (headingEl.textContent ?? '')
+            .replace(/[A-Z][a-z]+ \d{1,2},?\s*\d{4}/g, '')
+            .trim();
+        }
+      }
+      if (!title || title.length < 5) title = (link.textContent ?? '').trim();
       if (!title || title.length < 5) return;
 
       const excerpt = (card.querySelector('p')?.textContent ?? '').trim();

@@ -14,7 +14,7 @@ export interface DiscordEmbed {
 const ROCKSTAR_GOLD = 0xfcb82a;
 const ROCKSTAR_ICON = 'https://www.rockstargames.com/favicon.ico';
 const MAX_TITLE = 256;
-const MAX_DESC = 4000;
+const DISCORD_DESC_LIMIT = 4096;
 
 function safeIso(raw: string): string | undefined {
   try {
@@ -40,17 +40,18 @@ function sanitize(text: string): string {
   return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 }
 
-function truncate(text: string, max: number, readMoreUrl: string): string {
+function truncate(text: string, readMoreUrl: string): string {
   const safe = sanitize(text);
-  if (safe.length <= max) return safe;
-  return `${safe.slice(0, max - 30)}...\n\n[Read more](${readMoreUrl})`;
+  if (safe.length <= DISCORD_DESC_LIMIT) return safe;
+  // Suffix length is URL-dependent; compute exactly so output is always ≤ 4096
+  const suffix = `...\n\n[Read more](${readMoreUrl})`;
+  return `${safe.slice(0, DISCORD_DESC_LIMIT - suffix.length)}${suffix}`;
 }
 
 export function formatArticleEmbeds(article: Article): DiscordEmbed[] {
   const bodyText = article.fullText?.trim() || article.excerpt.trim();
   const description = truncate(
     bodyText || `[View article on Rockstar Newswire](${article.url})`,
-    MAX_DESC,
     article.url,
   );
 
@@ -61,8 +62,10 @@ export function formatArticleEmbeds(article: Article): DiscordEmbed[] {
       // Encode any unsafe characters Discord might reject
       .map((u) => {
         try {
-          const parsed = new URL(u);
-          return parsed.toString();
+          // Decode first to avoid double-encoding, then re-encode any unsafe chars
+          const normalized = encodeURI(decodeURI(u));
+          new URL(normalized); // validate final form
+          return normalized;
         } catch {
           return null;
         }
