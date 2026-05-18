@@ -172,6 +172,30 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
             break;
           }
         }
+
+        // Named selectors failed — use paragraph-LCA heuristic to find the actual article container.
+        // Find the lowest common ancestor of the first substantial paragraphs in the body;
+        // that element is almost certainly the article content div regardless of class names.
+        if (!matchedSelector.includes(' > ')) {
+          const SKIP_LCA = 'nav, header, footer, aside, script, style, noscript';
+          const pCandidates = Array.from(
+            (bodyEl as HTMLElement).querySelectorAll('p'),
+          ).filter((p) => !p.closest(SKIP_LCA) && (p.textContent ?? '').trim().length > 60);
+
+          if (pCandidates.length >= 2) {
+            const targets = pCandidates.slice(0, Math.min(5, pCandidates.length));
+            const rootEl = bodyEl as HTMLElement;
+            let anc: HTMLElement | null = targets[0].parentElement;
+            while (anc && anc !== rootEl) {
+              if (targets.every((p) => anc!.contains(p))) {
+                bodyEl = anc;
+                matchedSelector = `${matchedSelector} > lca(${targets.length}p)`;
+                break;
+              }
+              anc = anc.parentElement;
+            }
+          }
+        }
       }
 
       const sections: { image: string | null; text: string }[] = [];
@@ -213,7 +237,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       }
 
       const safeBody = bodyEl as HTMLElement;
-      const previewText = (safeBody.innerText ?? safeBody.textContent ?? '').slice(0, 200).replace(/\n/g, ' ');
+      const previewText = (safeBody.innerText ?? safeBody.textContent ?? '').slice(0, 500).replace(/\n/g, ' ');
 
       // Flat querySelectorAll approach: finds content regardless of nesting depth.
       // Skip elements inside nav/header/footer/aside via closest().
@@ -245,7 +269,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
             done = true; break;
           }
           const level = parseInt(tag[1], 10);
-          if (childText) currentLines.push(level <= 2 ? `# ${childText}` : `## ${childText}`);
+          if (childText) currentLines.push(level === 1 ? `# ${childText}` : `## ${childText}`);
         } else if (tag === 'img') {
           const src = getImgSrc(el);
           if (src) { flushSection(); currentImage = src; }
