@@ -17,7 +17,6 @@ async function postToWebhook(webhookUrl: string, embeds: DiscordEmbed[]): Promis
 
   if (!response.ok) {
     const body = await response.text();
-    // Log the full payload on failure so we can diagnose the bad field
     console.error('  Failed payload:', payload.slice(0, 3000));
     throw new Error(`Discord webhook ${response.status}: ${body}`);
   }
@@ -25,12 +24,16 @@ async function postToWebhook(webhookUrl: string, embeds: DiscordEmbed[]): Promis
 
 export async function postAllArticles(
   webhookUrl: string,
-  articleEmbeds: Array<{ title: string; embeds: DiscordEmbed[] }>,
+  articleMessages: Array<{ title: string; messages: DiscordEmbed[][] }>,
 ): Promise<void> {
-  for (let i = 0; i < articleEmbeds.length; i++) {
-    if (i > 0) await sleep(RATE_LIMIT_MS);
-    const { title, embeds } = articleEmbeds[i];
-    await postToWebhook(webhookUrl, embeds);
-    console.log(`  Posted: ${title}`);
+  let postCount = 0;
+
+  for (const { title, messages } of articleMessages) {
+    for (let m = 0; m < messages.length; m++) {
+      if (postCount > 0) await sleep(RATE_LIMIT_MS);
+      await postToWebhook(webhookUrl, messages[m]);
+      postCount++;
+    }
+    console.log(`  Posted: ${title} (${messages.length} message${messages.length > 1 ? 's' : ''})`);
   }
 }
