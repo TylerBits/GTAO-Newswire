@@ -116,11 +116,11 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
   try {
     await page.goto(article.url, { waitUntil: 'networkidle', timeout: 40000 });
 
-    // Scroll to trigger lazy-load, then wait for image or heading to confirm render
+    // Scroll to trigger lazy-load, then wait for paragraph content to confirm render
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(1500);
     try {
-      await page.waitForSelector('img, h1, h2', { timeout: 8000 });
+      await page.waitForSelector('main p, article p, [class*="article"] p', { timeout: 12000 });
     } catch { /* ok if timeout — proceed anyway */ }
 
     const content = await page.evaluate((esrbSignals: string[]) => {
@@ -220,8 +220,9 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
           const childText = (child.textContent ?? '').trim();
           const childLower = childText.toLowerCase();
 
-          // Stop ONLY on short heading-like "Related Stories" / "Related Story" text
-          if (ownText.length < 100 && /^related stor/i.test(ownText)) {
+          // Stop only when a HEADING says "Related Stories/Story" — not sidebars or p tags
+          const isHeading = ['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag);
+          if (isHeading && ownText.length < 100 && /^related stor/i.test(ownText)) {
             done = true;
             return;
           }
@@ -269,6 +270,10 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
           }
         }
       }
+
+      // Debug: show first 200 chars so we can diagnose empty-walk issues
+      const previewText = (bodyEl.innerText ?? bodyEl.textContent ?? '').slice(0, 200).replace(/\n/g, ' ');
+      console.log(`  bodyEl preview: "${previewText}"`);
 
       walk(bodyEl);
       flushSection();

@@ -7,9 +7,18 @@ function sleep(ms: number): Promise<void> {
 }
 
 async function postToWebhook(webhookUrl: string, containers: ContainerComponent[]): Promise<void> {
-  const payload = JSON.stringify({ flags: COMPONENTS_V2_FLAG, components: containers });
+  // Ensure API v10 — required for Components V2 (IS_COMPONENTS_V2 flag)
+  const url = webhookUrl.replace(
+    /^(https:\/\/discord(?:app)?\.com\/api\/)(webhooks\/)/,
+    '$1v10/$2',
+  );
+  const payload = JSON.stringify({
+    flags: COMPONENTS_V2_FLAG,
+    username: 'Rockstar Newswire',
+    components: containers,
+  });
 
-  const response = await fetch(webhookUrl, {
+  const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: payload,

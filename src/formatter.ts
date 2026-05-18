@@ -21,7 +21,6 @@ export type SectionComponent = TextComponent | MediaGalleryComponent;
 export interface ContainerComponent {
   type: 17;
   accent_color: number;
-  spoiler: false;
   components: SectionComponent[];
 }
 
@@ -254,7 +253,6 @@ export function formatArticleContainers(article: Article): ContainerComponent[] 
   return [{
     type: 17,
     accent_color: ROCKSTAR_GOLD,
-    spoiler: false,
     components: containerComponents,
   }];
 }
