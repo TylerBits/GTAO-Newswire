@@ -113,26 +113,27 @@ export function formatArticleMessages(article: Article): DiscordEmbed[][] {
 
   for (const section of article.sections ?? []) {
     const imgUrl = normalizeUrl(section.image);
+    const hasText = section.text.trim().length > 0;
 
     if (!headerSet) {
-      // Image embed comes before the header embed so it appears on top
-      if (imgUrl) allEmbeds.push({ color: ROCKSTAR_GOLD, image: { url: imgUrl } });
-      const desc = section.text.trim() ? sectionToDescription(section.text, true) : undefined;
+      // First section: one embed with title metadata + body text + image (at bottom)
       allEmbeds.push({
         color: ROCKSTAR_GOLD,
         author: { name: breadcrumb },
         title,
         url: article.url,
         timestamp,
-        description: desc,
+        description: hasText ? sectionToDescription(section.text, true) : undefined,
+        image: imgUrl ? { url: imgUrl } : undefined,
       });
       headerSet = true;
     } else {
-      if (imgUrl) allEmbeds.push({ color: ROCKSTAR_GOLD, image: { url: imgUrl } });
-      if (section.text.trim()) {
+      // Subsequent sections: one embed per section — text + image together
+      if (hasText || imgUrl) {
         allEmbeds.push({
           color: ROCKSTAR_GOLD,
-          description: sectionToDescription(section.text, false),
+          description: hasText ? sectionToDescription(section.text, false) : undefined,
+          image: imgUrl ? { url: imgUrl } : undefined,
         });
       }
     }
