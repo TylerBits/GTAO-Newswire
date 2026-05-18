@@ -1,4 +1,4 @@
-import type { Article } from './fetcher';
+import type { Article, ArticleSection } from './fetcher';
 
 export interface DiscordEmbed {
   title?: string;
@@ -27,6 +27,20 @@ function safeIso(raw: string): string | undefined {
   }
 }
 
+function formatReadableDate(raw: string): string | null {
+  try {
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return null;
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    return `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  } catch {
+    return null;
+  }
+}
+
 function isHttpUrl(raw: string | null | undefined): raw is string {
   if (!raw) return false;
   try {
@@ -42,7 +56,8 @@ function sanitize(text: string): string {
   return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 }
 
-function normalizeUrl(raw: string): string | null {
+function normalizeUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
   try {
     const normalized = encodeURI(decodeURI(raw));
     new URL(normalized);
@@ -52,7 +67,16 @@ function normalizeUrl(raw: string): string | null {
   }
 }
 
-// Split on double-newline paragraph boundaries; force-split paragraphs > chunkSize
+// Strip "GTA Online" or "Grand Theft Auto Online" category prefix from article titles.
+// These appear as leading text when the heading concatenates category + date + title.
+function cleanTitle(raw: string): string {
+  return raw
+    .replace(/^(GTA Online|Grand Theft Auto Online)\s*[:–\-]?\s*/i, '')
+    .replace(/[A-Z][a-z]+ \d{1,2},?\s*\d{4}\s*/g, '') // strip embedded date strings
+    .trim();
+}
+
+// Split text on paragraph boundaries (double newlines), keeping each chunk ≤ chunkSize.
 function splitTextChunks(text: string, chunkSize: number): string[] {
   if (text.length <= chunkSize) return [text];
 
@@ -67,7 +91,6 @@ function splitTextChunks(text: string, chunkSize: number): string[] {
     } else {
       if (current) chunks.push(current);
       if (para.length > chunkSize) {
-        // Force-split oversized paragraph at chunkSize boundaries
         let rem = para;
         while (rem.length > chunkSize) {
           chunks.push(rem.slice(0, chunkSize));
@@ -90,8 +113,8 @@ function embedCharCount(e: DiscordEmbed): number {
     (e.footer?.text.length ?? 0);
 }
 
-// Group embeds into message batches: ≤10 embeds, ≤6000 total text chars per message.
-// image.url is exempt from the character count per Discord's spec.
+// Pack embeds into message batches: ≤10 embeds and ≤6000 total text chars per message.
+// image.url is exempt from the 6000-char budget per Discord spec.
 function packMessages(embeds: DiscordEmbed[]): DiscordEmbed[][] {
   const messages: DiscordEmbed[][] = [];
   let batch: DiscordEmbed[] = [];
@@ -112,57 +135,98 @@ function packMessages(embeds: DiscordEmbed[]): DiscordEmbed[][] {
   return messages;
 }
 
-// Returns an array of message batches; each batch is one POST to the webhook.
+function buildSectionEmbeds(
+  article: Article,
+  sections: ArticleSection[],
+  title: string,
+  readableDate: string | null,
+  heroImageUrl: string | null,
+): DiscordEmbed[] {
+  const allEmbeds: DiscordEmbed[] = [];
+  let isFirst = true;
+
+  for (const section of sections) {
+    const rawText = sanitize(section.text ?? '');
+    const descParts: string[] = [];
+    if (isFirst && readableDate) descParts.push(`-# ${readableDate}`);
+    if (rawText) descParts.push(rawText);
+
+    const fullDesc = descParts.join('\n\n');
+    const chunks = fullDesc ? splitTextChunks(fullDesc, MAX_EMBED_DESC) : [];
+
+    // Image: use section's own image; first section falls back to hero from listing
+    const sectionImg = normalizeUrl(section.image) ?? (isFirst ? heroImageUrl : null);
+
+    if (chunks.length === 0 && !sectionImg) continue; // nothing to show
+
+    const textChunks = chunks.length > 0 ? chunks : [''];
+
+    textChunks.forEach((chunk, chunkIdx) => {
+      const embed: DiscordEmbed = { color: ROCKSTAR_GOLD };
+
+      if (chunk) embed.description = chunk;
+
+      // Image attached only to first chunk of this section
+      if (chunkIdx === 0 && sectionImg) embed.image = { url: sectionImg };
+
+      if (isFirst && chunkIdx === 0) {
+        embed.title = title;
+        embed.url = article.url;
+        embed.author = { name: 'Rockstar Newswire', icon_url: ROCKSTAR_ICON };
+        embed.footer = { text: 'GTA Online | Rockstar Games' };
+        const ts = safeIso(article.publishedAt);
+        if (ts) embed.timestamp = ts;
+      }
+
+      allEmbeds.push(embed);
+    });
+
+    isFirst = false;
+  }
+
+  return allEmbeds;
+}
+
+// Returns array of message batches; each batch is one POST to the webhook.
 export function formatArticleMessages(article: Article): DiscordEmbed[][] {
-  const bodyText = sanitize(article.fullText?.trim() || article.excerpt.trim());
-  const textChunks = bodyText
-    ? splitTextChunks(bodyText, MAX_EMBED_DESC)
-    : [`[View full article on Rockstar Newswire](${article.url})`];
+  const title = cleanTitle(article.title).slice(0, MAX_TITLE) || article.title.slice(0, MAX_TITLE);
+  const readableDate = formatReadableDate(article.publishedAt);
+  const heroImageUrl = normalizeUrl(article.imageUrl);
 
-  // Collect and deduplicate valid image URLs
-  const uniqueImages = [
-    ...new Set(
-      [article.imageUrl, ...(article.allImages ?? [])]
-        .filter(isHttpUrl)
-        .map(normalizeUrl)
-        .filter((u): u is string => u !== null),
-    ),
-  ];
-  const heroImage = uniqueImages[0] ?? null;
-  const extraImages = uniqueImages.slice(1);
+  const sections = article.sections ?? [];
 
-  // Build text embeds
-  const textEmbeds: DiscordEmbed[] = textChunks.map((chunk, i) => {
-    if (i === 0) {
-      const embed: DiscordEmbed = {
-        title: article.title.slice(0, MAX_TITLE),
-        url: article.url,
-        description: chunk,
-        color: ROCKSTAR_GOLD,
-        author: { name: 'Rockstar Newswire', icon_url: ROCKSTAR_ICON },
-        footer: { text: 'GTA Online | Rockstar Games' },
-      };
-      const ts = safeIso(article.publishedAt);
-      if (ts) embed.timestamp = ts;
-      if (heroImage) embed.image = { url: heroImage };
+  let allEmbeds: DiscordEmbed[];
+
+  if (sections.length > 0) {
+    allEmbeds = buildSectionEmbeds(article, sections, title, readableDate, heroImageUrl);
+  } else {
+    // Fallback: no section data, build a single embed from whatever text we have
+    const bodyText = sanitize(article.allImages ? '' : '');
+    const descParts: string[] = [];
+    if (readableDate) descParts.push(`-# ${readableDate}`);
+    descParts.push(`[View full article on Rockstar Newswire](${article.url})`);
+
+    const chunks = splitTextChunks(descParts.join('\n\n'), MAX_EMBED_DESC);
+    allEmbeds = chunks.map((chunk, i) => {
+      const embed: DiscordEmbed = { description: chunk, color: ROCKSTAR_GOLD };
+      if (i === 0) {
+        embed.title = title;
+        embed.url = article.url;
+        embed.author = { name: 'Rockstar Newswire', icon_url: ROCKSTAR_ICON };
+        embed.footer = { text: 'GTA Online | Rockstar Games' };
+        const ts = safeIso(article.publishedAt);
+        if (ts) embed.timestamp = ts;
+        if (heroImageUrl) embed.image = { url: heroImageUrl };
+      }
       return embed;
-    }
-    // Continuation embeds — no url to avoid Discord deduplication
-    return { description: chunk, color: ROCKSTAR_GOLD };
-  });
+    });
+  }
 
-  // Extra images as standalone embeds (0 text chars, free for the message budget)
-  const imageEmbeds: DiscordEmbed[] = extraImages.map((url) => ({
-    color: ROCKSTAR_GOLD,
-    image: { url },
-  }));
-
-  const allEmbeds = [...textEmbeds, ...imageEmbeds];
   const messages = packMessages(allEmbeds);
 
+  const withImages = allEmbeds.filter((e) => e.image).length;
   console.log(
-    `  Chunks: ${textChunks.length}, extra images: ${extraImages.length}, ` +
-    `messages: ${messages.length}, hero: ${heroImage ?? 'none'}`,
+    `  Sections: ${sections.length}, embeds: ${allEmbeds.length} (${withImages} with image), messages: ${messages.length}`,
   );
 
   return messages;

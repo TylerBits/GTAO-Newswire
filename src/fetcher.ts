@@ -1,5 +1,10 @@
 import { chromium, type Page } from 'playwright';
 
+export interface ArticleSection {
+  image: string | null;
+  text: string;
+}
+
 export interface Article {
   title: string;
   url: string;
@@ -7,7 +12,7 @@ export interface Article {
   imageUrl: string | null;
   publishedAt: string;
   tags: string[];
-  fullText?: string;
+  sections?: ArticleSection[];
   allImages?: string[];
 }
 
@@ -51,18 +56,17 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
       const headingEl = card.querySelector('h1,h2,h3,h4');
       let title = '';
       if (headingEl) {
-        // Heading often contains category label + date + title concatenated.
+        // Heading may contain category label + date + title concatenated.
         // Find the longest child text that isn't a date string.
         let best = '';
         headingEl.querySelectorAll('span,a,strong,em,div').forEach((child) => {
           const t = (child.textContent ?? '').trim();
-          if (/^[A-Z][a-z]+ \d{1,2},?\s*\d{4}$/.test(t)) return; // skip "May 14, 2026"
+          if (/^[A-Z][a-z]+ \d{1,2},?\s*\d{4}$/.test(t)) return;
           if (t.length > best.length) best = t;
         });
         if (best.length >= 10) {
           title = best;
         } else {
-          // Strip date patterns as fallback
           title = (headingEl.textContent ?? '')
             .replace(/[A-Z][a-z]+ \d{1,2},?\s*\d{4}/g, '')
             .trim();
@@ -95,7 +99,6 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
     });
 
     return results;
-    // Type cast needed because TS doesn't see the interface inside evaluate
   }, BASE_URL) as Promise<Article[]>;
 }
 
@@ -103,12 +106,10 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
   try {
     await page.goto(article.url, { waitUntil: 'networkidle', timeout: 40000 });
 
-    // Scroll to trigger lazy-loaded images
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(800);
 
     const content = await page.evaluate(() => {
-      // Find main article body — try multiple selectors
       const bodyEl =
         document.querySelector<HTMLElement>('[class*="article-body"]') ??
         document.querySelector<HTMLElement>('[class*="article-content"]') ??
@@ -119,24 +120,71 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
         document.querySelector<HTMLElement>('article') ??
         document.querySelector<HTMLElement>('main');
 
-      if (!bodyEl) return { text: '', images: [] };
+      if (!bodyEl) return { sections: [] as { image: string | null; text: string }[], allImages: [] as string[] };
 
-      // Walk DOM to build formatted text (headers bold, paragraphs plain)
-      const lines: string[] = [];
+      // Sections: each image in the DOM starts a new section.
+      // Pattern: image → ## header → body paragraphs
+      const sections: { image: string | null; text: string }[] = [];
+      let currentImage: string | null = null;
+      let currentLines: string[] = [];
+
+      function flushSection() {
+        const text = currentLines.join('\n\n').trim();
+        if (currentImage !== null || text) {
+          sections.push({ image: currentImage, text });
+        }
+        currentImage = null;
+        currentLines = [];
+      }
+
+      function getImgSrc(img: Element): string | null {
+        return (
+          img.getAttribute('data-src') ??
+          img.getAttribute('data-lazy-src') ??
+          img.getAttribute('data-original') ??
+          img.getAttribute('src') ??
+          null
+        );
+      }
+
+      function handleImg(el: Element): boolean {
+        const src = getImgSrc(el);
+        if (src && src.startsWith('http')) {
+          flushSection();
+          currentImage = src;
+          return true;
+        }
+        return false;
+      }
 
       function walk(el: Element) {
         for (const child of Array.from(el.children)) {
           const tag = child.tagName.toLowerCase();
-          if (['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag)) {
+
+          if (tag === 'img') {
+            handleImg(child);
+          } else if (tag === 'figure' || tag === 'picture') {
+            const img = child.querySelector('img');
+            if (img) handleImg(img);
+          } else if (['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag)) {
             const t = child.textContent?.trim();
-            if (t) lines.push(`**${t}**`);
+            if (t) {
+              const level = parseInt(tag[1], 10);
+              currentLines.push(level <= 2 ? `## ${t}` : `### ${t}`);
+            }
           } else if (tag === 'p') {
-            const t = child.textContent?.trim();
-            if (t) lines.push(t);
+            // p may wrap an image (some CMSes do this)
+            const img = child.querySelector('img');
+            if (img) {
+              handleImg(img);
+            } else {
+              const t = child.textContent?.trim();
+              if (t) currentLines.push(t);
+            }
           } else if (tag === 'ul' || tag === 'ol') {
-            child.querySelectorAll('li').forEach((li) => {
+            Array.from(child.querySelectorAll('li')).forEach((li) => {
               const t = li.textContent?.trim();
-              if (t) lines.push(`• ${t}`);
+              if (t) currentLines.push(`• ${t}`);
             });
           } else if (!['script', 'style', 'noscript', 'nav', 'header', 'footer'].includes(tag)) {
             walk(child);
@@ -145,29 +193,34 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       }
 
       walk(bodyEl);
+      flushSection();
 
-      // Collect all images
-      const images: string[] = [];
+      const allImages: string[] = [];
       bodyEl.querySelectorAll('img').forEach((img) => {
-        const src = img.getAttribute('data-src') ?? img.getAttribute('src') ?? '';
-        if (src.startsWith('http') && !images.includes(src)) images.push(src);
+        const src = getImgSrc(img);
+        if (src && src.startsWith('http') && !allImages.includes(src)) allImages.push(src);
       });
 
-      return { text: lines.join('\n\n').trim(), images };
+      return { sections, allImages };
     });
 
-    // Also update publishedAt from article page's <time> if listing didn't have a valid one
     const articleDate = await page.evaluate(() => {
       const t = document.querySelector<HTMLTimeElement>('time[datetime]');
       return t?.getAttribute('datetime') ?? null;
     });
 
+    const heroImage =
+      article.imageUrl ??
+      (content.sections[0]?.image) ??
+      content.allImages[0] ??
+      null;
+
     return {
       ...article,
       publishedAt: articleDate ?? article.publishedAt,
-      fullText: content.text || article.excerpt,
-      allImages: content.images,
-      imageUrl: article.imageUrl ?? content.images[0] ?? null,
+      imageUrl: heroImage,
+      sections: content.sections,
+      allImages: content.allImages,
     };
   } catch (err) {
     console.log(`  Enrich failed for ${article.url}: ${(err as Error).message}`);
