@@ -4,12 +4,12 @@ const GTAO_PATTERNS = [
   'gta online',
   'grand theft auto online',
   'gtaonline',
-  'gta:o',
   'weekly update',
   'double rewards',
   'bonus gta',
   'gta$ and rp',
   'prime gaming benefits',
+  'this week in',
 ];
 
 export function isGTAOnline(article: Pick<Article, 'title' | 'tags'>): boolean {
@@ -21,4 +21,14 @@ export function isGTAOnline(article: Pick<Article, 'title' | 'tags'>): boolean {
 
 export function filterGTAOnline(articles: Article[]): Article[] {
   return articles.filter(isGTAOnline);
+}
+
+export function filterRecent(articles: Article[], daysBack = 7): Article[] {
+  const cutoff = Date.now() - daysBack * 24 * 60 * 60 * 1000;
+  return articles.filter((a) => {
+    const ts = new Date(a.publishedAt).getTime();
+    // If date is invalid or in the future buffer, include it
+    if (isNaN(ts)) return true;
+    return ts >= cutoff;
+  });
 }
