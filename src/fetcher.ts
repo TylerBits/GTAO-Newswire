@@ -132,12 +132,12 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
         '[class*="post-content"]',
         '[class*="entry-content"]',
         '[class*="news-body"]',
-        '[class*="newswire"]',
         '[class*="article__body"]',
         '[class*="article__content"]',
         '[data-module="article"]',
         '[class*="post-detail"]',
-        'article',
+        'article',           // article element before broad newswire wrapper
+        '[class*="newswire"]',
         'main',
       ];
 
@@ -153,7 +153,25 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
           sections: [] as { image: string | null; text: string }[],
           allImages: [] as string[],
           matchedSelector: 'none',
+          previewText: '',
         };
+      }
+
+      // If we matched a broad selector, try to narrow to actual article body within it
+      const NARROW_SELECTORS = [
+        '[class*="article-body"]', '[class*="post-body"]', '[class*="post-content"]',
+        '[class*="entry-content"]', '[class*="story-body"]', '[class*="content-body"]',
+        '[class*="article__body"]', 'article',
+      ];
+      if (!['article', '[class*="article-body"]'].includes(matchedSelector)) {
+        for (const narrow of NARROW_SELECTORS) {
+          const narrowed: HTMLElement | null = (bodyEl as HTMLElement).querySelector<HTMLElement>(narrow);
+          if (narrowed && narrowed !== bodyEl) {
+            bodyEl = narrowed;
+            matchedSelector = `${matchedSelector} > ${narrow}`;
+            break;
+          }
+        }
       }
 
       const sections: { image: string | null; text: string }[] = [];
@@ -271,23 +289,25 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
         }
       }
 
-      // Debug: show first 200 chars so we can diagnose empty-walk issues
-      const previewText = (bodyEl.innerText ?? bodyEl.textContent ?? '').slice(0, 200).replace(/\n/g, ' ');
-      console.log(`  bodyEl preview: "${previewText}"`);
+      const safeBody = bodyEl as HTMLElement;
+      const previewText = (safeBody.innerText ?? safeBody.textContent ?? '').slice(0, 200).replace(/\n/g, ' ');
 
-      walk(bodyEl);
+      walk(safeBody);
       flushSection();
 
       const allImages: string[] = [];
-      bodyEl.querySelectorAll('img').forEach((img) => {
+      safeBody.querySelectorAll('img').forEach((img) => {
         const src = getImgSrc(img);
         if (src && !allImages.includes(src)) allImages.push(src);
       });
 
-      return { sections, allImages, matchedSelector };
+      return { sections, allImages, matchedSelector, previewText };
     }, ESRB_SIGNALS);
 
-    console.log(`  Body selector matched: ${content.matchedSelector}, sections: ${content.sections.length}, images: ${content.allImages.length}`);
+    console.log(`  Body selector: ${content.matchedSelector}, sections: ${content.sections.length}, images: ${content.allImages.length}`);
+    if (content.sections.length === 0) {
+      console.log(`  bodyEl preview: "${content.previewText}"`);
+    }
 
     const articleDate = await page.evaluate(() => {
       const t = document.querySelector<HTMLTimeElement>('time[datetime]');

@@ -1,34 +1,23 @@
 import type { Article } from './fetcher';
 
-// ── Discord Components V2 types ───────────────────────────────────────────────
+// ── Discord Embed types ───────────────────────────────────────────────────────
 
-export interface TextComponent {
-  type: 10;
-  content: string;
-}
-
-export interface MediaGalleryComponent {
-  type: 12;
-  items: Array<{
-    media: { url: string };
-    description: string | null;
-    spoiler: false;
-  }>;
-}
-
-export type SectionComponent = TextComponent | MediaGalleryComponent;
-
-export interface ContainerComponent {
-  type: 17;
-  accent_color: number;
-  components: SectionComponent[];
+export interface DiscordEmbed {
+  title?: string;
+  description?: string;
+  url?: string;
+  color?: number;
+  timestamp?: string;
+  author?: { name: string; icon_url?: string };
+  image?: { url: string };
+  footer?: { text: string };
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-export const COMPONENTS_V2_FLAG = 32768; // IS_COMPONENTS_V2 message flag
 const ROCKSTAR_GOLD = 0xfcb82a;
-const MAX_TEXT = 4000; // Discord TextDisplay max chars
+const MAX_DESC = 4000;
+const MAX_EMBEDS_PER_MSG = 10;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -38,20 +27,6 @@ function safeIso(raw: string): string | undefined {
     return isNaN(d.getTime()) ? undefined : d.toISOString();
   } catch {
     return undefined;
-  }
-}
-
-function formatReadableDate(raw: string): string | null {
-  try {
-    const d = new Date(raw);
-    if (isNaN(d.getTime())) return null;
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ];
-    return `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
-  } catch {
-    return null;
   }
 }
 
@@ -76,183 +51,121 @@ function cleanTitle(raw: string): string {
     .trim();
 }
 
-// Bold multipliers (4X, 2.5X) and discounts (50% off)
-function applyBoldFormatting(text: string): string {
+function applyBold(text: string): string {
   return text
     .replace(/\b(\d+(?:\.\d+)?[Xx])\b/g, '**$1**')
     .replace(/\b(\d+(?:\.\d+)?%\s*off)\b/gi, (m) => `**${m}**`);
 }
 
-function splitChunks(text: string, max: number): string[] {
-  if (text.length <= max) return [text];
-  const chunks: string[] = [];
-  let remaining = text;
-  while (remaining.length > max) {
-    // Try to break at a double-newline within the limit
-    const boundary = remaining.lastIndexOf('\n\n', max);
-    const cut = boundary > 0 ? boundary : max;
-    chunks.push(remaining.slice(0, cut).trimEnd());
-    remaining = remaining.slice(cut).trimStart();
-  }
-  if (remaining) chunks.push(remaining);
-  return chunks;
-}
-
-function txt(content: string): TextComponent {
-  return { type: 10, content };
-}
-
-function mediaGallery(url: string): MediaGalleryComponent {
-  return { type: 12, items: [{ media: { url }, description: null, spoiler: false }] };
-}
-
-// ── Section text → TextDisplay components ────────────────────────────────────
+// ── Section text → embed description ─────────────────────────────────────────
 //
-// For the first text section (isFirst=true), `meta` provides the article-level
-// header block (breadcrumb, title, date) which is prepended.
-// In this section:  # lines = article title (skip, already in meta)
-//                  ## / ### lines immediately after title = italic subtitle
-// In other sections: # / ## lines = section headers
+// isFirst=true: skip leading `# title` (already in embed.title), render
+// the next `## subtitle` as *italic*.
+// Other sections: `# ` / `## ` headings → **bold heading**.
 
-interface FirstSectionMeta {
-  title: string;
-  breadcrumb: string;
-  date: string | null;
-}
+function sectionToDescription(rawText: string, isFirst: boolean): string {
+  const paras = sanitize(rawText).split('\n\n').map((p) => p.trim()).filter(Boolean);
+  const out: string[] = [];
+  let prevSkippedTitle = false;
 
-function sectionTextToComponents(
-  rawText: string,
-  isFirst: boolean,
-  meta: FirstSectionMeta | null,
-): TextComponent[] {
-  const text = sanitize(rawText);
-  const components: TextComponent[] = [];
-
-  // Prepend article-level header block
-  if (meta) {
-    if (meta.breadcrumb) components.push(txt(`-# ${meta.breadcrumb}`));
-    components.push(txt(`# ${meta.title}`));
-  }
-
-  const paragraphs = text.split('\n\n').map((p) => p.trim()).filter(Boolean);
-  let prevWasHeaderOrTitle = meta !== null; // true after we've just added # title
-  let dateInserted = !meta?.date;
-  const bodyBuffer: string[] = [];
-
-  function flushBody() {
-    if (!bodyBuffer.length) return;
-    const full = applyBoldFormatting(bodyBuffer.join('\n\n'));
-    splitChunks(full, MAX_TEXT).forEach((chunk) => components.push(txt(chunk)));
-    bodyBuffer.length = 0;
-  }
-
-  function insertDateIfNeeded() {
-    if (!dateInserted && meta?.date) {
-      components.push(txt(`-# ${meta.date}`));
-      dateInserted = true;
-    }
-  }
-
-  for (const para of paragraphs) {
+  for (const para of paras) {
     const isH1 = para.startsWith('# ');
-    const isH2orH3 = para.startsWith('## ') || para.startsWith('### ');
+    const isH2 = para.startsWith('## ');
 
-    if (isH1) {
-      if (isFirst) {
-        // Article title — already added via meta, skip duplicate
-        prevWasHeaderOrTitle = true;
-      } else {
-        flushBody();
-        components.push(txt(para));
-        prevWasHeaderOrTitle = true;
-      }
-    } else if (isH2orH3) {
-      flushBody();
-      const headingText = para.replace(/^#+\s*/, '');
-      if (prevWasHeaderOrTitle) {
-        // Subtitle directly after title → italic
-        components.push(txt(`*${headingText}*`));
-        insertDateIfNeeded();
-        prevWasHeaderOrTitle = false;
-      } else {
-        // Mid-section subheader → section header
-        components.push(txt(`# ${headingText}`));
-        prevWasHeaderOrTitle = true;
-      }
-    } else {
-      // Body paragraph
-      insertDateIfNeeded();
-      bodyBuffer.push(para);
-      prevWasHeaderOrTitle = false;
+    if (isFirst && isH1) {
+      prevSkippedTitle = true;
+      continue;
     }
+    if (isH2 && prevSkippedTitle) {
+      // Subtitle directly after article title → italic
+      out.push(`*${para.slice(3).trim()}*`);
+    } else if (isH1) {
+      out.push(`**${para.slice(2).trim()}**`);
+    } else if (isH2) {
+      out.push(`**${para.slice(3).trim()}**`);
+    } else {
+      out.push(para);
+    }
+    prevSkippedTitle = false;
   }
 
-  flushBody();
-
-  // Edge case: date was never inserted (article had no body text)
-  if (!dateInserted && meta?.date) {
-    components.push(txt(`-# ${meta.date}`));
-  }
-
-  return components;
+  const full = applyBold(out.join('\n\n'));
+  return full.length > MAX_DESC ? full.slice(0, MAX_DESC - 1) + '…' : full;
 }
 
 // ── Main export ───────────────────────────────────────────────────────────────
+//
+// Each section produces up to two embeds:
+//   1. Image-only embed (comes FIRST, so image appears above text)
+//   2. Text embed (author/title/timestamp on the first section)
+//
+// Messages are capped at MAX_EMBEDS_PER_MSG embeds each.
 
-export function formatArticleContainers(article: Article): ContainerComponent[] {
+export function formatArticleMessages(article: Article): DiscordEmbed[][] {
   const title = (cleanTitle(article.title) || article.title).slice(0, 256);
-  const readableDate = formatReadableDate(article.publishedAt);
   const breadcrumb = article.tags.length > 0
     ? `Newswire / ${article.tags.join(' / ')}`
-    : 'Newswire';
-  const heroImageUrl = normalizeUrl(article.imageUrl);
+    : 'Rockstar Newswire';
+  const timestamp = safeIso(article.publishedAt);
 
-  const sections = article.sections ?? [];
-  const containerComponents: SectionComponent[] = [];
-  let metadataAssigned = false;
+  const allEmbeds: DiscordEmbed[] = [];
+  let headerSet = false;
 
-  for (const section of sections) {
-    const sectionImg = normalizeUrl(section.image) ?? (!metadataAssigned ? heroImageUrl : null);
+  for (const section of article.sections ?? []) {
+    const imgUrl = normalizeUrl(section.image);
 
-    // Image component (full-width, comes before text)
-    if (sectionImg) {
-      containerComponents.push(mediaGallery(sectionImg));
-    }
-
-    if (section.text.trim()) {
-      const meta: FirstSectionMeta | null = !metadataAssigned
-        ? { title, breadcrumb, date: readableDate }
-        : null;
-      const textComps = sectionTextToComponents(section.text, !metadataAssigned, meta);
-      containerComponents.push(...textComps);
-      metadataAssigned = true;
-    } else if (!metadataAssigned && sectionImg) {
-      // Image-only first section — add header metadata as text after the image
-      if (breadcrumb) containerComponents.push(txt(`-# ${breadcrumb}`));
-      containerComponents.push(txt(`# ${title}`));
-      if (readableDate) containerComponents.push(txt(`-# ${readableDate}`));
-      metadataAssigned = true;
+    if (!headerSet) {
+      // Image embed comes before the header embed so it appears on top
+      if (imgUrl) allEmbeds.push({ color: ROCKSTAR_GOLD, image: { url: imgUrl } });
+      const desc = section.text.trim() ? sectionToDescription(section.text, true) : undefined;
+      allEmbeds.push({
+        color: ROCKSTAR_GOLD,
+        author: { name: breadcrumb },
+        title,
+        url: article.url,
+        timestamp,
+        description: desc,
+      });
+      headerSet = true;
+    } else {
+      if (imgUrl) allEmbeds.push({ color: ROCKSTAR_GOLD, image: { url: imgUrl } });
+      if (section.text.trim()) {
+        allEmbeds.push({
+          color: ROCKSTAR_GOLD,
+          description: sectionToDescription(section.text, false),
+        });
+      }
     }
   }
 
   // Fallback: no sections scraped
-  if (!metadataAssigned) {
-    if (heroImageUrl) containerComponents.push(mediaGallery(heroImageUrl));
-    if (breadcrumb) containerComponents.push(txt(`-# ${breadcrumb}`));
-    containerComponents.push(txt(`# ${title}`));
-    if (readableDate) containerComponents.push(txt(`-# ${readableDate}`));
-    containerComponents.push(txt(`[View full article on Rockstar Newswire](${article.url})`));
+  if (!headerSet) {
+    const heroUrl = normalizeUrl(article.imageUrl);
+    if (heroUrl) allEmbeds.push({ color: ROCKSTAR_GOLD, image: { url: heroUrl } });
+    allEmbeds.push({
+      color: ROCKSTAR_GOLD,
+      author: { name: breadcrumb },
+      title,
+      url: article.url,
+      timestamp,
+      description: `[View full article on Rockstar Newswire](${article.url})`,
+    });
+  }
+
+  // Footer on the last embed
+  if (allEmbeds.length > 0) {
+    allEmbeds[allEmbeds.length - 1].footer = { text: 'GTA Online | Rockstar Games' };
   }
 
   console.log(
-    `  Container components: ${containerComponents.length} ` +
-    `(${containerComponents.filter((c) => c.type === 12).length} images, ` +
-    `${containerComponents.filter((c) => c.type === 10).length} text blocks)`,
+    `  Embeds: ${allEmbeds.length} ` +
+    `(${allEmbeds.filter((e) => e.image).length} images, ` +
+    `${allEmbeds.filter((e) => e.description).length} text)`,
   );
 
-  return [{
-    type: 17,
-    accent_color: ROCKSTAR_GOLD,
-    components: containerComponents,
-  }];
+  const messages: DiscordEmbed[][] = [];
+  for (let i = 0; i < allEmbeds.length; i += MAX_EMBEDS_PER_MSG) {
+    messages.push(allEmbeds.slice(i, i + MAX_EMBEDS_PER_MSG));
+  }
+  return messages;
 }
