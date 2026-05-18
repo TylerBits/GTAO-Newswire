@@ -1,22 +1,37 @@
-import type { Article, ArticleSection } from './fetcher';
+import type { Article } from './fetcher';
 
-export interface DiscordEmbed {
-  title?: string;
-  url?: string;
-  description?: string;
-  color?: number;
-  timestamp?: string;
-  image?: { url: string };
-  author?: { name: string; icon_url: string };
-  footer?: { text: string };
+// ── Discord Components V2 types ───────────────────────────────────────────────
+
+export interface TextComponent {
+  type: 10;
+  content: string;
 }
 
+export interface MediaGalleryComponent {
+  type: 12;
+  items: Array<{
+    media: { url: string };
+    description: string | null;
+    spoiler: false;
+  }>;
+}
+
+export type SectionComponent = TextComponent | MediaGalleryComponent;
+
+export interface ContainerComponent {
+  type: 17;
+  accent_color: number;
+  spoiler: false;
+  components: SectionComponent[];
+}
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+export const COMPONENTS_V2_FLAG = 32768; // IS_COMPONENTS_V2 message flag
 const ROCKSTAR_GOLD = 0xfcb82a;
-const ROCKSTAR_ICON = 'https://www.rockstargames.com/favicon.ico';
-const MAX_TITLE = 256;
-const MAX_EMBED_DESC = 4000;
-const MAX_EMBEDS_PER_MSG = 10;
-const MAX_MSG_CHARS = 6000;
+const MAX_TEXT = 4000; // Discord TextDisplay max chars
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function safeIso(raw: string): string | undefined {
   try {
@@ -41,16 +56,6 @@ function formatReadableDate(raw: string): string | null {
   }
 }
 
-function isHttpUrl(raw: string | null | undefined): raw is string {
-  if (!raw) return false;
-  try {
-    const u = new URL(raw);
-    return u.protocol === 'http:' || u.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
 function sanitize(text: string): string {
   // eslint-disable-next-line no-control-regex
   return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
@@ -59,9 +64,7 @@ function sanitize(text: string): string {
 function normalizeUrl(raw: string | null | undefined): string | null {
   if (!raw) return null;
   try {
-    const normalized = encodeURI(decodeURI(raw));
-    new URL(normalized);
-    return normalized;
+    return encodeURI(decodeURI(raw));
   } catch {
     return null;
   }
@@ -74,182 +77,184 @@ function cleanTitle(raw: string): string {
     .trim();
 }
 
-// Bold multipliers like "4X", "2X", "3.5X" and discount phrases like "50% off"
+// Bold multipliers (4X, 2.5X) and discounts (50% off)
 function applyBoldFormatting(text: string): string {
   return text
     .replace(/\b(\d+(?:\.\d+)?[Xx])\b/g, '**$1**')
     .replace(/\b(\d+(?:\.\d+)?%\s*off)\b/gi, (m) => `**${m}**`);
 }
 
-function splitTextChunks(text: string, chunkSize: number): string[] {
-  if (text.length <= chunkSize) return [text];
+function splitChunks(text: string, max: number): string[] {
+  if (text.length <= max) return [text];
+  const chunks: string[] = [];
+  let remaining = text;
+  while (remaining.length > max) {
+    // Try to break at a double-newline within the limit
+    const boundary = remaining.lastIndexOf('\n\n', max);
+    const cut = boundary > 0 ? boundary : max;
+    chunks.push(remaining.slice(0, cut).trimEnd());
+    remaining = remaining.slice(cut).trimStart();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+function txt(content: string): TextComponent {
+  return { type: 10, content };
+}
+
+function mediaGallery(url: string): MediaGalleryComponent {
+  return { type: 12, items: [{ media: { url }, description: null, spoiler: false }] };
+}
+
+// ── Section text → TextDisplay components ────────────────────────────────────
+//
+// For the first text section (isFirst=true), `meta` provides the article-level
+// header block (breadcrumb, title, date) which is prepended.
+// In this section:  # lines = article title (skip, already in meta)
+//                  ## / ### lines immediately after title = italic subtitle
+// In other sections: # / ## lines = section headers
+
+interface FirstSectionMeta {
+  title: string;
+  breadcrumb: string;
+  date: string | null;
+}
+
+function sectionTextToComponents(
+  rawText: string,
+  isFirst: boolean,
+  meta: FirstSectionMeta | null,
+): TextComponent[] {
+  const text = sanitize(rawText);
+  const components: TextComponent[] = [];
+
+  // Prepend article-level header block
+  if (meta) {
+    if (meta.breadcrumb) components.push(txt(`-# ${meta.breadcrumb}`));
+    components.push(txt(`# ${meta.title}`));
+  }
 
   const paragraphs = text.split('\n\n').map((p) => p.trim()).filter(Boolean);
-  const chunks: string[] = [];
-  let current = '';
+  let prevWasHeaderOrTitle = meta !== null; // true after we've just added # title
+  let dateInserted = !meta?.date;
+  const bodyBuffer: string[] = [];
+
+  function flushBody() {
+    if (!bodyBuffer.length) return;
+    const full = applyBoldFormatting(bodyBuffer.join('\n\n'));
+    splitChunks(full, MAX_TEXT).forEach((chunk) => components.push(txt(chunk)));
+    bodyBuffer.length = 0;
+  }
+
+  function insertDateIfNeeded() {
+    if (!dateInserted && meta?.date) {
+      components.push(txt(`-# ${meta.date}`));
+      dateInserted = true;
+    }
+  }
 
   for (const para of paragraphs) {
-    const candidate = current ? `${current}\n\n${para}` : para;
-    if (candidate.length <= chunkSize) {
-      current = candidate;
-    } else {
-      if (current) chunks.push(current);
-      if (para.length > chunkSize) {
-        let rem = para;
-        while (rem.length > chunkSize) {
-          chunks.push(rem.slice(0, chunkSize));
-          rem = rem.slice(chunkSize);
-        }
-        current = rem;
+    const isH1 = para.startsWith('# ');
+    const isH2orH3 = para.startsWith('## ') || para.startsWith('### ');
+
+    if (isH1) {
+      if (isFirst) {
+        // Article title — already added via meta, skip duplicate
+        prevWasHeaderOrTitle = true;
       } else {
-        current = para;
+        flushBody();
+        components.push(txt(para));
+        prevWasHeaderOrTitle = true;
       }
+    } else if (isH2orH3) {
+      flushBody();
+      const headingText = para.replace(/^#+\s*/, '');
+      if (prevWasHeaderOrTitle) {
+        // Subtitle directly after title → italic
+        components.push(txt(`*${headingText}*`));
+        insertDateIfNeeded();
+        prevWasHeaderOrTitle = false;
+      } else {
+        // Mid-section subheader → section header
+        components.push(txt(`# ${headingText}`));
+        prevWasHeaderOrTitle = true;
+      }
+    } else {
+      // Body paragraph
+      insertDateIfNeeded();
+      bodyBuffer.push(para);
+      prevWasHeaderOrTitle = false;
     }
   }
-  if (current) chunks.push(current);
-  return chunks.length ? chunks : [text.slice(0, chunkSize)];
-}
 
-function embedCharCount(e: DiscordEmbed): number {
-  return (e.title?.length ?? 0) +
-    (e.description?.length ?? 0) +
-    (e.author?.name.length ?? 0) +
-    (e.footer?.text.length ?? 0);
-}
+  flushBody();
 
-function packMessages(embeds: DiscordEmbed[]): DiscordEmbed[][] {
-  const messages: DiscordEmbed[][] = [];
-  let batch: DiscordEmbed[] = [];
-  let charCount = 0;
-
-  for (const embed of embeds) {
-    const len = embedCharCount(embed);
-    if (batch.length > 0 && (charCount + len > MAX_MSG_CHARS || batch.length >= MAX_EMBEDS_PER_MSG)) {
-      messages.push(batch);
-      batch = [];
-      charCount = 0;
-    }
-    batch.push(embed);
-    charCount += len;
+  // Edge case: date was never inserted (article had no body text)
+  if (!dateInserted && meta?.date) {
+    components.push(txt(`-# ${meta.date}`));
   }
 
-  if (batch.length > 0) messages.push(batch);
-  return messages;
+  return components;
 }
 
-function buildSectionEmbeds(
-  article: Article,
-  sections: ArticleSection[],
-  title: string,
-  readableDate: string | null,
-  heroImageUrl: string | null,
-  breadcrumb: string,
-): DiscordEmbed[] {
-  const allEmbeds: DiscordEmbed[] = [];
+// ── Main export ───────────────────────────────────────────────────────────────
+
+export function formatArticleContainers(article: Article): ContainerComponent[] {
+  const title = (cleanTitle(article.title) || article.title).slice(0, 256);
+  const readableDate = formatReadableDate(article.publishedAt);
+  const breadcrumb = article.tags.length > 0
+    ? `Newswire / ${article.tags.join(' / ')}`
+    : 'Newswire';
+  const heroImageUrl = normalizeUrl(article.imageUrl);
+
+  const sections = article.sections ?? [];
+  const containerComponents: SectionComponent[] = [];
   let metadataAssigned = false;
 
   for (const section of sections) {
-    // Resolve image: use section's own, or fall back to hero for the very first section
-    const rawImg = section.image ?? (!metadataAssigned ? (article.imageUrl ?? null) : null);
-    const sectionImg = normalizeUrl(rawImg);
+    const sectionImg = normalizeUrl(section.image) ?? (!metadataAssigned ? heroImageUrl : null);
 
-    const hasImage = sectionImg !== null;
-    const hasText = section.text.trim().length > 0;
-
-    if (!hasImage && !hasText) continue;
-
-    // IMAGE EMBED — always comes first so image appears above the text
-    if (hasImage) {
-      allEmbeds.push({ color: ROCKSTAR_GOLD, image: { url: sectionImg! } });
+    // Image component (full-width, comes before text)
+    if (sectionImg) {
+      containerComponents.push(mediaGallery(sectionImg));
     }
 
-    // TEXT EMBED
-    if (hasText) {
-      const processedText = applyBoldFormatting(sanitize(section.text));
-      const descParts: string[] = [];
-
-      if (!metadataAssigned) {
-        // Breadcrumb + date as -# subtext above the body
-        if (breadcrumb) descParts.push(`-# ${breadcrumb}`);
-        if (readableDate) descParts.push(`-# ${readableDate}`);
-      }
-
-      descParts.push(processedText);
-      const fullDesc = descParts.join('\n');
-
-      const chunks = splitTextChunks(fullDesc, MAX_EMBED_DESC);
-
-      chunks.forEach((chunk, chunkIdx) => {
-        const embed: DiscordEmbed = { color: ROCKSTAR_GOLD };
-        if (chunk) embed.description = chunk;
-
-        if (!metadataAssigned && chunkIdx === 0) {
-          embed.title = title;
-          embed.url = article.url;
-          embed.author = { name: 'Rockstar Newswire', icon_url: ROCKSTAR_ICON };
-          embed.footer = { text: 'GTA Online | Rockstar Games' };
-          const ts = safeIso(article.publishedAt);
-          if (ts) embed.timestamp = ts;
-          metadataAssigned = true;
-        }
-
-        allEmbeds.push(embed);
-      });
-    } else if (!metadataAssigned) {
-      // Section is image-only but it's first — put metadata on the image embed
-      // by modifying the embed we just pushed
-      const imgEmbed = allEmbeds[allEmbeds.length - 1];
-      imgEmbed.title = title;
-      imgEmbed.url = article.url;
-      imgEmbed.author = { name: 'Rockstar Newswire', icon_url: ROCKSTAR_ICON };
-      imgEmbed.footer = { text: 'GTA Online | Rockstar Games' };
-      const ts = safeIso(article.publishedAt);
-      if (ts) imgEmbed.timestamp = ts;
-      // Add breadcrumb + date as description on the image embed if available
-      const metaParts: string[] = [];
-      if (breadcrumb) metaParts.push(`-# ${breadcrumb}`);
-      if (readableDate) metaParts.push(`-# ${readableDate}`);
-      if (metaParts.length) imgEmbed.description = metaParts.join('\n');
+    if (section.text.trim()) {
+      const meta: FirstSectionMeta | null = !metadataAssigned
+        ? { title, breadcrumb, date: readableDate }
+        : null;
+      const textComps = sectionTextToComponents(section.text, !metadataAssigned, meta);
+      containerComponents.push(...textComps);
+      metadataAssigned = true;
+    } else if (!metadataAssigned && sectionImg) {
+      // Image-only first section — add header metadata as text after the image
+      if (breadcrumb) containerComponents.push(txt(`-# ${breadcrumb}`));
+      containerComponents.push(txt(`# ${title}`));
+      if (readableDate) containerComponents.push(txt(`-# ${readableDate}`));
       metadataAssigned = true;
     }
   }
 
-  // If nothing was assigned metadata (e.g. no sections at all), add a minimal embed
-  if (!metadataAssigned && allEmbeds.length === 0) {
-    const metaParts: string[] = [];
-    if (breadcrumb) metaParts.push(`-# ${breadcrumb}`);
-    if (readableDate) metaParts.push(`-# ${readableDate}`);
-    metaParts.push(`[View full article on Rockstar Newswire](${article.url})`);
-    allEmbeds.push({
-      title,
-      url: article.url,
-      description: metaParts.join('\n'),
-      color: ROCKSTAR_GOLD,
-      author: { name: 'Rockstar Newswire', icon_url: ROCKSTAR_ICON },
-      footer: { text: 'GTA Online | Rockstar Games' },
-      ...(heroImageUrl ? { image: { url: heroImageUrl } } : {}),
-    });
+  // Fallback: no sections scraped
+  if (!metadataAssigned) {
+    if (heroImageUrl) containerComponents.push(mediaGallery(heroImageUrl));
+    if (breadcrumb) containerComponents.push(txt(`-# ${breadcrumb}`));
+    containerComponents.push(txt(`# ${title}`));
+    if (readableDate) containerComponents.push(txt(`-# ${readableDate}`));
+    containerComponents.push(txt(`[View full article on Rockstar Newswire](${article.url})`));
   }
 
-  return allEmbeds;
-}
-
-export function formatArticleMessages(article: Article): DiscordEmbed[][] {
-  const title = (cleanTitle(article.title) || article.title).slice(0, MAX_TITLE);
-  const readableDate = formatReadableDate(article.publishedAt);
-  const heroImageUrl = normalizeUrl(article.imageUrl);
-
-  // Breadcrumb from listing-page tags (e.g. ["GTA Online","Content Updates"] → "Newswire / GTA Online / Content Updates")
-  const breadcrumb = article.tags.length > 0 ? `Newswire / ${article.tags.join(' / ')}` : 'Newswire';
-
-  const sections = article.sections ?? [];
-  const allEmbeds = buildSectionEmbeds(article, sections, title, readableDate, heroImageUrl, breadcrumb);
-  const messages = packMessages(allEmbeds);
-
-  const withImages = allEmbeds.filter((e) => e.image).length;
   console.log(
-    `  Sections: ${sections.length}, embeds: ${allEmbeds.length} (${withImages} with image), messages: ${messages.length}`,
+    `  Container components: ${containerComponents.length} ` +
+    `(${containerComponents.filter((c) => c.type === 12).length} images, ` +
+    `${containerComponents.filter((c) => c.type === 10).length} text blocks)`,
   );
 
-  return messages;
+  return [{
+    type: 17,
+    accent_color: ROCKSTAR_GOLD,
+    spoiler: false,
+    components: containerComponents,
+  }];
 }

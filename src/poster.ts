@@ -1,4 +1,4 @@
-import type { DiscordEmbed } from './formatter';
+import { type ContainerComponent, COMPONENTS_V2_FLAG } from './formatter';
 
 const RATE_LIMIT_MS = 1500;
 
@@ -6,8 +6,8 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function postToWebhook(webhookUrl: string, embeds: DiscordEmbed[]): Promise<void> {
-  const payload = JSON.stringify({ embeds });
+async function postToWebhook(webhookUrl: string, containers: ContainerComponent[]): Promise<void> {
+  const payload = JSON.stringify({ flags: COMPONENTS_V2_FLAG, components: containers });
 
   const response = await fetch(webhookUrl, {
     method: 'POST',
@@ -24,16 +24,14 @@ async function postToWebhook(webhookUrl: string, embeds: DiscordEmbed[]): Promis
 
 export async function postAllArticles(
   webhookUrl: string,
-  articleMessages: Array<{ title: string; messages: DiscordEmbed[][] }>,
+  articleData: Array<{ title: string; containers: ContainerComponent[] }>,
 ): Promise<void> {
   let postCount = 0;
 
-  for (const { title, messages } of articleMessages) {
-    for (let m = 0; m < messages.length; m++) {
-      if (postCount > 0) await sleep(RATE_LIMIT_MS);
-      await postToWebhook(webhookUrl, messages[m]);
-      postCount++;
-    }
-    console.log(`  Posted: ${title} (${messages.length} message${messages.length > 1 ? 's' : ''})`);
+  for (const { title, containers } of articleData) {
+    if (postCount > 0) await sleep(RATE_LIMIT_MS);
+    await postToWebhook(webhookUrl, containers);
+    postCount++;
+    console.log(`  Posted: ${title}`);
   }
 }

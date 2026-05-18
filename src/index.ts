@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { fetchNewswireArticles, enrichArticles } from './fetcher';
 import { filterGTAOnline, filterRecent } from './filter';
 import { filterNew, markPosted } from './tracker';
-import { formatArticleMessages } from './formatter';
+import { formatArticleContainers } from './formatter';
 import { postAllArticles } from './poster';
 
 async function main(): Promise<void> {
@@ -30,14 +30,13 @@ async function main(): Promise<void> {
   console.log('Fetching full article content...');
   const enriched = await enrichArticles(newArticles);
 
-  const articleMessages = enriched.map((a) => ({
+  const articleData = enriched.map((a) => ({
     title: a.title,
-    messages: formatArticleMessages(a),
+    containers: formatArticleContainers(a),
   }));
 
-  const totalMessages = articleMessages.reduce((sum, a) => sum + a.messages.length, 0);
-  console.log(`Posting ${newArticles.length} article(s) (${totalMessages} Discord message(s))...`);
-  await postAllArticles(webhookUrl, articleMessages);
+  console.log(`Posting ${newArticles.length} article(s)...`);
+  await postAllArticles(webhookUrl, articleData);
 
   markPosted(enriched.map((a) => a.url));
   console.log('Done.');
