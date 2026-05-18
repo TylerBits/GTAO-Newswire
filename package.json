@@ -9,9 +9,8 @@
     "lint": "eslint src/**/*.ts"
   },
   "dependencies": {
-    "cheerio": "^1.0.0",
     "dotenv": "^16.4.5",
-    "rss-parser": "^3.13.0"
+    "playwright": "^1.44.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
