@@ -239,10 +239,8 @@ export function formatArticleMessages(article: Article): DiscordEmbed[][] {
   const readableDate = formatReadableDate(article.publishedAt);
   const heroImageUrl = normalizeUrl(article.imageUrl);
 
-  // Breadcrumb: scraped from article page, or fall back to tags
-  const breadcrumb =
-    article.breadcrumb ??
-    (article.tags.length > 0 ? `Newswire / ${article.tags.join(' / ')}` : '');
+  // Breadcrumb from listing-page tags (e.g. ["GTA Online","Content Updates"] → "Newswire / GTA Online / Content Updates")
+  const breadcrumb = article.tags.length > 0 ? `Newswire / ${article.tags.join(' / ')}` : 'Newswire';
 
   const sections = article.sections ?? [];
   const allEmbeds = buildSectionEmbeds(article, sections, title, readableDate, heroImageUrl, breadcrumb);

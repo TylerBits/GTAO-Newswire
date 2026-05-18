@@ -12,7 +12,6 @@ export interface Article {
   imageUrl: string | null;
   publishedAt: string;
   tags: string[];
-  breadcrumb?: string;
   sections?: ArticleSection[];
   allImages?: string[];
 }
@@ -117,25 +116,43 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
   try {
     await page.goto(article.url, { waitUntil: 'networkidle', timeout: 40000 });
 
+    // Scroll to trigger lazy-load, then wait for image or heading to confirm render
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1000);
+    try {
+      await page.waitForSelector('img, h1, h2', { timeout: 8000 });
+    } catch { /* ok if timeout — proceed anyway */ }
 
     const content = await page.evaluate((esrbSignals: string[]) => {
-      const bodyEl =
-        document.querySelector<HTMLElement>('[class*="article-body"]') ??
-        document.querySelector<HTMLElement>('[class*="article-content"]') ??
-        document.querySelector<HTMLElement>('[class*="post-body"]') ??
-        document.querySelector<HTMLElement>('[class*="post-content"]') ??
-        document.querySelector<HTMLElement>('[class*="entry-content"]') ??
-        document.querySelector<HTMLElement>('[class*="news-body"]') ??
-        document.querySelector<HTMLElement>('article') ??
-        document.querySelector<HTMLElement>('main');
+      // Try increasingly broad selectors; prefer narrow article-body over whole main
+      const BODY_SELECTORS = [
+        '[class*="article-body"]',
+        '[class*="article-content"]',
+        '[class*="post-body"]',
+        '[class*="post-content"]',
+        '[class*="entry-content"]',
+        '[class*="news-body"]',
+        '[class*="newswire"]',
+        '[class*="article__body"]',
+        '[class*="article__content"]',
+        '[data-module="article"]',
+        '[class*="post-detail"]',
+        'article',
+        'main',
+      ];
+
+      let bodyEl: HTMLElement | null = null;
+      let matchedSelector = '';
+      for (const sel of BODY_SELECTORS) {
+        bodyEl = document.querySelector<HTMLElement>(sel);
+        if (bodyEl) { matchedSelector = sel; break; }
+      }
 
       if (!bodyEl) {
         return {
           sections: [] as { image: string | null; text: string }[],
           allImages: [] as string[],
-          breadcrumb: '',
+          matchedSelector: 'none',
         };
       }
 
@@ -159,18 +176,27 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       }
 
       function getImgSrc(img: Element): string | null {
-        return (
+        // Try data attrs first (lazy load), then srcset first entry, then src
+        const dataSrc =
           img.getAttribute('data-src') ??
           img.getAttribute('data-lazy-src') ??
-          img.getAttribute('data-original') ??
-          img.getAttribute('src') ??
-          null
-        );
+          img.getAttribute('data-original');
+        if (dataSrc && dataSrc.startsWith('http')) return dataSrc;
+
+        const srcset = img.getAttribute('srcset');
+        if (srcset) {
+          // Pick the last entry (usually highest resolution)
+          const last = srcset.split(',').pop()?.trim().split(' ')[0];
+          if (last && last.startsWith('http')) return last;
+        }
+
+        const src = img.getAttribute('src');
+        return src && src.startsWith('http') ? src : null;
       }
 
       function handleImg(el: Element): boolean {
         const src = getImgSrc(el);
-        if (src && src.startsWith('http')) {
+        if (src) {
           flushSection();
           currentImage = src;
           return true;
@@ -183,27 +209,42 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
           if (done) return;
 
           const tag = child.tagName.toLowerCase();
+          // Use own text only (not nested) for the "related" stop check
+          // to avoid false positives from navigation items with 'related' in class names
+          const ownText = Array.from(child.childNodes)
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent ?? '')
+            .join('')
+            .trim()
+            .toLowerCase();
           const childText = (child.textContent ?? '').trim();
           const childLower = childText.toLowerCase();
 
-          // Stop at "related story/stories/content" sections
-          if (
-            childLower.includes('related stor') ||
-            childLower === 'related' ||
-            child.getAttribute('class')?.toLowerCase().includes('related')
-          ) {
+          // Stop ONLY on short heading-like "Related Stories" / "Related Story" text
+          if (ownText.length < 100 && /^related stor/i.test(ownText)) {
             done = true;
             return;
           }
 
-          // Skip ESRB ratings boilerplate
+          // Skip entire ESRB boilerplate elements
           if (isEsrb(childLower)) continue;
 
           if (tag === 'img') {
             handleImg(child);
           } else if (tag === 'figure' || tag === 'picture') {
-            const img = child.querySelector('img');
-            if (img) handleImg(img);
+            // picture: prefer <source> srcset, fall back to nested <img>
+            const source = child.querySelector('source');
+            const srcset = source?.getAttribute('srcset');
+            if (srcset) {
+              const last = srcset.split(',').pop()?.trim().split(' ')[0];
+              if (last && last.startsWith('http')) {
+                flushSection();
+                currentImage = last;
+              }
+            } else {
+              const img = child.querySelector('img');
+              if (img) handleImg(img);
+            }
           } else if (['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag)) {
             const t = child.textContent?.trim();
             if (t) {
@@ -223,7 +264,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
               const t = li.textContent?.trim();
               if (t && !isEsrb(t.toLowerCase())) currentLines.push(`• ${t}`);
             });
-          } else if (!['script', 'style', 'noscript', 'nav', 'header', 'footer'].includes(tag)) {
+          } else if (!['script', 'style', 'noscript', 'nav', 'header', 'footer', 'aside'].includes(tag)) {
             walk(child);
           }
         }
@@ -232,32 +273,16 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       walk(bodyEl);
       flushSection();
 
-      // Scrape breadcrumb navigation (e.g. "Newswire / GTA Online / Content Updates")
-      let breadcrumb = '';
-      const bcEl =
-        document.querySelector('[class*="breadcrumb"],[class*="Breadcrumb"],[class*="page-path"],[class*="pagePath"]') ??
-        document.querySelector('nav[aria-label*="breadcrumb" i]') ??
-        document.querySelector('nav ol') ??
-        document.querySelector('nav ul');
-
-      if (bcEl) {
-        const links = Array.from(bcEl.querySelectorAll('a'));
-        if (links.length >= 2) {
-          breadcrumb = links
-            .map((a) => a.textContent?.trim())
-            .filter(Boolean)
-            .join(' / ');
-        }
-      }
-
       const allImages: string[] = [];
       bodyEl.querySelectorAll('img').forEach((img) => {
         const src = getImgSrc(img);
-        if (src && src.startsWith('http') && !allImages.includes(src)) allImages.push(src);
+        if (src && !allImages.includes(src)) allImages.push(src);
       });
 
-      return { sections, allImages, breadcrumb };
+      return { sections, allImages, matchedSelector };
     }, ESRB_SIGNALS);
+
+    console.log(`  Body selector matched: ${content.matchedSelector}, sections: ${content.sections.length}, images: ${content.allImages.length}`);
 
     const articleDate = await page.evaluate(() => {
       const t = document.querySelector<HTMLTimeElement>('time[datetime]');
@@ -266,7 +291,7 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
 
     const heroImage =
       article.imageUrl ??
-      content.sections[0]?.image ??
+      content.sections.find((s) => s.image)?.image ??
       content.allImages[0] ??
       null;
 
@@ -274,7 +299,6 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
       ...article,
       publishedAt: articleDate ?? article.publishedAt,
       imageUrl: heroImage,
-      breadcrumb: content.breadcrumb || undefined,
       sections: content.sections,
       allImages: content.allImages,
     };
