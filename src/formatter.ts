@@ -7,6 +7,18 @@ interface TextDisplay {
   content: string;
 }
 
+interface Thumbnail {
+  type: 11;
+  media: { url: string };
+  description?: string;
+}
+
+interface SectionComp {
+  type: 9;
+  components: TextDisplay[];
+  accessory?: Thumbnail;
+}
+
 interface MediaGallery {
   type: 12;
   items: Array<{ media: { url: string }; description?: string }>;
@@ -17,7 +29,7 @@ interface Button {
   style: 5;
   label: string;
   url: string;
-  emoji?: { name: string };
+  emoji?: { name: string; id?: string | null };
 }
 
 interface ActionRow {
@@ -25,7 +37,7 @@ interface ActionRow {
   components: Button[];
 }
 
-type ContainerChild = TextDisplay | MediaGallery | ActionRow;
+type ContainerChild = TextDisplay | SectionComp | MediaGallery | ActionRow;
 
 export interface Container {
   type: 17;
@@ -78,18 +90,70 @@ function applyBold(text: string): string {
   return text
     .replace(/\b(Double|Triple|Quadruple|Quintuple|Sextuple)(?:\s+[\w$]+)?/gi, (m) => `**${m.trim()}**`)
     .replace(/\b(\d+(?:\.\d+)?[Xx])\b/g, '**$1**')
-    .replace(/\b(\d+(?:\.\d+)?%\s*off)\b/gi, (m) => `**${m}**`);
+    .replace(/\b(\d+(?:\.\d+)?%\s*off)\b/gi, (m) => `**${m}**`)
+    .replace(/\b(FREE|free)\b/g, '**$1**');
 }
 
 function isGtaPlus(text: string): boolean {
   return text.includes('GTA+') || /gta\s*plus/i.test(text);
 }
 
+function addEmoji(text: string): string {
+  return text
+    .replace(/GTA\$/g, '💵 GTA$')
+    .replace(/\bRP\b/g, '🌐 RP');
+}
+
+// Keep a paragraph if ≥50 chars OR it contains at least one recognised game term.
+const GAME_TERMS_RE =
+  /GTA\$|\bRP\b|%|\boff\b|\bX\b|\bSports\b|\bSuper\b|\bMuscle\b|\bSUV\b|Off-Road|\bMotorcycle\b|\bSedan\b|\bCoupe\b|\bEmergency\b|\bMilitary\b|\bService\b|Sports Classic|\bCompact\b|Salvage Yard|Auto Shop|\bGarage\b|LS Car Meet|\bRace\b|Time Trial|Contact Mission|\bRobbery\b|\bRewards?\b|\bBonus\b|\bunlock\b|\bclaim\b|\breceive\b|\bearn\b|[A-Z][a-z]+\s+[A-Z0-9]/;
+
+function stripFiller(text: string): string {
+  return text
+    .split('\n\n')
+    .filter((p) => p.trim().length >= 50 || GAME_TERMS_RE.test(p))
+    .join('\n\n');
+}
+
+// Sentence fragments separated by ". " where each starts with a capital → Discord bullet list.
+const ITEM_FRAGMENT_RE = /GTA\$|\bRP\b|%|\boff\b|\bfree\b|\bBonus\b|\bReward|\d+[Xx]|[A-Z][a-z]+\s+[A-Z0-9]/;
+
+function bulletize(text: string): string {
+  return text
+    .split('\n\n')
+    .map((para) => {
+      if (/^[#\-•]/.test(para)) return para;
+      const parts = para.split(/\.\s+/);
+      const cleaned = parts.map((f) => f.replace(/\.$/, '').trim()).filter(Boolean);
+      if (
+        cleaned.length >= 3 &&
+        cleaned.every((f) => /^[A-Z]/.test(f)) &&
+        cleaned.every((f) => f.length < 50) &&
+        cleaned.some((f) => ITEM_FRAGMENT_RE.test(f))
+      ) {
+        return cleaned.map((f) => `- ${f}`).join('\n\n');
+      }
+      return para;
+    })
+    .join('\n\n');
+}
+
+function promoteWeeklyChallenge(text: string): string {
+  return text
+    .split('\n\n')
+    .map((para) => (/^Weekly Challenge:/i.test(para) ? `### ${para}` : para))
+    .join('\n\n');
+}
+
 // Sum length of all TextDisplay content strings within a container.
 function countTextChars(container: Container): number {
   let n = 0;
   for (const child of container.components) {
-    if (child.type === 10) n += child.content.length;
+    if (child.type === 10) {
+      n += child.content.length;
+    } else if (child.type === 9) {
+      for (const inner of child.components) n += inner.content.length;
+    }
   }
   return n;
 }
@@ -98,9 +162,12 @@ function countTextChars(container: Container): number {
 function countComponents(container: Container): number {
   let n = 1; // container itself
   for (const child of container.components) {
-    n++; // child itself (TextDisplay, MediaGallery, ActionRow)
+    n++;
     if (child.type === 1) {
-      n += child.components.length; // Button children of ActionRow
+      n += child.components.length;
+    } else if (child.type === 9) {
+      n += child.components.length;
+      if (child.accessory) n++;
     }
   }
   return n;
@@ -114,7 +181,7 @@ function td(content: string): TextDisplay {
 
 // Extract subtitle from first section; skip h1 (shown as separate TD); demote remaining headings.
 function parseFirst(rawText: string): { subtitle?: string; body: string } {
-  const paras = sanitize(rawText).split('\n\n').map((p) => p.trim()).filter(Boolean);
+  const paras = sanitize(rawText).replace(/\n(?!\n)/g, '\n\n').split('\n\n').map((p) => p.trim()).filter(Boolean);
   let subtitle: string | undefined;
   const body: string[] = [];
   let titleSkipped = false;
@@ -131,15 +198,14 @@ function parseFirst(rawText: string): { subtitle?: string; body: string } {
     }
   }
 
-  return { subtitle, body: applyBold(body.join('\n\n')) };
+  return { subtitle, body: bulletize(promoteWeeklyChallenge(stripFiller(addEmoji(applyBold(body.join('\n\n')))))) };
 }
 
 // Demote h1 → h2 for non-first sections; apply bold.
 function parseBody(rawText: string): string {
-  const paras = sanitize(rawText).split('\n\n').map((p) => p.trim()).filter(Boolean);
-  return applyBold(
-    paras.map((p) => (p.startsWith('# ') ? `## ${p.slice(2).trim()}` : p)).join('\n\n'),
-  );
+  const paras = sanitize(rawText).replace(/\n(?!\n)/g, '\n\n').split('\n\n').map((p) => p.trim()).filter(Boolean);
+  const normalized = paras.map((p) => (p.startsWith('# ') ? `## ${p.slice(2).trim()}` : p)).join('\n\n');
+  return bulletize(promoteWeeklyChallenge(stripFiller(addEmoji(applyBold(normalized)))));
 }
 
 // ── Component builders ────────────────────────────────────────────────────────
@@ -153,10 +219,22 @@ function gtaPlusButton(): ActionRow {
         style: 5,
         label: 'Learn more and sign up at the GTA+ site.',
         url: GTA_PLUS_URL,
-        emoji: { name: '⭐' },
+        emoji: { name: '🌐', id: null },
       },
     ],
   };
+}
+
+function buildGtaPlusBody(body: string, sectionImgUrl: string | null, articleImgUrl: string | null): ContainerChild[] {
+  const result: ContainerChild[] = [];
+  if (sectionImgUrl) {
+    result.push({ type: 9, components: body ? [td(body)] : [], accessory: { type: 11, media: { url: sectionImgUrl } } });
+  } else if (body) {
+    result.push(td(body));
+  }
+  if (articleImgUrl) result.push({ type: 12, items: [{ media: { url: articleImgUrl } }] });
+  result.push(gtaPlusButton());
+  return result;
 }
 
 function buildFirstContainer(
@@ -164,6 +242,7 @@ function buildFirstContainer(
   breadcrumb: string,
   title: string,
   date: string,
+  articleImgUrl: string | null,
 ): Container {
   const imgUrl = normalizeUrl(section.image);
   const { subtitle, body } = parseFirst(section.text);
@@ -175,22 +254,29 @@ function buildFirstContainer(
   if (subtitle) children.push(td(`*${subtitle}*`));
   children.push(td(`-# ${date}`));
 
-  if (imgUrl) children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
-  if (body) children.push(td(body));
-
-  if (isGtaPlus(section.text)) children.push(gtaPlusButton());
+  if (isGtaPlus(section.text)) {
+    children.push(...buildGtaPlusBody(body, imgUrl, articleImgUrl));
+  } else {
+    if (imgUrl) children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
+    if (body) children.push(td(body));
+  }
+  children.push(td('​'));
 
   return { type: 17, accent_color: ROCKSTAR_ORANGE, components: children };
 }
 
-function buildNextContainer(section: ArticleSection): Container {
+function buildNextContainer(section: ArticleSection, articleImgUrl: string | null): Container {
   const imgUrl = normalizeUrl(section.image);
   const body = parseBody(section.text);
 
   const children: ContainerChild[] = [];
-  if (imgUrl) children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
-  if (body) children.push(td(body));
-  if (isGtaPlus(section.text)) children.push(gtaPlusButton());
+  if (isGtaPlus(section.text)) {
+    children.push(...buildGtaPlusBody(body, imgUrl, articleImgUrl));
+  } else {
+    if (imgUrl) children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
+    if (body) children.push(td(body));
+  }
+  children.push(td('​'));
 
   return { type: 17, accent_color: ROCKSTAR_ORANGE, components: children };
 }
@@ -203,23 +289,24 @@ export function formatArticleMessages(article: Article): Container[][] {
     ? `Newswire / ${article.tags.join(' / ')}`
     : 'Rockstar Newswire';
   const date = formatDate(article.publishedAt);
+  const articleImgUrl = normalizeUrl(article.imageUrl);
 
   const containers: Container[] = [];
   let first = true;
 
   for (const section of article.sections ?? []) {
     if (first) {
-      containers.push(buildFirstContainer(section, breadcrumb, title, date));
+      containers.push(buildFirstContainer(section, breadcrumb, title, date, articleImgUrl));
       first = false;
     } else {
       if (parseBody(section.text).trim().length === 0) continue;
-      containers.push(buildNextContainer(section));
+      containers.push(buildNextContainer(section, articleImgUrl));
     }
   }
 
   // Fallback when no sections scraped
   if (first) {
-    const heroUrl = normalizeUrl(article.imageUrl);
+    const heroUrl = articleImgUrl;
     const children: ContainerChild[] = [
       td(`-# ${breadcrumb}`),
       td(`# ${title}`),
@@ -227,6 +314,7 @@ export function formatArticleMessages(article: Article): Container[][] {
       td(`[View full article on Rockstar Newswire](${article.url})`),
     ];
     if (heroUrl) children.push({ type: 12, items: [{ media: { url: heroUrl } }] });
+    children.push(td('​'));
     containers.push({ type: 17, accent_color: ROCKSTAR_ORANGE, components: children });
   }
 
