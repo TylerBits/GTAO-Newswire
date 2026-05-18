@@ -36,9 +36,16 @@ function isHttpUrl(raw: string | null | undefined): raw is string {
   }
 }
 
+function sanitize(text: string): string {
+  // Strip control characters except newline/tab that Discord accepts
+  // eslint-disable-next-line no-control-regex
+  return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+}
+
 function truncate(text: string, max: number, readMoreUrl: string): string {
-  if (text.length <= max) return text;
-  return `${text.slice(0, max - 30)}...\n\n[Read more](${readMoreUrl})`;
+  const safe = sanitize(text);
+  if (safe.length <= max) return safe;
+  return `${safe.slice(0, max - 30)}...\n\n[Read more](${readMoreUrl})`;
 }
 
 export function formatArticleEmbeds(article: Article): DiscordEmbed[] {

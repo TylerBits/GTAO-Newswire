@@ -7,14 +7,18 @@ function sleep(ms: number): Promise<void> {
 }
 
 async function postToWebhook(webhookUrl: string, embeds: DiscordEmbed[]): Promise<void> {
+  const payload = JSON.stringify({ embeds });
+  console.log('  Sending embed payload (first 500 chars):', payload.slice(0, 500));
+
   const response = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ embeds }),
+    body: payload,
   });
 
   if (!response.ok) {
     const body = await response.text();
+    console.error('  Full payload that failed:', payload.slice(0, 2000));
     throw new Error(`Discord webhook ${response.status}: ${body}`);
   }
 }
