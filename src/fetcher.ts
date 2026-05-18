@@ -1,5 +1,4 @@
 import * as cheerio from 'cheerio';
-import Parser from 'rss-parser';
 
 export interface Article {
   title: string;
@@ -11,146 +10,147 @@ export interface Article {
 }
 
 const BASE_URL = 'https://www.rockstargames.com';
-const RSS_URLS = [
-  'https://www.rockstargames.com/feeds/news.rss',
-  'https://www.rockstargames.com/feed/news.rss',
-];
 
-type RSSItem = {
-  title?: string;
-  link?: string;
-  pubDate?: string;
-  contentSnippet?: string;
-  content?: string;
-  categories?: string[];
-  enclosure?: { url?: string };
-  'media:content'?: { $?: { url?: string } };
-  'media:thumbnail'?: { $?: { url?: string } };
+const FETCH_HEADERS = {
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+  'Cache-Control': 'no-cache',
 };
 
-async function fetchViaRSS(): Promise<Article[]> {
-  const parser = new Parser<Record<string, unknown>, RSSItem>({
-    customFields: {
-      item: [
-        ['media:content', 'media:content'],
-        ['media:thumbnail', 'media:thumbnail'],
-      ],
-    },
-  });
+function resolveUrl(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw) return '';
+  if (raw.startsWith('http')) return raw;
+  if (raw.startsWith('/')) return `${BASE_URL}${raw}`;
+  // bare slug — assume newswire path
+  return `${BASE_URL}/newswire/${raw}`;
+}
 
-  for (const url of RSS_URLS) {
-    try {
-      const feed = await parser.parseURL(url);
-      const articles: Article[] = feed.items.map((item) => {
-        const mediaThumbnail = item['media:thumbnail'];
-        const mediaContent = item['media:content'];
-        const imageUrl =
-          (mediaThumbnail && mediaThumbnail.$?.url) ??
-          (mediaContent && mediaContent.$?.url) ??
-          item.enclosure?.url ??
-          null;
-
-        return {
-          title: item.title ?? '',
-          url: item.link ?? '',
-          excerpt: item.contentSnippet ?? item.content ?? '',
-          imageUrl,
-          publishedAt: new Date(item.pubDate ?? Date.now()).toISOString(),
-          tags: item.categories ?? [],
-        };
-      });
-
-      if (articles.length > 0) {
-        console.log(`RSS: found ${articles.length} articles from ${url}`);
-        return articles;
-      }
-    } catch (err) {
-      console.log(`RSS fetch failed for ${url}: ${(err as Error).message}`);
+function extractImageUrl(item: Record<string, unknown>): string | null {
+  const candidates = [
+    item.image,
+    item.thumbnail,
+    item.heroImage,
+    item.featuredImage,
+    item.coverImage,
+    item.img,
+  ];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c) return c;
+    if (c && typeof c === 'object') {
+      const obj = c as Record<string, unknown>;
+      const url = obj.url ?? obj.src ?? obj.href;
+      if (typeof url === 'string' && url) return url;
     }
   }
+  return null;
+}
 
+function extractTags(item: Record<string, unknown>): string[] {
+  const candidates = [item.tags, item.categories, item.labels, item.topics];
+  for (const c of candidates) {
+    if (Array.isArray(c)) {
+      return c.map((t) => (typeof t === 'string' ? t : (t as Record<string, unknown>)?.name ?? '')).filter(Boolean) as string[];
+    }
+  }
   return [];
 }
 
-async function fetchViaHTML(): Promise<Article[]> {
-  const response = await fetch(`${BASE_URL}/newswire`, {
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-      'Accept-Language': 'en-US,en;q=0.5',
-    },
-  });
+function articlesFromArray(raw: unknown[]): Article[] {
+  return raw
+    .map((item) => {
+      const i = item as Record<string, unknown>;
+      return {
+        title: String(i.title ?? i.headline ?? '').trim(),
+        url: resolveUrl(i.url ?? i.slug ?? i.link ?? i.href ?? i.path ?? ''),
+        excerpt: String(i.excerpt ?? i.body ?? i.description ?? i.summary ?? i.content ?? '').trim(),
+        imageUrl: extractImageUrl(i),
+        publishedAt: new Date(String(i.publishedAt ?? i.date ?? i.createdAt ?? i.published_at ?? Date.now())).toISOString(),
+        tags: extractTags(i),
+      };
+    })
+    .filter((a) => a.title && a.url);
+}
+
+function findArticlesInObject(obj: unknown, depth = 0): Article[] | null {
+  if (depth > 6 || obj === null || typeof obj !== 'object') return null;
+
+  if (Array.isArray(obj)) {
+    if (obj.length > 0 && typeof obj[0] === 'object' && !Array.isArray(obj[0])) {
+      const items = obj as Record<string, unknown>[];
+      // Check if this looks like an articles array (has title + url-like field)
+      if (items[0].title || items[0].headline) {
+        return articlesFromArray(items);
+      }
+    }
+    return null;
+  }
+
+  const record = obj as Record<string, unknown>;
+
+  // Try priority keys first
+  const priorityKeys = ['articles', 'newsArticles', 'posts', 'items', 'news', 'results', 'data'];
+  for (const key of priorityKeys) {
+    if (Array.isArray(record[key])) {
+      const found = findArticlesInObject(record[key], depth + 1);
+      if (found && found.length > 0) return found;
+    }
+  }
+
+  // Recurse into other object values
+  for (const val of Object.values(record)) {
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      const found = findArticlesInObject(val, depth + 1);
+      if (found && found.length > 0) return found;
+    }
+  }
+
+  return null;
+}
+
+async function fetchViaNextData(): Promise<Article[]> {
+  const response = await fetch(`${BASE_URL}/newswire`, { headers: FETCH_HEADERS });
 
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status} fetching newswire HTML`);
+    console.log(`HTML fetch returned ${response.status}`);
+    return [];
   }
 
   const html = await response.text();
   const $ = cheerio.load(html);
-  const articles: Article[] = [];
-  const seen = new Set<string>();
 
-  // Primary selectors — covers likely Rockstar Next.js structure
-  const cardSelectors = [
-    'article',
-    '[class*="ArticleCard"]',
-    '[class*="article-card"]',
-    '[class*="news-card"]',
-    '[class*="NewsCard"]',
-    '[class*="newswire-item"]',
-    'li[class*="article"]',
-  ].join(', ');
+  const nextDataScript = $('#__NEXT_DATA__').html();
+  if (!nextDataScript) {
+    console.log('__NEXT_DATA__ not found — site may not be Next.js or structure changed');
+    return [];
+  }
 
-  $(cardSelectors).each((_, el) => {
-    const $el = $(el);
+  let nextData: unknown;
+  try {
+    nextData = JSON.parse(nextDataScript);
+  } catch {
+    console.log('Failed to parse __NEXT_DATA__ JSON');
+    return [];
+  }
 
-    const linkEl = $el.find('a[href*="/newswire/"]').first();
-    const href = linkEl.attr('href') ?? $el.closest('a[href*="/newswire/"]').attr('href');
-    if (!href) return;
+  const pageProps = (nextData as Record<string, unknown>)?.props as Record<string, unknown>;
+  console.log('__NEXT_DATA__ top-level keys:', Object.keys((nextData as Record<string, unknown>) ?? {}));
+  console.log('pageProps keys:', Object.keys(pageProps?.pageProps as object ?? {}));
 
-    const url = href.startsWith('http') ? href : `${BASE_URL}${href}`;
-    if (seen.has(url)) return;
-    seen.add(url);
+  const articles = findArticlesInObject(pageProps?.pageProps);
 
-    const title =
-      $el.find('h1, h2, h3, h4').first().text().trim() ||
-      $el.find('[class*="title"], [class*="Title"]').first().text().trim() ||
-      linkEl.text().trim();
+  if (!articles || articles.length === 0) {
+    console.log('Could not locate articles array in __NEXT_DATA__. Full pageProps dump:');
+    console.log(JSON.stringify(pageProps?.pageProps, null, 2).slice(0, 2000));
+    return [];
+  }
 
-    if (!title) return;
-
-    const excerpt =
-      $el.find('p').first().text().trim() ||
-      $el.find('[class*="excerpt"], [class*="Excerpt"], [class*="description"]').first().text().trim();
-
-    const imgEl = $el.find('img').first();
-    const imageUrl =
-      imgEl.attr('src') ??
-      imgEl.attr('data-src') ??
-      imgEl.attr('data-lazy-src') ??
-      null;
-
-    const dateEl = $el.find('time').first();
-    const publishedAt = dateEl.attr('datetime') ?? new Date().toISOString();
-
-    const tags: string[] = [];
-    $el.find('[class*="tag"], [class*="Tag"], [class*="category"], [class*="Category"]').each((_, tagEl) => {
-      const text = $(tagEl).text().trim();
-      if (text) tags.push(text);
-    });
-
-    articles.push({ title, url, excerpt, imageUrl, publishedAt, tags });
-  });
-
+  console.log(`__NEXT_DATA__: found ${articles.length} articles`);
   return articles;
 }
 
 export async function fetchNewswireArticles(): Promise<Article[]> {
-  console.log('Attempting RSS fetch...');
-  const rssArticles = await fetchViaRSS();
-  if (rssArticles.length > 0) return rssArticles;
-
-  console.log('RSS empty — falling back to HTML scrape...');
-  return fetchViaHTML();
+  console.log('Fetching Rockstar Newswire via __NEXT_DATA__...');
+  return fetchViaNextData();
 }
