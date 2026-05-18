@@ -212,87 +212,72 @@ async function scrapeArticlePage(page: Page, article: Article): Promise<Article>
         return src && src.startsWith('http') ? src : null;
       }
 
-      function handleImg(el: Element): boolean {
-        const src = getImgSrc(el);
-        if (src) {
-          flushSection();
-          currentImage = src;
-          return true;
-        }
-        return false;
-      }
-
-      function walk(el: Element) {
-        for (const child of Array.from(el.children)) {
-          if (done) return;
-
-          const tag = child.tagName.toLowerCase();
-          // Use own text only (not nested) for the "related" stop check
-          // to avoid false positives from navigation items with 'related' in class names
-          const ownText = Array.from(child.childNodes)
-            .filter((n) => n.nodeType === Node.TEXT_NODE)
-            .map((n) => n.textContent ?? '')
-            .join('')
-            .trim()
-            .toLowerCase();
-          const childText = (child.textContent ?? '').trim();
-          const childLower = childText.toLowerCase();
-
-          // Stop only when a HEADING says "Related Stories/Story" — not sidebars or p tags
-          const isHeading = ['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag);
-          if (isHeading && ownText.length < 100 && /^related stor/i.test(ownText)) {
-            done = true;
-            return;
-          }
-
-          // Skip entire ESRB boilerplate elements
-          if (isEsrb(childLower)) continue;
-
-          if (tag === 'img') {
-            handleImg(child);
-          } else if (tag === 'figure' || tag === 'picture') {
-            // picture: prefer <source> srcset, fall back to nested <img>
-            const source = child.querySelector('source');
-            const srcset = source?.getAttribute('srcset');
-            if (srcset) {
-              const last = srcset.split(',').pop()?.trim().split(' ')[0];
-              if (last && last.startsWith('http')) {
-                flushSection();
-                currentImage = last;
-              }
-            } else {
-              const img = child.querySelector('img');
-              if (img) handleImg(img);
-            }
-          } else if (['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag)) {
-            const t = child.textContent?.trim();
-            if (t) {
-              const level = parseInt(tag[1], 10);
-              currentLines.push(level <= 2 ? `# ${t}` : `## ${t}`);
-            }
-          } else if (tag === 'p') {
-            const img = child.querySelector('img');
-            if (img) {
-              handleImg(img);
-            } else {
-              const t = child.textContent?.trim();
-              if (t && !isEsrb(t.toLowerCase())) currentLines.push(t);
-            }
-          } else if (tag === 'ul' || tag === 'ol') {
-            Array.from(child.querySelectorAll('li')).forEach((li) => {
-              const t = li.textContent?.trim();
-              if (t && !isEsrb(t.toLowerCase())) currentLines.push(`• ${t}`);
-            });
-          } else if (!['script', 'style', 'noscript', 'nav', 'header', 'footer', 'aside'].includes(tag)) {
-            walk(child);
-          }
-        }
-      }
-
       const safeBody = bodyEl as HTMLElement;
       const previewText = (safeBody.innerText ?? safeBody.textContent ?? '').slice(0, 200).replace(/\n/g, ' ');
 
-      walk(safeBody);
+      // Flat querySelectorAll approach: finds content regardless of nesting depth.
+      // Skip elements inside nav/header/footer/aside via closest().
+      // Remove descendants of other matched elements to avoid double-processing.
+      const SKIP_ANCESTORS = 'nav, header, footer, aside, script, style, noscript';
+      const allElems = Array.from(
+        safeBody.querySelectorAll('h1, h2, h3, h4, h5, p, img, figure, picture, ul, ol'),
+      ).filter((el) => !el.closest(SKIP_ANCESTORS));
+
+      const elements = allElems.filter(
+        (el) => !allElems.some((other) => other !== el && other.contains(el)),
+      );
+
+      for (const el of elements) {
+        if (done) break;
+
+        const tag = el.tagName.toLowerCase();
+        const childText = (el.textContent ?? '').trim();
+        const childLower = childText.toLowerCase();
+
+        if (isEsrb(childLower)) continue;
+
+        if (['h1', 'h2', 'h3', 'h4', 'h5'].includes(tag)) {
+          const ownText = Array.from(el.childNodes)
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent ?? '')
+            .join('').trim().toLowerCase();
+          if (ownText.length < 100 && /^related stor/i.test(ownText)) {
+            done = true; break;
+          }
+          const level = parseInt(tag[1], 10);
+          if (childText) currentLines.push(level <= 2 ? `# ${childText}` : `## ${childText}`);
+        } else if (tag === 'img') {
+          const src = getImgSrc(el);
+          if (src) { flushSection(); currentImage = src; }
+        } else if (tag === 'figure' || tag === 'picture') {
+          const source = el.querySelector('source');
+          const srcset = source?.getAttribute('srcset');
+          if (srcset) {
+            const last = srcset.split(',').pop()?.trim().split(' ')[0];
+            if (last && last.startsWith('http')) { flushSection(); currentImage = last; }
+          } else {
+            const img = el.querySelector('img');
+            if (img) {
+              const src = getImgSrc(img);
+              if (src) { flushSection(); currentImage = src; }
+            }
+          }
+        } else if (tag === 'p') {
+          const img = el.querySelector('img');
+          if (img) {
+            const src = getImgSrc(img);
+            if (src) { flushSection(); currentImage = src; }
+          } else if (childText && !isEsrb(childLower)) {
+            currentLines.push(childText);
+          }
+        } else if (tag === 'ul' || tag === 'ol') {
+          Array.from(el.querySelectorAll('li')).forEach((li) => {
+            const t = li.textContent?.trim();
+            if (t && !isEsrb(t.toLowerCase())) currentLines.push(`• ${t}`);
+          });
+        }
+      }
+
       flushSection();
 
       const allImages: string[] = [];
