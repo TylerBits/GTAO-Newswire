@@ -1,21 +1,20 @@
 import type { Article } from './fetcher';
 
 export interface DiscordEmbed {
-  title?: string;
-  url?: string;
-  description?: string;
+  title: string;
+  url: string;
+  description: string;
   color: number;
   timestamp?: string;
   image?: { url: string };
-  author?: { name: string; icon_url: string };
-  footer?: { text: string };
+  author: { name: string; icon_url: string };
+  footer: { text: string };
 }
 
 const ROCKSTAR_GOLD = 0xfcb82a;
 const ROCKSTAR_ICON = 'https://www.rockstargames.com/favicon.ico';
 const MAX_TITLE = 256;
 const MAX_DESC = 4000;
-const MAX_EXTRA_IMAGES = 4;
 
 function safeIso(raw: string): string | undefined {
   try {
@@ -37,7 +36,6 @@ function isHttpUrl(raw: string | null | undefined): raw is string {
 }
 
 function sanitize(text: string): string {
-  // Strip control characters except newline/tab that Discord accepts
   // eslint-disable-next-line no-control-regex
   return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 }
@@ -49,8 +47,6 @@ function truncate(text: string, max: number, readMoreUrl: string): string {
 }
 
 export function formatArticleEmbeds(article: Article): DiscordEmbed[] {
-  const embeds: DiscordEmbed[] = [];
-
   const bodyText = article.fullText?.trim() || article.excerpt.trim();
   const description = truncate(
     bodyText || `[View article on Rockstar Newswire](${article.url})`,
@@ -58,11 +54,22 @@ export function formatArticleEmbeds(article: Article): DiscordEmbed[] {
     article.url,
   );
 
-  const heroImage = isHttpUrl(article.imageUrl)
-    ? article.imageUrl
-    : (article.allImages ?? []).find(isHttpUrl) ?? null;
+  // Find a valid hero image URL
+  const heroImage =
+    [article.imageUrl, ...(article.allImages ?? [])]
+      .filter(isHttpUrl)
+      // Encode any unsafe characters Discord might reject
+      .map((u) => {
+        try {
+          const parsed = new URL(u);
+          return parsed.toString();
+        } catch {
+          return null;
+        }
+      })
+      .find((u): u is string => u !== null) ?? null;
 
-  const main: DiscordEmbed = {
+  const embed: DiscordEmbed = {
     title: article.title.slice(0, MAX_TITLE),
     url: article.url,
     description,
@@ -72,19 +79,11 @@ export function formatArticleEmbeds(article: Article): DiscordEmbed[] {
   };
 
   const ts = safeIso(article.publishedAt);
-  if (ts) main.timestamp = ts;
-  if (heroImage) main.image = { url: heroImage };
+  if (ts) embed.timestamp = ts;
+  if (heroImage) embed.image = { url: heroImage };
 
-  embeds.push(main);
+  console.log(`  Embed image URL: ${heroImage ?? 'none'}`);
+  console.log(`  Embed description length: ${description.length}`);
 
-  // Additional embeds for extra images from the article body
-  const extra = (article.allImages ?? [])
-    .filter((img) => isHttpUrl(img) && img !== heroImage)
-    .slice(0, MAX_EXTRA_IMAGES);
-
-  for (const imgUrl of extra) {
-    embeds.push({ color: ROCKSTAR_GOLD, image: { url: imgUrl } });
-  }
-
-  return embeds;
+  return [embed];
 }
