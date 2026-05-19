@@ -4,6 +4,7 @@ import { filterGTAOnline, filterRecent } from './filter';
 import { filterNew, markPosted } from './tracker';
 import { formatArticleMessages } from './formatter';
 import { postAllArticles } from './poster';
+import { fetchIGTAData } from './igta';
 
 async function main(): Promise<void> {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
@@ -30,10 +31,16 @@ async function main(): Promise<void> {
   console.log('Fetching full article content...');
   const enriched = await enrichArticles(newArticles);
 
-  const articleMessages = enriched.map((a) => ({
-    title: a.title,
-    messages: formatArticleMessages(a),
-  }));
+  const articleMessages = await Promise.all(
+    enriched.map(async (a) => {
+      console.log(`Fetching iGrandTheftAuto article for ${a.publishedAt}...`);
+      const igta = await fetchIGTAData(a.publishedAt);
+      return {
+        title: a.title,
+        messages: await formatArticleMessages(a, igta),
+      };
+    })
+  );
 
   const totalMessages = articleMessages.reduce((sum, a) => sum + a.messages.length, 0);
   console.log(`Posting ${newArticles.length} article(s) (${totalMessages} Discord message(s))...`);

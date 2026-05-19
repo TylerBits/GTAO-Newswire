@@ -1,11 +1,29 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(node -e \"require\\('axios'\\); console.log\\('axios ok'\\)\")",
+      "Bash(node -e \"require\\('axios'\\); console.log\\('ok'\\)\")",
+      "Bash(node -e ' *)",
+      "Bash(npm install *)",
+      "Bash(node -e \"const m = require\\('agent-twitter-client'\\); console.log\\(Object.keys\\(m\\)\\);\")",
+      "Bash(node -e \"const {Scraper} = require\\('agent-twitter-client'\\); const s = new Scraper\\(\\); console.log\\(Object.getOwnPropertyNames\\(Object.getPrototypeOf\\(s\\)\\).filter\\(k => k !== 'constructor'\\)\\);\")",
+      "Bash(node -e \"const {Scraper} = require\\('agent-twitter-client'\\); const s = new Scraper\\(\\); const iter = s.getTweets\\('GTASeries', 1\\); console.log\\(typeof iter\\); const keys = Object.getOwnPropertyNames\\(Object.getPrototypeOf\\(iter\\)\\); console.log\\(keys\\);\")",
+      "Bash(node -e \"const {Scraper} = require\\('agent-twitter-client'\\); const s = new Scraper\\(\\); const iter = s.getTweets\\('GTASeries', 1\\); console.log\\(JSON.stringify\\(Object.keys\\(iter\\)\\)\\);\")",
+      "Bash(node -e \"const fs = require\\('fs'\\); const files = fs.readdirSync\\('node_modules/agent-twitter-client/dist'\\); console.log\\(files\\);\")",
+      "Bash(node -e \"require\\('playwright-extra'\\); console.log\\('ok'\\)\")",
+      "Bash(node -e \"require\\('puppeteer-extra-plugin-stealth'\\); console.log\\('ok'\\)\")",
+      "Bash(node -e \"const {chromium} = require\\('playwright-extra'\\); console.log\\(typeof chromium\\);\")",
+      "Bash(node -e \"const {chromium} = require\\('playwright-extra'\\); console.log\\(chromium.constructor.name\\);\")",
+      "Bash(npm uninstall *)",
+      "Bash(New-Item -ItemType File -Path \".env.example\" -Force)",
+      "Bash(Out-Null)",
+      "Bash(Write-Output \"created\")",
+      "PowerShell(New-Item *)"
+    ]
+  },
   "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
     "claude-flow"
-  ],
-  "permissions": {
-    "allow": [
-      "Bash(npm run *)"
-    ]
-  }
+  ]
 }

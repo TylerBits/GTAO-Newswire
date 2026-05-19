@@ -1,4 +1,6 @@
 import type { Article, ArticleSection } from './fetcher';
+import { fetchVehiclePrice, vehicleWikiUrl } from './prices';
+import type { IGTAData } from './igta';
 
 // ── Components V2 types ───────────────────────────────────────────────────────
 
@@ -51,6 +53,7 @@ const ROCKSTAR_ORANGE = 0xf39200;
 const MAX_COMPONENTS_PER_MSG = 40;
 const MAX_TEXT_CHARS_PER_MSG = 4000;
 const GTA_PLUS_URL = 'https://www.rockstargames.com/gtaonline/gtaplus';
+const GTA_PLUS_IMG = 'https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RWD4K9';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -94,13 +97,15 @@ function applyBold(text: string): string {
     .replace(/\b(FREE|free)\b/g, '**$1**');
 }
 
-function isGtaPlus(text: string): boolean {
-  return text.includes('GTA+') || /gta\s*plus/i.test(text);
+function isGtaPlus(section: ArticleSection): boolean {
+  const m = section.text.match(/^#{1,6}\s+(.+)$/m);
+  const h = m ? m[1] : '';
+  return h.includes('GTA+') || /gta\s*plus/i.test(h);
 }
 
 function addEmoji(text: string): string {
   return text
-    .replace(/GTA\$/g, '💵 GTA$')
+    .replace(/GTA\$/g, '💵')
     .replace(/\bRP\b/g, '🌐 RP');
 }
 
@@ -143,6 +148,100 @@ function promoteWeeklyChallenge(text: string): string {
     .split('\n\n')
     .map((para) => (/^Weekly Challenge:/i.test(para) ? `### ${para}` : para))
     .join('\n\n');
+}
+
+// Matches optional "• " or "- " bullet, then "Vehicle Name (Class) – **N% off**".
+const VEHICLE_DISC_RE = /(?:[•\-]\s+)?([A-Z][A-Za-z0-9 '&.-]{2,60})\s*(?:\([^)]+\))?\s*[–—]\s*\*\*(\d+(?:\.\d+)?)%\s*off\*\*/g;
+
+const NON_VEHICLE_DISC_RE = /propert(?:y|ies)|upgrades?|modifications?|membership|tire smoke|performance upgrade|conversion|tuning|\bhorn\b|livery|clothing|suits?|helmet|\bfree\b/i;
+const VEHICLE_CLASS_DISC_RE = /Sports Classic|Sports|Super|Muscle|SUV|Off-Road|Motorcycle|Sedan|Coupe|Emergency|Military|Service|Compact/i;
+const TWO_CAPS_DISC_RE = /[A-Z][a-z]+\s+[A-Z][a-z]/;
+
+function vehicleInIGTA(vehicleName: string, discounts: IGTAData['discounts']): boolean {
+  const norm = vehicleName.toLowerCase().replace(/[^a-z0-9]/g, ' ').replace(/\s+/g, ' ').trim();
+  return discounts.some((d) =>
+    d.vehicles.some((v) => {
+      const vNorm = v.toLowerCase().replace(/[^a-z0-9]/g, ' ').replace(/\s+/g, ' ').trim();
+      const vWords = vNorm.split(' ').filter((w) => w.length > 2);
+      return vWords.some((w) => norm.includes(w));
+    }),
+  );
+}
+
+async function enrichVehiclePrices(text: string, igta?: IGTAData | null): Promise<string> {
+  const matches: Array<{ fullMatch: string; index: number; vehicleName: string; pct: number }> = [];
+  VEHICLE_DISC_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = VEHICLE_DISC_RE.exec(text)) !== null) {
+    const full = m[0];
+    if (NON_VEHICLE_DISC_RE.test(full)) continue;
+    if (!VEHICLE_CLASS_DISC_RE.test(full) && !TWO_CAPS_DISC_RE.test(m[1])) continue;
+    matches.push({
+      fullMatch: full,
+      index: m.index,
+      vehicleName: m[1].trim(),
+      pct: parseFloat(m[2]),
+    });
+  }
+  if (matches.length === 0) return text;
+
+  console.log(`    [prices] ${matches.length} vehicle discount(s) found: ${matches.map((x) => `"${x.vehicleName}"`).join(', ')}`);
+
+  const prices = await Promise.all(
+    matches.map(({ vehicleName }) =>
+      fetchVehiclePrice(vehicleName).catch(() => null),
+    ),
+  );
+
+  matches.forEach(({ vehicleName }, i) => {
+    const p = prices[i];
+    console.log(`    [prices] "${vehicleName}" → ${p === null ? 'null' : `$${p.toLocaleString('en-US')}`}`);
+  });
+
+  const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+  let result = text;
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const base = prices[i];
+    const { index, fullMatch, vehicleName, pct } = matches[i];
+    const end = index + fullMatch.length;
+    if (/^\s*~~\$/.test(result.slice(end))) continue;
+
+    // Always wrap vehicle name (+ class) in a wiki link.
+    const nameOffset = fullMatch.indexOf(vehicleName);
+    const beforeName = fullMatch.slice(0, nameOffset);
+    const afterName = fullMatch.slice(nameOffset + vehicleName.length);
+    const classM = afterName.match(/^\s*\(([^)]+)\)/);
+    const vehicleClass = classM ? classM[1] : '';
+    const displayName = vehicleClass ? `${vehicleName} (${vehicleClass})` : vehicleName;
+    const afterClass = classM ? afterName.slice(classM[0].length) : afterName;
+    const linked = `${beforeName}[${displayName}](${vehicleWikiUrl(vehicleName)})${afterClass}`;
+
+    // Price suffix only when wiki lookup succeeded.
+    const inIGTA = !igta || vehicleInIGTA(vehicleName, igta.discounts);
+    const rsoNote = igta && !inIGTA ? ' *(Rockstar only)*' : '';
+    const suffix = base !== null
+      ? ` ~~${fmt(base)}~~ **${fmt(Math.round(base * (1 - pct / 100)))}**${rsoNote}`
+      : rsoNote;
+
+    result = result.slice(0, index) + linked + suffix + result.slice(end);
+  }
+  return result;
+}
+
+async function enrichAllContainers(messages: Container[][], igta?: IGTAData | null): Promise<void> {
+  for (const msg of messages) {
+    for (const container of msg) {
+      for (const child of container.components) {
+        if (child.type === 10) {
+          child.content = await enrichVehiclePrices(child.content, igta);
+        } else if (child.type === 9) {
+          for (const inner of child.components) {
+            inner.content = await enrichVehiclePrices(inner.content, igta);
+          }
+        }
+      }
+    }
+  }
 }
 
 // Sum length of all TextDisplay content strings within a container.
@@ -225,14 +324,14 @@ function gtaPlusButton(): ActionRow {
   };
 }
 
-function buildGtaPlusBody(body: string, sectionImgUrl: string | null, articleImgUrl: string | null): ContainerChild[] {
+function buildGtaPlusBody(body: string, articleImgUrl: string | null, usedImages: Set<string>): ContainerChild[] {
   const result: ContainerChild[] = [];
-  if (sectionImgUrl) {
-    result.push({ type: 9, components: body ? [td(body)] : [], accessory: { type: 11, media: { url: sectionImgUrl } } });
-  } else if (body) {
-    result.push(td(body));
+  usedImages.add(GTA_PLUS_IMG);
+  result.push({ type: 9, components: body ? [td(body)] : [], accessory: { type: 11, media: { url: GTA_PLUS_IMG } } });
+  if (articleImgUrl && !usedImages.has(articleImgUrl)) {
+    usedImages.add(articleImgUrl);
+    result.push({ type: 12, items: [{ media: { url: articleImgUrl } }] });
   }
-  if (articleImgUrl) result.push({ type: 12, items: [{ media: { url: articleImgUrl } }] });
   result.push(gtaPlusButton());
   return result;
 }
@@ -243,6 +342,7 @@ function buildFirstContainer(
   title: string,
   date: string,
   articleImgUrl: string | null,
+  usedImages: Set<string>,
 ): Container {
   const imgUrl = normalizeUrl(section.image);
   const { subtitle, body } = parseFirst(section.text);
@@ -254,10 +354,13 @@ function buildFirstContainer(
   if (subtitle) children.push(td(`*${subtitle}*`));
   children.push(td(`-# ${date}`));
 
-  if (isGtaPlus(section.text)) {
-    children.push(...buildGtaPlusBody(body, imgUrl, articleImgUrl));
+  if (isGtaPlus(section)) {
+    children.push(...buildGtaPlusBody(body, articleImgUrl, usedImages));
   } else {
-    if (imgUrl) children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
+    if (imgUrl && !usedImages.has(imgUrl)) {
+      usedImages.add(imgUrl);
+      children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
+    }
     if (body) children.push(td(body));
   }
   children.push(td('​'));
@@ -265,15 +368,18 @@ function buildFirstContainer(
   return { type: 17, accent_color: ROCKSTAR_ORANGE, components: children };
 }
 
-function buildNextContainer(section: ArticleSection, articleImgUrl: string | null): Container {
+function buildNextContainer(section: ArticleSection, articleImgUrl: string | null, usedImages: Set<string>): Container {
   const imgUrl = normalizeUrl(section.image);
   const body = parseBody(section.text);
 
   const children: ContainerChild[] = [];
-  if (isGtaPlus(section.text)) {
-    children.push(...buildGtaPlusBody(body, imgUrl, articleImgUrl));
+  if (isGtaPlus(section)) {
+    children.push(...buildGtaPlusBody(body, articleImgUrl, usedImages));
   } else {
-    if (imgUrl) children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
+    if (imgUrl && !usedImages.has(imgUrl)) {
+      usedImages.add(imgUrl);
+      children.push({ type: 12, items: [{ media: { url: imgUrl } }] });
+    }
     if (body) children.push(td(body));
   }
   children.push(td('​'));
@@ -283,7 +389,7 @@ function buildNextContainer(section: ArticleSection, articleImgUrl: string | nul
 
 // ── Main export ───────────────────────────────────────────────────────────────
 
-export function formatArticleMessages(article: Article): Container[][] {
+export async function formatArticleMessages(article: Article, igta?: IGTAData | null): Promise<Container[][]> {
   const title = (cleanTitle(article.title) || article.title).slice(0, 256);
   const breadcrumb = article.tags.length > 0
     ? `Newswire / ${article.tags.join(' / ')}`
@@ -292,15 +398,16 @@ export function formatArticleMessages(article: Article): Container[][] {
   const articleImgUrl = normalizeUrl(article.imageUrl);
 
   const containers: Container[] = [];
+  const usedImages = new Set<string>();
   let first = true;
 
   for (const section of article.sections ?? []) {
     if (first) {
-      containers.push(buildFirstContainer(section, breadcrumb, title, date, articleImgUrl));
+      containers.push(buildFirstContainer(section, breadcrumb, title, date, articleImgUrl, usedImages));
       first = false;
     } else {
       if (parseBody(section.text).trim().length === 0) continue;
-      containers.push(buildNextContainer(section, articleImgUrl));
+      containers.push(buildNextContainer(section, articleImgUrl, usedImages));
     }
   }
 
@@ -316,6 +423,25 @@ export function formatArticleMessages(article: Article): Container[][] {
     if (heroUrl) children.push({ type: 12, items: [{ media: { url: heroUrl } }] });
     children.push(td('​'));
     containers.push({ type: 17, accent_color: ROCKSTAR_ORANGE, components: children });
+  }
+
+  // GTASeries image gallery — appended as a final container before splitting.
+  if (igta && igta.imageUrls.length > 0) {
+    const galleryItems = igta.imageUrls
+      .map((url) => normalizeUrl(url))
+      .filter((url): url is string => url !== null)
+      .map((url) => ({ media: { url } }));
+    if (galleryItems.length > 0) {
+      containers.push({
+        type: 17,
+        accent_color: ROCKSTAR_ORANGE,
+        components: [
+          td(`📸 **Images from [iGrandTheftAuto](${igta.sourceUrl})**`),
+          { type: 12, items: galleryItems },
+          td('​'),
+        ],
+      });
+    }
   }
 
   const messages: Container[][] = [];
@@ -346,5 +472,6 @@ export function formatArticleMessages(article: Article): Container[][] {
     console.log(`    msg[${i + 1}]: ${msg.length} container(s), ${total} component(s), ${chars} text chars`);
   });
 
+  await enrichAllContainers(filtered, igta);
   return filtered;
 }
