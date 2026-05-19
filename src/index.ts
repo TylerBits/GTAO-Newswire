@@ -5,10 +5,15 @@ import { filterNew, markPosted } from './tracker';
 import { formatArticleMessages } from './formatter';
 import { postAllArticles } from './poster';
 import { fetchIGTAData } from './igta';
+import { buildVehicleLinkCache } from './prices';
 
 async function main(): Promise<void> {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
   if (!webhookUrl) throw new Error('DISCORD_WEBHOOK_URL is not set');
+
+  const rebuildLinks = process.argv.includes('--rebuild-links');
+  console.log('Building vehicle link cache...');
+  await buildVehicleLinkCache(rebuildLinks);
 
   console.log('Fetching Rockstar Newswire listing...');
   const all = await fetchNewswireArticles();

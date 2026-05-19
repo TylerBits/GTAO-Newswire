@@ -23,6 +23,9 @@ export interface IGTAData {
   gunVan?: string;
   salvageYard?: string;
   freeVehicles: string[];
+  races?: string;
+  gtaPlus?: string;
+  extras: Array<{ header: string; items: string[] }>;
   imageUrls: string[];
   sourceUrl: string;
   rawText: string;
@@ -114,23 +117,33 @@ function findArticleBody($: cheerio.CheerioAPI): cheerio.Cheerio<any> | null {
   return null;
 }
 
+const FOOTER_STOP_RE = /there are currently no comments|this article has been viewed|thanks for your support|this website uses cookies|protected by recaptcha/i;
+
 // Convert relevant elements within the body to a flat markdown-ish line list.
+// h2 → ## (main section header, triggers detectSection)
+// h3 → ### (subsection label, NOT a section change)
+// h4+ → **bold** label
 function bodyToMarkdown($: cheerio.CheerioAPI, body: cheerio.Cheerio<any>): string {
   const lines: string[] = [];
+  let stopped = false;
 
   body.find('h1,h2,h3,h4,h5,h6,p,li,blockquote').each((_, el) => {
+    if (stopped) return;
     const tag = (el as any).tagName?.toLowerCase?.() ?? '';
     const text = $(el).text().replace(/\s+/g, ' ').trim();
     if (!text) return;
+    if (FOOTER_STOP_RE.test(text)) { stopped = true; return; }
 
     if (tag === 'li') {
       lines.push(`- ${text}`);
-    } else if (/^h[1-6]$/.test(tag)) {
+    } else if (tag === 'h1' || tag === 'h2') {
       lines.push(`## ${text}`);
+    } else if (tag === 'h3') {
+      lines.push(`### ${text}`);
+    } else if (/^h[4-6]$/.test(tag)) {
+      lines.push(`**${text}**`);
     } else {
-      // Detect already-markdown headers in plain paragraphs
-      if (/^##\s+/.test(text)) lines.push(text);
-      else if (/^-\s+/.test(text)) lines.push(text);
+      if (/^[#*-]/.test(text)) lines.push(text);
       else lines.push(text);
     }
   });
@@ -165,31 +178,49 @@ function stripMarkdown(s: string): string {
     .trim();
 }
 
-type SectionKey = 'none' | 'bonuses' | 'discounts' | 'challenge' | 'gunvan' | 'salvage' | 'free' | 'mixed';
+type SectionKey = 'none' | 'bonuses' | 'discounts' | 'challenge' | 'gunvan' | 'salvage' | 'free' | 'mixed' | 'gta_plus' | 'races' | 'extra';
 
-function detectSection(rawLine: string): { key: SectionKey; pct?: number } | null {
+function detectSection(rawLine: string): { key: SectionKey; pct?: number; header?: string } | null {
   if (!rawLine.startsWith('## ')) return null;
-  const header = rawLine.slice(3).replace(/\*\*/g, '').replace(/:?\s*$/, '').trim().toLowerCase();
+  const displayHeader = rawLine.slice(3).replace(/\*\*/g, '').replace(/:?\s*$/, '').trim();
+  const header = displayHeader.toLowerCase();
 
-  // Bonus sections: "Bonuses", "Motor Madness Bonuses (Through May 20)", etc.
-  if (/bonus|rewards?/.test(header) && !/discount/.test(header)) return { key: 'bonuses' };
-  // Discount sections: "Discounts (40% OFF)", "Variety Discounts (Through May 20)", "Gun Van Discounts"
-  if (/gun.+van.*discount/.test(header)) return { key: 'gunvan' };
-  if (/discount/.test(header)) {
+  let key: SectionKey;
+  let pct: number | undefined;
+
+  if (/bonus|rewards?/.test(header) && !/discount/.test(header)) {
+    key = 'bonuses';
+  } else if (/gun.+van.*discount/.test(header)) {
+    key = 'gunvan';
+  } else if (/discount/.test(header)) {
+    key = 'discounts';
     const pctM = header.match(/\((\d+(?:\.\d+)?)%/);
-    return { key: 'discounts', pct: pctM ? parseFloat(pctM[1]) : undefined };
+    pct = pctM ? parseFloat(pctM[1]) : undefined;
+  } else if (/weekly.+challenge/.test(header)) {
+    key = 'challenge';
+  } else if (/gun.+van/.test(header)) {
+    key = 'gunvan';
+  } else if (/salvage.+yard/.test(header)) {
+    key = 'salvage';
+  } else if (/free.+vehicle|showroom/.test(header)) {
+    key = 'free';
+  } else if (/gta\+|gta\s*plus/.test(header)) {
+    key = 'gta_plus';
+  } else if (/motor.+madness/.test(header)) {
+    key = 'mixed';
+  } else if (/\braces?\b/.test(header)) {
+    key = 'races';
+  } else {
+    key = 'extra';
   }
-  if (/weekly.+challenge/.test(header)) return { key: 'challenge' };
-  if (/gun.+van/.test(header)) return { key: 'gunvan' };
-  if (/salvage.+yard/.test(header)) return { key: 'salvage' };
-  if (/free.+vehicle|showroom/.test(header)) return { key: 'free' };
-  if (/motor.+madness/.test(header)) return { key: 'mixed' };
-  return null;
+
+  console.log(`  [igta] ## "${displayHeader}" → ${key}`);
+  return { key, pct, header: displayHeader };
 }
 
 // Bullet patterns commonly seen on iGTA
-const BONUS_INLINE_RE = /^(\d+(?:\.\d+)?[xX])\s+(GTA\$(?:\s*(?:[&+]|and)\s*RP)?|RP)\s+(?:on\s+|[–—-]\s*)(.+)/i;
-const BONUS_HEADER_RE = /^(\d+(?:\.\d+)?[xX])\s+(GTA\$(?:\s*(?:[&+]|and)\s*RP)?|RP)\s*$/i;
+const BONUS_INLINE_RE = /^(\d+(?:\.\d+)?[xX×])\s+(GTA\$(?:\s*(?:[&+]|and)\s*RP)?|RP)\s+(?:on\s+|[–—-]\s*)(.+)/i;
+const BONUS_HEADER_RE = /^(\d+(?:\.\d+)?[xX×])\s+(GTA\$(?:\s*(?:[&+]|and)\s*RP)?|RP)\s*$/i;
 const PCT_OFF_RE = /(\d+(?:\.\d+)?)%\s+off/i;
 const FREE_RE = /\bfree\b/i;
 
@@ -198,6 +229,7 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
     bonuses: [],
     discounts: [],
     freeVehicles: [],
+    extras: [],
     imageUrls,
     sourceUrl,
     rawText: text,
@@ -211,13 +243,32 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
   let section: SectionKey = 'none';
   let currentMultiplier = '';
   let pendingSectionPct: number | null = null;
+  let currentExtraHeader = '';
+  let currentExtraItems: string[] = [];
+
+  function flushExtra(): void {
+    if (currentExtraHeader) {
+      data.extras.push({ header: currentExtraHeader, items: [...currentExtraItems] });
+      console.log(`  [igta] flush extra "${currentExtraHeader}" (${currentExtraItems.length} items)`);
+    }
+    currentExtraHeader = '';
+    currentExtraItems = [];
+  }
 
   for (const rawLine of lines) {
     const sec = detectSection(rawLine);
     if (sec !== null) {
+      if (section !== sec.key) {
+        console.log(`  [igta] section: ${section} → ${sec.key}`);
+      }
+      if (section === 'extra') flushExtra();
       section = sec.key;
       currentMultiplier = '';
       pendingSectionPct = null;
+      if (section === 'extra') {
+        currentExtraHeader = sec.header ?? '';
+        currentExtraItems = [];
+      }
       if (section === 'discounts' && sec.pct !== undefined) {
         pendingSectionPct = sec.pct;
         data.discounts.push({ pct: sec.pct, vehicles: [] });
@@ -226,7 +277,9 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
     }
 
     const isBullet = /^-\s+/.test(rawLine);
-    const bare = stripMarkdown(isBullet ? rawLine.slice(2) : rawLine).trim();
+    const isSubheader = !isBullet && /^#{2,6}\s+/.test(rawLine);
+    const rawContent = isBullet ? rawLine.slice(2) : rawLine.replace(/^#{1,6}\s+/, '');
+    const bare = stripMarkdown(rawContent).trim();
     if (!bare) continue;
 
     switch (section) {
@@ -252,8 +305,15 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
       }
 
       case 'discounts': {
+        if (isSubheader) {
+          const pctM = bare.match(/^(\d+(?:\.\d+)?)\s*%\s*off$/i);
+          if (pctM) {
+            pendingSectionPct = parseFloat(pctM[1]);
+            data.discounts.push({ pct: pendingSectionPct, vehicles: [] });
+          }
+          break;
+        }
         if (!isBullet) break;
-        // Per-item pct in line (e.g. "Vehicle (Sports) - 40% off")
         const lineM = bare.match(PCT_OFF_RE);
         if (lineM) {
           const pct = parseFloat(lineM[1]);
@@ -269,23 +329,51 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
       }
 
       case 'challenge': {
-        data.weeklyChallenge = data.weeklyChallenge ? `${data.weeklyChallenge}\n${bare}` : bare;
+        if (!isSubheader) {
+          data.weeklyChallenge = data.weeklyChallenge ? `${data.weeklyChallenge}\n${bare}` : bare;
+        }
         break;
       }
 
       case 'gunvan': {
-        const value = isBullet ? bare : bare;
-        data.gunVan = data.gunVan ? `${data.gunVan}\n${value}` : value;
+        if (!isSubheader) {
+          data.gunVan = data.gunVan ? `${data.gunVan}\n${bare}` : bare;
+        }
         break;
       }
 
       case 'salvage': {
-        data.salvageYard = data.salvageYard ? `${data.salvageYard}\n${bare}` : bare;
+        if (!isSubheader) {
+          data.salvageYard = data.salvageYard ? `${data.salvageYard}\n${bare}` : bare;
+        }
         break;
       }
 
       case 'free': {
-        if (isBullet) data.freeVehicles.push(bare);
+        if (isSubheader) {
+          data.freeVehicles.push(`**${bare}**`);
+        } else if (isBullet) {
+          data.freeVehicles.push(bare);
+        }
+        break;
+      }
+
+      case 'races': {
+        if (!isSubheader) {
+          data.races = data.races ? `${data.races}\n${bare}` : bare;
+        }
+        break;
+      }
+
+      case 'gta_plus': {
+        if (!isSubheader) {
+          data.gtaPlus = data.gtaPlus ? `${data.gtaPlus}\n${bare}` : bare;
+        }
+        break;
+      }
+
+      case 'extra': {
+        if (isBullet) currentExtraItems.push(bare);
         break;
       }
 
@@ -295,7 +383,7 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
         if (discM) {
           data.discounts.push({
             pct: parseFloat(discM[1]),
-            vehicles: [discM[2].replace(/\s*\([^)]*\)/g, '').trim()],
+            vehicles: [discM[2].trim()],
           });
           break;
         }
@@ -309,6 +397,26 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
         break;
       }
     }
+  }
+
+  // Flush any trailing extra section
+  if (section === 'extra') flushExtra();
+
+  // Summary log
+  const sectionSummary: Record<string, number> = {
+    bonuses: data.bonuses.length,
+    discounts: data.discounts.reduce((n, d) => n + d.vehicles.length, 0),
+    freeVehicles: data.freeVehicles.length,
+    extras: data.extras.length,
+  };
+  if (data.weeklyChallenge) sectionSummary['challenge'] = 1;
+  if (data.gunVan) sectionSummary['gunvan'] = data.gunVan.split('\n').length;
+  if (data.salvageYard) sectionSummary['salvage'] = data.salvageYard.split('\n').length;
+  if (data.races) sectionSummary['races'] = data.races.split('\n').length;
+  if (data.gtaPlus) sectionSummary['gta_plus'] = data.gtaPlus.split('\n').length;
+  console.log(`  [igta] summary: ${JSON.stringify(sectionSummary)}`);
+  if (data.extras.length > 0) {
+    console.log(`  [igta] extras: ${data.extras.map((e) => `"${e.header}" (${e.items.length})`).join(', ')}`);
   }
 
   return data;
@@ -348,9 +456,10 @@ export async function fetchIGTAData(publishedAt: string): Promise<IGTAData | nul
     const text = bodyToMarkdown($, body);
     const imageUrls = extractImages($, body);
     console.log(`  [igta] body: ${text.length} chars, ${imageUrls.length} image(s)`);
+    console.log(`  [igta] raw markdown (first 2000 chars):\n${text.slice(0, 2000)}`);
 
     const data = parseContent(text, imageUrls, url);
-    console.log(`  [igta] parsed: bonuses:${data.bonuses.length} discounts:${data.discounts.length} freeVehicles:${data.freeVehicles.length}`);
+    console.log(`  [igta] parsed: bonuses:${data.bonuses.length} discounts:${data.discounts.length} freeVehicles:${data.freeVehicles.length} challenge:${!!data.weeklyChallenge} gunVan:${!!data.gunVan} salvage:${!!data.salvageYard} gtaPlus:${!!data.gtaPlus}`);
     return data;
   } catch (err) {
     console.log(`  [igta] fetch failed: ${(err as Error).message}`);
