@@ -35,13 +35,58 @@ const MONTH_NAMES = [
   'july', 'august', 'september', 'october', 'november', 'december',
 ];
 
-export function buildIGTAUrl(publishedAt: string): string | null {
-  const d = new Date(publishedAt);
-  if (isNaN(d.getTime())) return null;
+function urlForDate(d: Date): string {
   const month = MONTH_NAMES[d.getUTCMonth()];
   const day = d.getUTCDate();
   const year = d.getUTCFullYear();
   return `${BASE_URL}/this-week-in-gta-online-${month}-${day}-${year}`;
+}
+
+function parsePublishedAtAsUTC(publishedAt: string): Date | null {
+  // ISO strings (e.g. "2026-05-14T10:00:00Z") are already UTC-safe
+  if (/^\d{4}-\d{2}-\d{2}T/.test(publishedAt)) {
+    const d = new Date(publishedAt);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  // Locale strings like "5/14/26, 10:00 AM" — extract date portion only, treat as UTC
+  const m = publishedAt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) {
+    const month = parseInt(m[1], 10) - 1;
+    const day = parseInt(m[2], 10);
+    let year = parseInt(m[3], 10);
+    if (year < 100) year += 2000;
+    return new Date(Date.UTC(year, month, day));
+  }
+  // Fallback: parse as-is
+  const d = new Date(publishedAt);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+async function resolveIGTAUrl(publishedAt: string): Promise<string | null> {
+  const d = parsePublishedAtAsUTC(publishedAt);
+  if (!d) return null;
+
+  console.log(`  [igta] parsed date: ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCDate()} ${d.getUTCFullYear()} (from "${publishedAt}")`);
+
+  const dayBefore = new Date(d);
+  dayBefore.setUTCDate(d.getUTCDate() - 1);
+
+  const candidates = [urlForDate(d), urlForDate(dayBefore)];
+
+  for (const url of candidates) {
+    try {
+      const res = await axios.head(url, {
+        headers: { 'User-Agent': UA },
+        timeout: TIMEOUT_MS,
+        validateStatus: () => true,
+      });
+      console.log(`  [igta] HEAD ${url} → ${res.status}`);
+      if (res.status === 200) return url;
+    } catch (err) {
+      console.log(`  [igta] HEAD ${url} failed: ${(err as Error).message}`);
+    }
+  }
+  return null;
 }
 
 // ── HTML → markdown-ish text ──────────────────────────────────────────────────
@@ -272,9 +317,9 @@ function parseContent(text: string, imageUrls: string[], sourceUrl: string): IGT
 // ── Main export ───────────────────────────────────────────────────────────────
 
 export async function fetchIGTAData(publishedAt: string): Promise<IGTAData | null> {
-  const url = buildIGTAUrl(publishedAt);
+  const url = await resolveIGTAUrl(publishedAt);
   if (!url) {
-    console.log(`  [igta] could not derive URL from publishedAt="${publishedAt}"`);
+    console.log(`  [igta] no matching iGTA article found for publishedAt="${publishedAt}"`);
     return null;
   }
   console.log(`  [igta] GET ${url}`);
@@ -288,10 +333,6 @@ export async function fetchIGTAData(publishedAt: string): Promise<IGTAData | nul
     });
     console.log(`  [igta] → HTTP ${res.status}`);
 
-    if (res.status === 404) {
-      console.log('  [igta] article does not exist for this date');
-      return null;
-    }
     if (res.status !== 200 || typeof res.data !== 'string') {
       console.log(`  [igta] unexpected response`);
       return null;
