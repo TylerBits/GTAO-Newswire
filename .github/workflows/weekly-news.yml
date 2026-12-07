@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '10 9 * * 4'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force-post the latest GTA Online update even if already posted'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 jobs:
   post-news:
@@ -31,11 +40,12 @@ jobs:
         run: npm run start
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FORCE_POST: ${{ inputs.force || 'false' }}
 
       - name: Commit tracker update
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/posted-articles.json data/vehicle-links.json
+          git add data/
           git diff --staged --quiet || git commit -m "chore: update posted articles tracker [skip ci]"
           git push
