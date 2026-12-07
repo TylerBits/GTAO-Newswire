@@ -25,8 +25,15 @@ async function main(): Promise<void> {
   const recent = filterRecent(gtaOnly, 7);
   console.log(`Recent (past 7 days): ${recent.length}`);
 
-  const newArticles = filterNew(recent);
-  console.log(`New (not yet posted): ${newArticles.length}`);
+  const forcePost = process.env.FORCE_POST === 'true';
+  const newArticles = forcePost
+    ? (recent.length > 0 ? recent.slice(0, 1) : gtaOnly.slice(0, 1))
+    : filterNew(recent);
+  console.log(
+    forcePost
+      ? `FORCE_POST enabled — selected ${newArticles.length} latest GTA Online article(s)`
+      : `New (not yet posted): ${newArticles.length}`,
+  );
 
   if (newArticles.length === 0) {
     console.log('Nothing new to post. Done.');
