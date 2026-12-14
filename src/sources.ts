@@ -231,6 +231,24 @@ export function parseBoss(html: string, weekStart: Date): Weekly | null {
     })
     .get();
 
+  // GTA+ rows are "item | value"; rows without a value are free items with a category label.
+  const gtaFree: string[] = [];
+  const gtaBonuses: string[] = [];
+  section(/^GTA\+ Benefits/i)
+    .find('li')
+    .each((_, el) => {
+      const [item, value] = $(el).children().toArray();
+      if (!item) return;
+      const inner = $(item).children().first();
+      const name = clean(inner.length ? inner.text() : $(item).text());
+      const perk = value ? clean($(value).text()) : 'Free';
+      if (/^free$/i.test(perk)) gtaFree.push(name);
+      else gtaBonuses.push(`${name} (${perk})`);
+    });
+  if (gtaFree.length) extras.push(['GTA+ Free', gtaFree]);
+  if (gtaBonuses.length) extras.push(['GTA+ Bonuses', gtaBonuses]);
+  const prizeTask = clean(section(/^Prize Ride/i).find('li').first().children('span').last().text()) || undefined;
+
   const full: Record<string, number> = {};
   $('[data-testid=weekly-vehicle-row]').each((_, el) => {
     const row = $(el) as ReturnType<typeof section>;
@@ -238,7 +256,7 @@ export function parseBoss(html: string, weekStart: Date): Weekly | null {
     if (money) full[vehicle(row)] = dollars(money[0]);
   });
 
-  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage, prices: full });
+  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage, prices: full, prizeTask });
 }
 
 // ── gta.wiki salvage table ───────────────────────────────────────────────────

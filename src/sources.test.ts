@@ -30,6 +30,11 @@ const BOSS = `<h1>GTA Online Weekly Update – December 10, 2026</h1>
 <section><h2>Salvage Yard</h2><ul>
   <li><div data-testid="weekly-vehicle-row"><a>Tigon</a> <span>Super · Lampadati</span></div> <span>The Gangbanger Robbery: Claimable</span></li>
   <li><div data-testid="weekly-vehicle-row"><a>Neo</a> <span>Sports · Vysser</span></div> <span>The Duggan Robbery</span></li>
+</ul></section>
+<section><h2>GTA+ Benefits</h2><ul>
+  <li><span><a>LRC GT</a> <span>livery</span></span> <span>Free</span></li>
+  <li><span><span>Agency</span></span> <span>50% off</span></li>
+  <li><span><span>Red Costume</span> <span>Clothing</span></span></li>
 </ul></section>`;
 
 test('weekStart is the last Thursday 10:00 UTC', () => {
@@ -114,6 +119,12 @@ test('salvage values: weekly modifier and claimable card', () => {
   for (const expected of ['$516,000', '$412,800', 'Full price: **$1,380,000**', 'Claim fee', '2X this week']) {
     assert.ok(boxes.includes(expected), expected);
   }
+});
+
+test('GTA Boss: GTA+ perks', () => {
+  const extras = parseBoss(BOSS, WEEK)!.extras;
+  assert.deepEqual(extras.find(([k]) => k === 'GTA+ Free')?.[1], ['LRC GT', 'Red Costume']);
+  assert.deepEqual(extras.find(([k]) => k === 'GTA+ Bonuses')?.[1], ['Agency (50% off)']);
 });
 
 test('last week’s data is rejected', () => {
