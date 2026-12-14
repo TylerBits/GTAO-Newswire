@@ -8,7 +8,17 @@ export interface Discount {
   now?: number;
 }
 
+export interface Salvage {
+  name: string;
+  robbery: string;
+  /** Claimable = you can keep the car. */
+  claimable: boolean;
+}
+
 export interface Weekly {
+  salvage?: Salvage[];
+  /** How to win the prize ride. */
+  prizeTask?: string;
   source: string;
   url: string;
   bonuses: string[];
@@ -122,6 +132,7 @@ export function parsePug(posts: PugPost[], weekStart: Date): Weekly | null {
   add('GTA+ Bonuses', monthly.filter((i) => !isFree(i)));
 
   return complete({
+    prizeTask: Object.entries(lists).find(([h]) => /prize ride/i.test(h))?.[1].find((i) => !/^Prize:/i.test(i))?.replace(/\s*Prize:.*$/i, ''),
     source: 'Power Up Gaming',
     url: post.link,
     bonuses: bonuses.sort((a, b) => b[0] - a[0]).map(([, t]) => t),
@@ -201,7 +212,20 @@ export function parseBoss(html: string, weekStart: Date): Weekly | null {
   cars('Luxury Autos', /^Luxury Autos/i);
   cars('HSW Test Ride', /^HSW Test Ride/i);
 
-  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras });
+  const salvage: Salvage[] = section(/^Salvage Yard/i)
+    .find('li')
+    .map((_, el) => {
+      const li = $(el) as ReturnType<typeof section>;
+      const all = clean(li.text());
+      return {
+        name: vehicle(li.find('[data-testid=weekly-vehicle-row]') as ReturnType<typeof section>),
+        robbery: all.match(/The [A-Z][\w ]*? Robbery/)?.[0] ?? '',
+        claimable: /claimable/i.test(all),
+      };
+    })
+    .get();
+
+  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage });
 }
 
 // ── Chain ─────────────────────────────────────────────────────────────────────
@@ -216,6 +240,18 @@ export const SOURCES: Source[] = [
   { name: 'Power Up Gaming', fetch: async (w) => parsePug((await (await get(PUG_API)).json()) as PugPost[], w) },
   { name: 'GTA Boss', fetch: async (w) => parseBoss(await (await get(BOSS_URL)).text(), w) },
 ];
+
+/**
+ * GTA Boss as second opinion: it alone says which salvage cars are claimable, and its prices
+ * replace differing ones (Power Up listed a wrong Cinquemila price; GTA Boss matched the wiki).
+ */
+export function crossCheck(data: Weekly, boss: Weekly): void {
+  data.salvage = boss.salvage;
+  for (const d of data.discounts) {
+    const other = boss.discounts.find((b) => b.name.toLowerCase() === d.name.toLowerCase() && b.pct === d.pct);
+    if (other?.was && other.now) Object.assign(d, { was: other.was, now: other.now });
+  }
+}
 
 /** First source that yields a usable week. `problems` explains why earlier ones were skipped. */
 export async function fetchWeekly(

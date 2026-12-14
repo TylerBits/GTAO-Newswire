@@ -6,7 +6,8 @@ GitHub Actions job that posts the GTA Online weekly update to Discord (Component
 ## Flow (`src/index.ts`)
 1. Week = latest Thursday 10:00 UTC. Exit if `data/posted-weeks.json` says it is complete.
 2. `fetcher.ts`: Playwright finds this week's Rockstar article (trigger + banner).
-3. `sources.ts`: weekly data from Power Up Gaming, then GTA Boss.
+3. `sources.ts`: weekly data from Power Up Gaming, then GTA Boss. GTA Boss is also the second
+   opinion: claimable salvage cars come only from it, and its prices override differing ones.
 4. `prices.ts`: gta.wiki links, car pictures, class, missing prices.
 5. `format.ts`: a container per section and one card per discounted car (picture, class, red original
    and green sale price), split across messages. `poster.ts`: POST, or PATCH to complete earlier ones.

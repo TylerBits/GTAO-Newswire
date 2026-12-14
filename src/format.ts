@@ -61,6 +61,45 @@ function carCard(c: Car): Container {
   return box(...parts);
 }
 
+/** Podium and prize ride: the car itself, with its picture. */
+export interface Showcase {
+  label: string;
+  name: string;
+  url?: string;
+  image?: string | null;
+  cls?: string;
+  note?: string;
+}
+
+export async function showcaseCars(data: Weekly): Promise<Showcase[]> {
+  const out: Showcase[] = [];
+  for (const [label, items] of data.extras) {
+    if (label !== 'Podium Vehicle' && label !== 'Prize Ride') continue;
+    for (const name of items) {
+      const info = await fetchVehicleInfo(name).catch(() => ({ image: null, cls: undefined }));
+      const note = label === 'Prize Ride' ? data.prizeTask : 'Spin the Lucky Wheel at the Diamond Casino';
+      out.push({ label, name, url: vehicleWikiUrl(name), image: info.image, cls: info.cls, note });
+    }
+  }
+  return out;
+}
+
+function showcaseCard(c: Showcase): Container {
+  const title = `## ${c.label}\n### [${c.name}](${c.url})${c.cls ? ` (${c.cls})` : ''}${c.note ? `\n${c.note}` : ''}`;
+  return box(...(c.image ? [gallery(c.image)] : []), text(title));
+}
+
+function salvageBox(data: Weekly, names: string[]): Container {
+  if (!data.salvage?.length) {
+    return box(text(`## Salvage Yard\n${names.map((n) => `- ${n}`).join('\n')}\n-# Claimable status not available this week.`));
+  }
+  const lines = data.salvage.map((s) => {
+    const status = s.claimable ? '✅ **CLAIMABLE, you can keep it**' : '❌ not claimable';
+    return `- **${s.name}**${s.robbery ? ` (${s.robbery})` : ''}: ${status}`;
+  });
+  return box(text(`## Salvage Yard\n${lines.join('\n')}\n-# Claimable status from GTA Boss.`));
+}
+
 /** Packs containers into as few messages as Discord's per-message limits allow. */
 export function splitMessages(containers: Container[]): Container[][] {
   const count = (c: Container) => 1 + c.components.length;
@@ -86,8 +125,9 @@ export function buildMessages(opts: {
   article: Article | null;
   data: Weekly | null;
   cars: Car[];
+  showcase: Showcase[];
 }): Container[][] {
-  const { weekStart, article, data, cars } = opts;
+  const { weekStart, article, data, cars, showcase } = opts;
   const date = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const title = article ? `[${article.title}](${article.url})` : 'GTA Online Weekly Update';
   const header = box(...(article?.imageUrl ? [gallery(article.imageUrl)] : []), text(`# ${title}\n-# Week of ${date}`));
@@ -109,7 +149,10 @@ export function buildMessages(opts: {
     box(text(`## Bonuses\n${list(data.bonuses)}`)),
     box(text(`## Discounts${others.length ? `\n${list(others)}` : ''}`)),
     ...vehicles.map(carCard),
-    ...data.extras.map(([label, items]) => box(text(`## ${label}\n${list(items)}`))),
+    ...showcase.map(showcaseCard),
+    ...data.extras
+      .filter(([label]) => label !== 'Podium Vehicle' && label !== 'Prize Ride')
+      .map(([label, items]) => (label === 'Salvage Yard' ? salvageBox(data, items) : box(text(`## ${label}\n${list(items)}`)))),
     box(text(`-# ${credit}`)),
   ]);
 }

@@ -27,7 +27,7 @@ export function normalizeKey(name: string): string {
 }
 
 const MANUFACTURERS = new Set([
-  'Bravado', 'Nagasaki', 'Överflöd', 'Pipistrello', 'Canis', 'Grotti', 'Lampadati',
+  'Truffade', 'Vysser', 'Classique', 'Principe', 'LCC', 'Shitzu', 'Hijak', 'Bravado', 'Nagasaki', 'Överflöd', 'Pipistrello', 'Canis', 'Grotti', 'Lampadati',
   'Dewbauchee', 'Western', 'Karin', 'Declasse', 'Coil', 'Übermacht', 'HVY', 'Pegassi',
   'Vapid', 'Emperor', 'Enus', 'Benefactor', 'Invetero', 'Progen', 'Pfister', 'Ocelot',
   'Annis', 'Dinka', 'Maibatsu', 'Vulcar', 'Gallivanter', 'Maxwell', 'Imponte', 'Weeny',

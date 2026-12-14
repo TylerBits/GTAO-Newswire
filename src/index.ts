@@ -1,10 +1,10 @@
 import 'dotenv/config';
 import { enrichArticles, fetchNewswireArticles, type Article } from './fetcher';
 import { filterGTAOnline, filterRecent } from './filter';
-import { buildMessages, withVehicleInfo } from './format';
+import { buildMessages, showcaseCars, withVehicleInfo } from './format';
 import { alert, postMessage } from './poster';
 import { buildVehicleLinkCache } from './prices';
-import { fetchWeekly, SOURCES } from './sources';
+import { crossCheck, fetchWeekly, SOURCES } from './sources';
 import { getPosted, markPosted } from './tracker';
 import { deadline, weekStart } from './week';
 
@@ -65,9 +65,14 @@ async function main(): Promise<void> {
   }
   if (!article && !data) throw new Error(`Nothing to post for week ${week}. ${problems.join('; ')}`);
 
+  if (data && !data.salvage) {
+    const boss = await SOURCES[1].fetch(start).catch(() => null);
+    if (boss) crossCheck(data, boss);
+  }
   if (data) await buildVehicleLinkCache();
   const cars = data ? await withVehicleInfo(data.discounts) : [];
-  const messages = buildMessages({ weekStart: start, article, data, cars });
+  const showcase = data ? await showcaseCars(data) : [];
+  const messages = buildMessages({ weekStart: start, article, data, cars, showcase });
 
   if (dryRun) {
     console.log(JSON.stringify(messages, null, 2));

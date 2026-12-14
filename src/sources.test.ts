@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { fetchWeekly, parseBoss, parsePug, type PugPost } from './sources';
+import { crossCheck, fetchWeekly, parseBoss, parsePug, type PugPost } from './sources';
 import { deadline, weekStart } from './week';
 
 const WEEK = new Date('2026-12-10T10:00:00Z');
@@ -25,7 +25,11 @@ const BOSS = `<h1>GTA Online Weekly Update – December 10, 2026</h1>
 <section><h2>Bonus GTA$ &amp; RP</h2><div>4X Skydives GTA$ &amp; RP</div></section>
 <section><h2>Vehicle Discounts</h2>
   <div data-testid="weekly-discount-row"><a>GB200</a> <span>Sports · Vapid</span> <span>−30%</span> <span>$940,000</span> <span>$658,000</span></div>
-</section>`;
+</section>
+<section><h2>Salvage Yard</h2><ul>
+  <li><div data-testid="weekly-vehicle-row"><a>Tigon</a> <span>Super · Lampadati</span></div> <span>The Gangbanger Robbery: Claimable</span></li>
+  <li><div data-testid="weekly-vehicle-row"><a>Neo</a> <span>Sports · Vysser</span></div> <span>The Duggan Robbery</span></li>
+</ul></section>`;
 
 test('weekStart is the last Thursday 10:00 UTC', () => {
   for (const [now, expected] of [
@@ -52,6 +56,21 @@ test('GTA Boss: bonuses and discounts', () => {
   const data = parseBoss(BOSS, WEEK);
   assert.deepEqual(data?.bonuses, ['**4X** Skydives']);
   assert.deepEqual(data?.discounts, [{ name: 'Vapid GB200', pct: 30, was: 940000, now: 658000 }]);
+});
+
+test('GTA Boss: claimable salvage cars are flagged', () => {
+  assert.deepEqual(parseBoss(BOSS, WEEK)?.salvage, [
+    { name: 'Lampadati Tigon', robbery: 'The Gangbanger Robbery', claimable: true },
+    { name: 'Vysser Neo', robbery: 'The Duggan Robbery', claimable: false },
+  ]);
+});
+
+test('GTA Boss prices replace differing ones', () => {
+  const data = parsePug([PUG], WEEK)!;
+  data.discounts[1].was = 1;
+  crossCheck(data, parseBoss(BOSS, WEEK)!);
+  assert.equal(data.discounts[1].was, 940000);
+  assert.equal(data.salvage?.length, 2);
 });
 
 test('last week’s data is rejected', () => {
