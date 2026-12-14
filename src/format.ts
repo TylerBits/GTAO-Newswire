@@ -144,7 +144,7 @@ export function buildMessages(opts: {
     .filter(Boolean)
     .join(' · ');
 
-  return splitMessages([
+  const containers = [
     header,
     box(text(`## Bonuses\n${list(data.bonuses)}`)),
     box(text(`## Discounts${others.length ? `\n${list(others)}` : ''}`)),
@@ -153,6 +153,8 @@ export function buildMessages(opts: {
     ...data.extras
       .filter(([label]) => label !== 'Podium Vehicle' && label !== 'Prize Ride')
       .map(([label, items]) => (label === 'Salvage Yard' ? salvageBox(data, items) : box(text(`## ${label}\n${list(items)}`)))),
-    box(text(`-# ${credit}`)),
-  ]);
+  ];
+  // Credit goes inside the last box, so it never ends up alone in its own message.
+  containers[containers.length - 1].components.push(text(`-# ${credit}`));
+  return splitMessages(containers);
 }
