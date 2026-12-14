@@ -17,7 +17,7 @@ export interface Article {
 }
 
 const BASE_URL = 'https://www.rockstargames.com';
-const NEWSWIRE_URL = `${BASE_URL}/newswire`;
+const NEWSWIRE_URL = `${BASE_URL}/newswire?tag_id=702`; // 702 = GTA Online
 
 const BLOCK_RESOURCES = '**/*.{woff,woff2,ttf,mp4,webm}';
 
@@ -37,7 +37,7 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
   await page.goto(NEWSWIRE_URL, { waitUntil: 'networkidle', timeout: 60000 });
 
   try {
-    await page.waitForSelector('a[href*="/newswire/"]', { timeout: 20000 });
+    await page.waitForSelector('a[href^="/newswire/article/"]', { timeout: 20000 });
   } catch {
     console.log('Timed out waiting for article links.');
     console.log('Page title:', await page.title());
@@ -48,7 +48,7 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
     const seen = new Set<string>();
     const results: Article[] = [];
 
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="/newswire/"]').forEach((link) => {
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="/newswire/article/"]').forEach((link) => {
       const href = link.getAttribute('href') ?? '';
       if (!href || href === '/newswire' || href === '/newswire/' || href.startsWith('#')) return;
 
@@ -65,7 +65,7 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
         link.closest('[class*="Item"]') ??
         link;
 
-      const headingEl = card.querySelector('h1,h2,h3,h4');
+      const headingEl = card.querySelector('h1,h2,h3,h4,h5');
       let title = '';
       if (headingEl) {
         let best = '';
@@ -104,6 +104,9 @@ async function scrapeListingPage(page: Page): Promise<Article[]> {
           const text = t.textContent?.trim();
           if (text && text.length < 60) tags.push(text);
         });
+
+      const label = card.querySelector('time')?.previousElementSibling?.textContent?.trim();
+      if (label) tags.push(label);
 
       results.push({ title, url, excerpt, imageUrl, publishedAt, tags });
     });

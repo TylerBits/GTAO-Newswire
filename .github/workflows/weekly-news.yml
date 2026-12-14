@@ -2,7 +2,7 @@ name: Weekly GTA Online News
 
 on:
   schedule:
-    - cron: '10 9 * * 4'
+    - cron: '10 16 * * 4,5' # Thu + Fri; tracker prevents double posts
   workflow_dispatch:
     inputs:
       force:

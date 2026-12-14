@@ -38,13 +38,6 @@ const MONTH_NAMES = [
   'july', 'august', 'september', 'october', 'november', 'december',
 ];
 
-function urlForDate(d: Date): string {
-  const month = MONTH_NAMES[d.getUTCMonth()];
-  const day = d.getUTCDate();
-  const year = d.getUTCFullYear();
-  return `${BASE_URL}/this-week-in-gta-online-${month}-${day}-${year}`;
-}
-
 function parsePublishedAtAsUTC(publishedAt: string): Date | null {
   // ISO strings (e.g. "2026-05-14T10:00:00Z") are already UTC-safe
   if (/^\d{4}-\d{2}-\d{2}T/.test(publishedAt)) {
@@ -74,20 +67,23 @@ async function resolveIGTAUrl(publishedAt: string): Promise<string | null> {
   const dayBefore = new Date(d);
   dayBefore.setUTCDate(d.getUTCDate() - 1);
 
-  const candidates = [urlForDate(d), urlForDate(dayBefore)];
-
-  for (const url of candidates) {
-    try {
-      const res = await axios.head(url, {
-        headers: { 'User-Agent': UA },
-        timeout: TIMEOUT_MS,
-        validateStatus: () => true,
-      });
-      console.log(`  [igta] HEAD ${url} → ${res.status}`);
-      if (res.status === 200) return url;
-    } catch (err) {
-      console.log(`  [igta] HEAD ${url} failed: ${(err as Error).message}`);
+  // Slugs vary ("december-10-2026", "december-10-16-2026"), so match links on the news index
+  // instead of guessing the URL.
+  try {
+    const { data } = await axios.get<string>(BASE_URL, {
+      headers: { 'User-Agent': UA },
+      timeout: TIMEOUT_MS,
+      responseType: 'text',
+    });
+    for (const day of [d, dayBefore]) {
+      const re = new RegExp(
+        `this-week-in-gta-online-${MONTH_NAMES[day.getUTCMonth()]}-${day.getUTCDate()}-(?:[a-z]+-)?(?:\\d{1,2}-)?\\d{4}`,
+      );
+      const slug = data.match(re)?.[0];
+      if (slug) return `${BASE_URL}/${slug}`;
     }
+  } catch (err) {
+    console.log(`  [igta] news index failed: ${(err as Error).message}`);
   }
   return null;
 }
