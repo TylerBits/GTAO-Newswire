@@ -4,7 +4,7 @@ import { filterGTAOnline, filterRecent } from './filter';
 import { buildMessages, salvageCars, shopBoxes, showcaseCars, withVehicleInfo } from './format';
 import { alert, postMessage } from './poster';
 import { buildVehicleLinkCache } from './prices';
-import { crossCheck, fetchWeekly, fetchWikiSalvage, SOURCES } from './sources';
+import { fetchWeekly, fetchWikiSalvage, SOURCES } from './sources';
 import { getPosted, markPosted } from './tracker';
 import { deadline, weekStart } from './week';
 
@@ -60,10 +60,6 @@ async function main(): Promise<void> {
 
   let hasValues = false;
   if (data) {
-    if (!data.salvage) {
-      const boss = await SOURCES[1].fetch(start).catch(() => null);
-      if (boss) crossCheck(data, boss);
-    }
     const wiki = await fetchWikiSalvage(start).catch(() => null);
     if (wiki) {
       const flagged = new Set(data.salvage?.filter((s) => s.claimable).map((s) => s.name));

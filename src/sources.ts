@@ -299,23 +299,9 @@ async function get(url: string): Promise<Response> {
 }
 
 export const SOURCES: Source[] = [
-  { name: 'Power Up Gaming', fetch: async (w) => parsePug((await (await get(PUG_API)).json()) as PugPost[], w) },
   { name: 'GTA Boss', fetch: async (w) => parseBoss(await (await get(BOSS_URL)).text(), w) },
+  { name: 'Power Up Gaming', fetch: async (w) => parsePug((await (await get(PUG_API)).json()) as PugPost[], w) },
 ];
-
-/**
- * GTA Boss as second opinion: it alone says which salvage cars are claimable, and its prices
- * replace differing ones (Power Up listed a wrong Cinquemila price; GTA Boss matched the wiki).
- */
-export function crossCheck(data: Weekly, boss: Weekly): void {
-  data.salvage = boss.salvage;
-  data.removed = boss.removed;
-  data.prices = { ...data.prices, ...boss.prices };
-  for (const d of data.discounts) {
-    const other = boss.discounts.find((b) => b.name.toLowerCase() === d.name.toLowerCase() && b.pct === d.pct);
-    if (other?.was && other.now) Object.assign(d, { was: other.was, now: other.now });
-  }
-}
 
 /** First source that yields a usable week. `problems` explains why earlier ones were skipped. */
 export async function fetchWeekly(

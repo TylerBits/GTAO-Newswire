@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 import { salvageBoxes, salvageMultiplier } from './format';
-import { crossCheck, fetchWeekly, parseBoss, parsePug, parseWikiSalvage, type PugPost, type Weekly } from './sources';
+import { fetchWeekly, SOURCES, parseBoss, parsePug, parseWikiSalvage, type PugPost, type Weekly } from './sources';
 import { deadline, weekStart } from './week';
 
 const WEEK = new Date('2026-12-10T10:00:00Z');
@@ -71,14 +71,6 @@ test('GTA Boss: claimable salvage cars are flagged', () => {
   ]);
 });
 
-test('GTA Boss prices replace differing ones', () => {
-  const data = parsePug([PUG], WEEK)!;
-  data.discounts[1].was = 1;
-  crossCheck(data, parseBoss(BOSS, WEEK)!);
-  assert.equal(data.discounts[1].was, 940000);
-  assert.equal(data.salvage?.length, 2);
-});
-
 const WIKI = `|-
 | rowspan="3" |10 December 2026
 | rowspan="3" |[[File:x.jpg]]
@@ -131,6 +123,10 @@ test('GTA Boss: removed cars and full prices', () => {
   const data = parseBoss(BOSS, WEEK)!;
   assert.deepEqual(data.removed, ['Vysser Neo']);
   assert.equal(data.prices?.['Vysser Neo'], 1875000);
+});
+
+test('GTA Boss is the main source', () => {
+  assert.deepEqual(SOURCES.map((x) => x.name), ['GTA Boss', 'Power Up Gaming']);
 });
 
 test('last week’s data is rejected', () => {

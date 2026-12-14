@@ -6,8 +6,8 @@ GitHub Actions job that posts the GTA Online weekly update to Discord (Component
 ## Flow (`src/index.ts`)
 1. Week = latest Thursday 10:00 UTC. Exit if `data/posted-weeks.json` says it is complete.
 2. `fetcher.ts`: Playwright finds this week's Rockstar article (trigger + banner).
-3. `sources.ts`: weekly data from Power Up Gaming, then GTA Boss. GTA Boss is also the second
-   opinion: claimable salvage cars come only from it, and its prices override differing ones.
+3. `sources.ts`: weekly data from GTA Boss, then Power Up Gaming (which sometimes serves GitHub an
+   error page, and has no claimable or removed flags).
    Salvage sell/salvage values and claimable (`*`) come from gta.wiki `Salvage_Yard_Robberies`;
    a weekly salvage multiplier in the bonuses is applied to them.
    Car shop cards: price and removed flag from the sources (GTA Boss marks removed cars).
