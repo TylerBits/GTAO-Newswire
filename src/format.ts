@@ -91,6 +91,33 @@ function showcaseCard(c: Showcase): Container {
   return box(...(c.image ? [gallery(c.image)] : []), text(title));
 }
 
+export const SHOPS = ['Premium Deluxe Motorsport', 'Luxury Autos'];
+
+/** One box per car shop: every car with picture, price and whether it is a removed vehicle. */
+export async function shopBoxes(data: Weekly): Promise<Container[]> {
+  const boxes: Container[] = [];
+  for (const [label, names] of data.extras) {
+    if (!SHOPS.includes(label)) continue;
+    const parts: Child[] = [text(`## ${label}`)];
+    for (const name of names) {
+      const info = await fetchVehicleInfo(name).catch(() => ({ image: null, cls: undefined }));
+      // Source price only: the wiki can return the story-mode price.
+      const price = data.prices?.[name];
+      const sale = data.discounts.find((d) => d.name === name);
+      const cost = !price
+        ? 'Price not available'
+        : sale?.now
+          ? `Price: ~~${money(price)}~~ **${money(sale.now)}** (${sale.pct}% off)`
+          : `Price: **${money(price)}**`;
+      const status = !data.removed ? 'Removed status not available' : data.removed.includes(name) ? '🚫 Removed vehicle' : '✅ Not removed';
+      if (info.image) parts.push(gallery(info.image));
+      parts.push(text(`### [${name}](${vehicleWikiUrl(name)})${info.cls ? ` (${info.cls})` : ''}\n${cost}\n${status}`));
+    }
+    boxes.push(box(...parts));
+  }
+  return boxes;
+}
+
 const CLAIM_FEE = '$20,000 ($10,000 with a Document Forgery Office)';
 
 /** A weekly multiplier on salvage values. Income and tow truck boosts do not change them. */
@@ -177,8 +204,9 @@ export function buildMessages(opts: {
   cars: Car[];
   showcase: Showcase[];
   salvage: SalvageCar[];
+  shops: Container[];
 }): Container[][] {
-  const { weekStart, article, data, cars, showcase, salvage } = opts;
+  const { weekStart, article, data, cars, showcase, salvage, shops } = opts;
   const date = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const title = article ? `[${article.title}](${article.url})` : 'GTA Online Weekly Update';
   const header = box(...(article?.imageUrl ? [gallery(article.imageUrl)] : []), text(`# ${title}\n-# Week of ${date}`));
@@ -201,8 +229,9 @@ export function buildMessages(opts: {
     box(text(`## Discounts${others.length ? `\n${list(others)}` : ''}`)),
     ...vehicles.map(carCard),
     ...showcase.map(showcaseCard),
+    ...shops,
     ...data.extras
-      .filter(([label]) => label !== 'Podium Vehicle' && label !== 'Prize Ride')
+      .filter(([label]) => label !== 'Podium Vehicle' && label !== 'Prize Ride' && !SHOPS.includes(label))
       .flatMap(([label, items]) => (label === 'Salvage Yard' ? salvageBoxes(data, salvage, items) : [box(text(`## ${label}\n${list(items)}`))])),
   ];
   // Credit goes inside the last box, so it never ends up alone in its own message.

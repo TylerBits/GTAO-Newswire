@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { enrichArticles, fetchNewswireArticles, type Article } from './fetcher';
 import { filterGTAOnline, filterRecent } from './filter';
-import { buildMessages, salvageCars, showcaseCars, withVehicleInfo } from './format';
+import { buildMessages, salvageCars, shopBoxes, showcaseCars, withVehicleInfo } from './format';
 import { alert, postMessage } from './poster';
 import { buildVehicleLinkCache } from './prices';
 import { crossCheck, fetchWeekly, fetchWikiSalvage, SOURCES } from './sources';
@@ -85,7 +85,8 @@ async function main(): Promise<void> {
   const cars = data ? await withVehicleInfo(data.discounts) : [];
   const showcase = data ? await showcaseCars(data) : [];
   const salvage = await salvageCars(data?.salvage ?? []);
-  const messages = buildMessages({ weekStart: start, article, data, cars, showcase, salvage });
+  const shops = data ? await shopBoxes(data) : [];
+  const messages = buildMessages({ weekStart: start, article, data, cars, showcase, salvage, shops });
 
   if (dryRun) {
     console.log(JSON.stringify(messages, null, 2));

@@ -10,6 +10,7 @@ GitHub Actions job that posts the GTA Online weekly update to Discord (Component
    opinion: claimable salvage cars come only from it, and its prices override differing ones.
    Salvage sell/salvage values and claimable (`*`) come from gta.wiki `Salvage_Yard_Robberies`;
    a weekly salvage multiplier in the bonuses is applied to them.
+   Car shop cards: price and removed flag from the sources (GTA Boss marks removed cars).
 4. `prices.ts`: gta.wiki links, car pictures, class, missing prices.
 5. `format.ts`: a container per section and one card per discounted car (picture, class, red original
    and green sale price), split across messages. `poster.ts`: POST, or PATCH to complete earlier ones.

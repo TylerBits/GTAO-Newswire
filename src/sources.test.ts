@@ -29,7 +29,7 @@ const BOSS = `<h1>GTA Online Weekly Update – December 10, 2026</h1>
 </section>
 <section><h2>Salvage Yard</h2><ul>
   <li><div data-testid="weekly-vehicle-row"><a>Tigon</a> <span>Super · Lampadati</span></div> <span>The Gangbanger Robbery: Claimable</span></li>
-  <li><div data-testid="weekly-vehicle-row"><a>Neo</a> <span>Sports · Vysser</span></div> <span>The Duggan Robbery</span></li>
+  <li><div data-testid="weekly-vehicle-row"><a>Neo</a> <span>Sports · Vysser</span> <span data-testid="removed-vehicle-chip">Removed Vehicle</span> <strong>$1,875,000</strong></div> <span>The Duggan Robbery</span></li>
 </ul></section>
 <section><h2>GTA+ Benefits</h2><ul>
   <li><span><a>LRC GT</a> <span>livery</span></span> <span>Free</span></li>
@@ -125,6 +125,12 @@ test('GTA Boss: GTA+ perks', () => {
   const extras = parseBoss(BOSS, WEEK)!.extras;
   assert.deepEqual(extras.find(([k]) => k === 'GTA+ Free')?.[1], ['LRC GT', 'Red Costume']);
   assert.deepEqual(extras.find(([k]) => k === 'GTA+ Bonuses')?.[1], ['Agency (50% off)']);
+});
+
+test('GTA Boss: removed cars and full prices', () => {
+  const data = parseBoss(BOSS, WEEK)!;
+  assert.deepEqual(data.removed, ['Vysser Neo']);
+  assert.equal(data.prices?.['Vysser Neo'], 1875000);
 });
 
 test('last week’s data is rejected', () => {

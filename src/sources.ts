@@ -19,6 +19,8 @@ export interface Salvage {
 }
 
 export interface Weekly {
+  /** Cars removed from the stores (buyable only while featured). Unset if no source could say. */
+  removed?: string[];
   /** Full vehicle prices by name (podium, prize ride, salvage). */
   prices?: Record<string, number>;
   salvage?: Salvage[];
@@ -250,13 +252,15 @@ export function parseBoss(html: string, weekStart: Date): Weekly | null {
   const prizeTask = clean(section(/^Prize Ride/i).find('li').first().children('span').last().text()) || undefined;
 
   const full: Record<string, number> = {};
+  const removed: string[] = [];
   $('[data-testid=weekly-vehicle-row]').each((_, el) => {
     const row = $(el) as ReturnType<typeof section>;
     const money = clean(row.text()).match(/\$[\d,]+/); // first amount is the undiscounted one
     if (money) full[vehicle(row)] = dollars(money[0]);
+    if (row.find('[data-testid=removed-vehicle-chip]').length) removed.push(vehicle(row));
   });
 
-  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage, prices: full, prizeTask });
+  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage, prices: full, prizeTask, removed });
 }
 
 // ── gta.wiki salvage table ───────────────────────────────────────────────────
@@ -305,6 +309,7 @@ export const SOURCES: Source[] = [
  */
 export function crossCheck(data: Weekly, boss: Weekly): void {
   data.salvage = boss.salvage;
+  data.removed = boss.removed;
   data.prices = { ...data.prices, ...boss.prices };
   for (const d of data.discounts) {
     const other = boss.discounts.find((b) => b.name.toLowerCase() === d.name.toLowerCase() && b.pct === d.pct);
