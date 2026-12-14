@@ -2,28 +2,43 @@ name: Weekly GTA Online News
 
 on:
   schedule:
-    - cron: '10 16 * * 4,5' # Thu + Fri; tracker prevents double posts
+    # Hourly from the Thursday reset until the Friday 12:00 UTC deadline, then two
+    # late checks. The bot exits at once if the week is already posted.
+    - cron: '15 12-23 * * 4'
+    - cron: '15 0-12 * * 5'
+    - cron: '15 18 * * 5'
+    - cron: '15 12 * * 6'
   workflow_dispatch:
     inputs:
       force:
-        description: 'Force-post the latest GTA Online update even if already posted'
-        required: false
-        default: 'false'
-        type: choice
-        options:
-          - 'false'
-          - 'true'
+        description: 'Post this week again (edits the existing message)'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Check every source and print the message, post nothing'
+        type: boolean
+        default: false
+      test_channel:
+        description: 'Post to the private alert channel instead'
+        type: boolean
+        default: false
+
+# One run at a time, so two runs cannot both post.
+concurrency:
+  group: weekly-post
 
 jobs:
   post-news:
     runs-on: ubuntu-24.04 # Playwright 1.60 cannot install on 26.04
+    timeout-minutes: 15
     permissions:
       contents: write
 
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Latest commit, not the one that queued the run: it holds the posted state.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +48,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Type check and tests
+        run: npm run build && npm test
+
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
@@ -40,12 +58,28 @@ jobs:
         run: npm run start
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          FORCE_POST: ${{ inputs.force || 'false' }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          FORCE_POST: ${{ inputs.force || false }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          TEST_CHANNEL: ${{ inputs.test_channel || false }}
 
-      - name: Commit tracker update
+      - name: Commit posted state
+        if: ${{ !cancelled() && !inputs.dry_run && !inputs.test_channel }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/
-          git diff --staged --quiet || git commit -m "chore: update posted articles tracker [skip ci]"
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: update posted state [skip ci]"
+          git pull --rebase
           git push
+
+      # Script errors alert themselves; this also covers setup and install failures.
+      - name: Alert on failure
+        if: failure()
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -z "$ALERT_WEBHOOK_URL" ] && exit 0
+          curl -sS -H 'Content-Type: application/json' -d "{\"content\":\"⚠️ GTAO bot run failed: $RUN_URL\"}" "$ALERT_WEBHOOK_URL"

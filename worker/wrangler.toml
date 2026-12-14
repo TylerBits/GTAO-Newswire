@@ -1,0 +1,15 @@
+name = "gtao-weekly-bot-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["45 13 * * THU", "45 19 * * THU", "45 12 * * FRI"]
+
+[vars]
+DISCORD_PUBLIC_KEY = "02187526f83282987601ab1a53d020a4d9a446ed5e2b44f90193de8d6452b1de"
+GITHUB_OWNER = "TylerBits"
+GITHUB_REPO = "GTAO-Newswire"
+GITHUB_WORKFLOW = "weekly-news.yml"
+GITHUB_REF = "main"
+
+# Set secret via: npx wrangler secret put GITHUB_TOKEN

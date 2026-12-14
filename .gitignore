@@ -1,6 +1,9 @@
 node_modules/
 dist/
 .env
+.dev.vars
+.wrangler/
 *.js.map
-"logs.txt" 
-"api-response.json" 
+logs.txt
+output*.txt
+api-response.json

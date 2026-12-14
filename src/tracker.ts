@@ -1,26 +1,23 @@
+// One entry per GTA Online week: which message was posted and whether it has the full list.
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import type { Article } from './fetcher';
 
-const TRACKER_PATH = join(process.cwd(), 'data', 'posted-articles.json');
+const PATH = join(process.cwd(), 'data', 'posted-weeks.json');
 
-function loadPosted(): string[] {
-  if (!existsSync(TRACKER_PATH)) return [];
-  try {
-    return JSON.parse(readFileSync(TRACKER_PATH, 'utf-8')) as string[];
-  } catch {
-    return [];
-  }
+export interface Posted {
+  messageId: string;
+  complete: boolean;
 }
 
-export function filterNew(articles: Article[]): Article[] {
-  const posted = new Set(loadPosted());
-  return articles.filter((a) => !posted.has(a.url));
+// A corrupt file throws on purpose: treating it as empty would repost.
+function load(): Record<string, Posted> {
+  return existsSync(PATH) ? (JSON.parse(readFileSync(PATH, 'utf-8')) as Record<string, Posted>) : {};
 }
 
-export function markPosted(urls: string[]): void {
-  const existing = loadPosted();
-  const updated = [...new Set([...existing, ...urls])];
-  writeFileSync(TRACKER_PATH, JSON.stringify(updated, null, 2));
-  console.log(`Tracker updated: ${updated.length} total posted URLs`);
+export function getPosted(week: string): Posted | undefined {
+  return load()[week];
+}
+
+export function markPosted(week: string, posted: Posted): void {
+  writeFileSync(PATH, `${JSON.stringify({ ...load(), [week]: posted }, null, 2)}\n`);
 }

@@ -1,44 +1,39 @@
-import type { Container } from './formatter';
+import type { Container } from './format';
 
-const RATE_LIMIT_MS = 1500;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function webhook(base: string, path: string): string {
+  const url = new URL(base);
+  url.pathname += path;
+  url.searchParams.set('wait', 'true');
+  url.searchParams.set('with_components', 'true');
+  return url.toString();
 }
 
-async function postComponents(webhookUrl: string, components: Container[]): Promise<void> {
-  const url = (webhookUrl.includes('?') ? `${webhookUrl}&` : `${webhookUrl}?`) + 'wait=true&with_components=true';
-  const maskedUrl = url.replace(/\/([^/?]+)(\?.*)?$/, '/***$2');
-  console.log(`  POST ${maskedUrl} (${components.length} container(s))`);
-
-  const payload = JSON.stringify({ flags: 32768, components });
-
-  const response = await fetch(url, {
-    method: 'POST',
+async function send(method: string, url: string, body: unknown): Promise<{ id: string }> {
+  const res = await fetch(url, {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: payload,
+    body: JSON.stringify(body),
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    console.error('  Failed payload:', payload.slice(0, 3000));
-    throw new Error(`Discord webhook ${response.status}: ${body}`);
-  }
+  // Never log the URL: it contains the webhook token.
+  if (!res.ok) throw new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 500)}`);
+  return (await res.json()) as { id: string };
 }
 
-export async function postAllArticles(
-  webhookUrl: string,
-  articleMessages: Array<{ title: string; messages: Container[][] }>,
-): Promise<void> {
-  let postCount = 0;
+/** Posts a new message, or edits `messageId`. Returns the message id. */
+export async function postMessage(base: string, components: Container[], messageId?: string): Promise<string> {
+  const body = { flags: 32768, components, allowed_mentions: { parse: [] } };
+  const res = messageId
+    ? await send('PATCH', webhook(base, `/messages/${messageId}`), body)
+    : await send('POST', webhook(base, ''), body);
+  return res.id;
+}
 
-  for (const { title, messages } of articleMessages) {
-    for (let m = 0; m < messages.length; m++) {
-      if (messages[m].length === 0) continue;
-      if (postCount > 0) await sleep(RATE_LIMIT_MS);
-      await postComponents(webhookUrl, messages[m]);
-      postCount++;
-    }
-    console.log(`  Posted: ${title} (${messages.length} message${messages.length > 1 ? 's' : ''})`);
-  }
+/** Plain-text warning to the private alert channel. Never breaks the run. */
+export async function alert(message: string): Promise<void> {
+  console.warn(`ALERT: ${message}`);
+  const url = process.env.ALERT_WEBHOOK_URL;
+  if (!url) return;
+  await send('POST', webhook(url, ''), { content: `⚠️ GTAO bot: ${message}`.slice(0, 1900), allowed_mentions: { parse: [] } }).catch(
+    (err: Error) => console.warn(`Alert failed: ${err.message}`),
+  );
 }

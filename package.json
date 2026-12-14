@@ -6,11 +6,9 @@
   "scripts": {
     "build": "tsc",
     "start": "ts-node src/index.ts",
-    "lint": "eslint src/**/*.ts"
+    "test": "node --require ts-node/register --test src/sources.test.ts"
   },
   "dependencies": {
-    "agent-twitter-client": "^0.0.18",
-    "axios": "^1.16.1",
     "cheerio": "^1.2.0",
     "dotenv": "^16.4.5",
     "playwright": "^1.44.0"

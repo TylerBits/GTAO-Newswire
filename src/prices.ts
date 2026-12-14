@@ -3,18 +3,27 @@ import { join } from 'path';
 import * as cheerio from 'cheerio';
 
 const LINKS_PATH = join(process.cwd(), 'data', 'vehicle-links.json');
-const WIKI_BASE = 'https://gta.wiki/wiki/';
+const WIKI_BASE = 'https://gta.wiki/w/';
 const WIKI_API = 'https://gta.wiki/api.php';
 const FETCH_TIMEOUT_MS = 8000;
-const LINKS_MAX_AGE_MS = 90 * 86_400_000;
 
 // ── Manufacturer / model helpers ──────────────────────────────────────────────
 
-// Fold accented characters to ASCII — iGTA may omit/vary diacritics.
+// Fold accented characters to ASCII — sources may omit/vary diacritics.
 function deAccent(s: string): string {
   return s
     .replace(/[öÖ]/g, 'o').replace(/[üÜ]/g, 'u').replace(/[äÄ]/g, 'a')
     .replace(/[éÉèÈêÊ]/g, 'e').replace(/[íÍìÌîÎ]/g, 'i').replace(/[ñÑ]/g, 'n');
+}
+
+// Canonical cache key: lowercase, NFD-stripped accents, non-alphanumeric → spaces.
+export function normalizeKey(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 }
 
 const MANUFACTURERS = new Set([
@@ -44,6 +53,7 @@ export function extractModelName(fullName: string): string {
 interface VehicleLink {
   name: string;
   url: string;
+  image?: string;
 }
 
 interface VehicleLinkFile {
@@ -52,26 +62,6 @@ interface VehicleLinkFile {
 }
 
 const SKIP_HREF_RE = /[:#]|\/w(?:iki)?\/(Category|Template|File|Special|Help|Talk|User|MediaWiki):/i;
-
-const VEHICLE_CLASSES = new Set([
-  'Sports', 'Super', 'Muscle', 'SUV', 'Off-Road', 'Motorcycle', 'Sedan', 'Coupe',
-  'Emergency', 'Military', 'Service', 'Compact', 'Commercial', 'Van', 'Utility',
-  'Sports Classic', 'Boat', 'Boats', 'Helicopter', 'Helicopters', 'Plane', 'Planes',
-  'Cycles', 'Open Wheel', 'Industrial',
-]);
-
-function normLink(s: string): string {
-  return s.replace(/_/g, ' ').replace(/\([^)]+\)/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-function isLikelyVehicle(text: string, href: string): boolean {
-  if (SKIP_HREF_RE.test(href)) return false;
-  const t = text.trim();
-  if (t.length < 3 || !/^[A-Z0-9]/.test(t)) return false;
-  if (VEHICLE_CLASSES.has(t)) return false;
-  if (/^(GTA|Grand Theft Auto|Vehicles in|List of|Navigation|The |Contents)/i.test(t)) return false;
-  return true;
-}
 
 let vehicleLinksCache: VehicleLinkFile | null = null;
 
@@ -82,59 +72,40 @@ function loadVehicleLinks(): VehicleLinkFile {
       vehicleLinksCache = JSON.parse(readFileSync(LINKS_PATH, 'utf-8')) as VehicleLinkFile;
       return vehicleLinksCache;
     }
-  } catch {}
+  } catch {
+    /* fall through to empty cache */
+  }
   return { _builtAt: '', vehicles: {} };
 }
 
 export function lookupVehicleLink(vehicleName: string): VehicleLink | null {
   const links = loadVehicleLinks();
-  const clean = vehicleName.replace(/\s*\([^)]+\)\s*/g, '').trim();
-  const words = clean.split(/\s+/);
+  const needles = [
+    normalizeKey(vehicleName),
+    // Wiki pages list model-only (e.g. "Pipistrello"); strip manufacturer prefix.
+    normalizeKey(extractModelName(vehicleName).replace(/_/g, ' ')),
+  ].filter(Boolean);
 
-  // Ordered candidate keys — first match wins.
-  const candidates: string[] = [];
-
-  const push = (k: string) => {
-    // Each candidate: normalized (spaces), deaccented, and underscore→space variants.
-    const n = normLink(k);
-    const nu = n.replace(/_/g, ' ');
-    const da = deAccent(n);
-    const dau = deAccent(nu);
-    for (const c of [n, nu, da, dau]) { if (c) candidates.push(c); }
-  };
-
-  // Full name (e.g. "Buckingham Luxor Deluxe" may be the wiki slug)
-  push(clean);
-
-  // Model-only via MANUFACTURERS-set strip
-  push(extractModelName(vehicleName));
-
-  // Strip each leading word in turn — catches manufacturer names absent from (or
-  // spelled differently in) the MANUFACTURERS set, e.g. "Überflöd Pipistrello",
-  // "Karin 190z", "Dewbauchee JB 700".
-  for (let i = 1; i < words.length; i++) {
-    push(words.slice(i).join(' '));
-  }
-
-  for (const key of candidates) {
-    if (key && links.vehicles[key]) return links.vehicles[key];
-  }
-  return null;
-}
-
-export async function buildVehicleLinkCache(force = false): Promise<void> {
-  if (!force && existsSync(LINKS_PATH)) {
-    const data = loadVehicleLinks();
-    if (data._builtAt) {
-      const age = Date.now() - new Date(data._builtAt).getTime();
-      if (age < LINKS_MAX_AGE_MS) {
-        console.log(`  [links] cache fresh (${Math.round(age / 86_400_000)}d old), ${Object.keys(data.vehicles).length} entries`);
-        return;
-      }
+  for (const needle of needles) {
+    // Direct lookup (cache keys already normalized after rebuild).
+    if (links.vehicles[needle]) return links.vehicles[needle];
+    // Normalize each stored key — handles caches built before normalization.
+    for (const [key, link] of Object.entries(links.vehicles)) {
+      if (normalizeKey(key) === needle) return link;
     }
   }
 
-  console.log('  [links] fetching Vehicles_in_GTA_Online wiki page...');
+  return null;
+}
+
+const VEHICLE_CLASSES = new Set([
+  'Sports', 'Super', 'Muscle', 'SUV', 'Off-Road', 'Motorcycle', 'Sedan', 'Coupe',
+  'Emergency', 'Military', 'Service', 'Compact', 'Commercial', 'Van', 'Utility',
+  'Sports Classic', 'Boat', 'Boats', 'Helicopter', 'Helicopters', 'Plane', 'Planes',
+  'Cycles', 'Open Wheel', 'Industrial',
+]);
+
+export async function buildVehicleLinkCache(): Promise<void> {
   const url = `${WIKI_API}?action=parse&page=Vehicles_in_GTA_Online&prop=text&format=json&redirects=1`;
   const res = await timedGet(url);
   if (!res) { console.log('  [links] fetch failed, skipping'); return; }
@@ -143,98 +114,50 @@ export async function buildVehicleLinkCache(force = false): Promise<void> {
   const html = json?.parse?.text?.['*'] ?? '';
   if (!html) { console.log('  [links] empty HTML'); return; }
 
-  // Search for id="Vehicles_by_class" — skips the TOC <span> which also contains the text.
+  // Find the "Vehicles by class" section by its heading id; fall back to full page.
   const sectionIdx = html.search(/id="Vehicles_by_class"/);
   let sectionHtml: string;
   if (sectionIdx >= 0) {
     const rest = html.slice(sectionIdx + 10);
-    const endIdx = rest.search(/<h2[\s>]|Gallery/i);
+    const endIdx = rest.search(/<h2[\s>]/i);
     sectionHtml = endIdx >= 0 ? html.slice(sectionIdx, sectionIdx + 10 + endIdx) : html.slice(sectionIdx);
-    console.log(`  [links] "Vehicles by class" section found (${sectionHtml.length} chars)`);
   } else {
     sectionHtml = html;
     console.log('  [links] "Vehicles by class" NOT FOUND — scanning full page');
   }
 
-  console.log(`  [links] section HTML preview:\n${sectionHtml.slice(0, 3000)}`);
-
   const $ = cheerio.load(sectionHtml);
-  // Select ALL anchors — gta.wiki may use /w/ or /wiki/ prefixes.
-  const allAnchors = $('a');
-  const totalAnchors = allAnchors.length;
-
-  let wikiCount = 0;
-  let wCount = 0;
-  let otherCount = 0;
-  let passCount = 0;
-  let filteredCount = 0;
   const vehicles: Record<string, VehicleLink> = {};
+  let added = 0;
 
-  allAnchors.each((_, el) => {
+  $('a').each((_, el) => {
     const href = $(el).attr('href') ?? '';
-    // Direct text only — excludes <small> DLC badge siblings inside the <a>.
+    if (!href.startsWith('/w/') && !href.startsWith('/wiki/')) return;
+    if (SKIP_HREF_RE.test(href)) return;
+
+    // Direct text only — excludes nested <small> DLC badge elements.
     const text = $(el).clone().children().remove().end().text().trim();
+    if (text.length < 3) return;
+    if (!/^[A-Z0-9]/.test(text)) return;
+    if (VEHICLE_CLASSES.has(text)) return;
+    if (/^(GTA|Grand Theft Auto|Vehicles in|List of|Navigation|The |Contents)/i.test(text)) return;
 
-    // Count prefix types for diagnostics.
-    if (href.startsWith('/wiki/')) wikiCount++;
-    else if (href.startsWith('/w/')) wCount++;
-    else otherCount++;
-
-    const validPrefix = href.startsWith('/wiki/') || href.startsWith('/w/');
-    if (!validPrefix) {
-      console.log(`  [links] SKIP href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" — not /wiki/ or /w/`);
-      filteredCount++;
-      return;
-    }
-
-    if (SKIP_HREF_RE.test(href)) {
-      console.log(`  [links] SKIP href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" — SKIP_HREF_RE`);
-      filteredCount++;
-      return;
-    }
-    if (text.length < 3) {
-      console.log(`  [links] SKIP href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" — too short`);
-      filteredCount++;
-      return;
-    }
-    if (!/^[A-Z0-9]/.test(text)) {
-      console.log(`  [links] SKIP href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" — no capital/digit start`);
-      filteredCount++;
-      return;
-    }
-    if (VEHICLE_CLASSES.has(text)) {
-      console.log(`  [links] SKIP href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" — vehicle class name`);
-      filteredCount++;
-      return;
-    }
-    if (/^(GTA|Grand Theft Auto|Vehicles in|List of|Navigation|The |Contents)/i.test(text)) {
-      console.log(`  [links] SKIP href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" — excluded prefix`);
-      filteredCount++;
-      return;
-    }
-
-    // Normalize slug → always store as /wiki/ URL so fetchVehiclePrice slug extraction works.
     const slug = href.replace(/^\/w(?:iki)?\//, '');
-    const key = normLink(slug);
+    const key = normalizeKey(text);
+    if (!key) return;
     if (!vehicles[key]) {
-      console.log(`  [links] ADD  href="${href.slice(0, 60)}" text="${text.slice(0, 40)}" key="${key}"`);
       vehicles[key] = { name: text, url: `${WIKI_BASE}${slug}` };
-      passCount++;
+      added++;
     }
   });
 
-  const addedCount = Object.keys(vehicles).length;
-  const first5 = Object.values(vehicles).slice(0, 5).map((v) => v.name);
-  console.log(`  [links] href prefixes: /wiki/=${wikiCount} /w/=${wCount} other=${otherCount}`);
-  console.log(`  [links] <a> total=${totalAnchors} valid-prefix=${wikiCount + wCount} passed=${passCount} filtered=${filteredCount} added=${addedCount}`);
-  if (first5.length > 0) console.log(`  [links] first 5: ${first5.join(', ')}`);
+  const total = Object.keys(vehicles).length;
 
   vehicleLinksCache = { _builtAt: new Date().toISOString(), vehicles };
   try {
     writeFileSync(LINKS_PATH, JSON.stringify(vehicleLinksCache, null, 2));
-    console.log(`  [links] built cache: ${addedCount} entries`);
+    console.log(`  [links] built cache: ${total} entries`);
   } catch (err) {
-    console.log(`  [links] write failed: ${(err as Error).message}`);
   }
 }
 
@@ -271,7 +194,6 @@ function matchPrice(text: string, source: string): number | null {
       const price = parseInt(strip(m[1]), 10);
       if (price > 1_000 && price < 100_000_000) {
         const tag = purchaseSpecific ? ' [purchase]' : ' [generic]';
-        console.log(`    [prices] ${source} "${label}"${tag} → $${price.toLocaleString('en-US')}`);
         allPrices.push(price);
         if (purchaseSpecific) purchasePrices.push(price);
       }
@@ -279,19 +201,50 @@ function matchPrice(text: string, source: string): number | null {
   }
 
   if (allPrices.length === 0) {
-    console.log(`    [prices] ${source} — no pattern matched`);
     return null;
   }
 
   if (purchasePrices.length > 0) {
     const max = Math.max(...purchasePrices);
-    console.log(`    [prices] ${source} — ${purchasePrices.length} purchase price(s) of ${allPrices.length} total, selected $${max.toLocaleString('en-US')} [purchase-specific]`);
     return max;
   }
 
   const max = Math.max(...allPrices);
-  console.log(`    [prices] ${source} — ${allPrices.length} generic price(s), selected max $${max.toLocaleString('en-US')} [highest-fallback]`);
   return max;
+}
+
+// ── Image extraction ──────────────────────────────────────────────────────────
+
+function extractInfoboxImage(html: string): string | null {
+  // Strategy 1: infobox-image class → first <img> inside it.
+  const infoboxRe = /class="[^"]*infobox-image[^"]*"[\s\S]{0,600}?<img([^>]+)>/i;
+  const infoboxM = infoboxRe.exec(html);
+
+  const imgAttrs = infoboxM?.[1] ?? null;
+
+  // Strategy 2: fallback — first <img> whose src contains CDN path patterns.
+  let fallbackAttrs: string | null = null;
+  if (!imgAttrs) {
+    const fallbackRe = /<img([^>]+(?:src|data-src)="[^"]*(?:revision\/latest|\/images\/)[^"]*")[^>]*>/i;
+    const fallbackM = fallbackRe.exec(html);
+    fallbackAttrs = fallbackM?.[1] ?? null;
+  }
+
+  const attrs = imgAttrs ?? fallbackAttrs;
+  if (!attrs) return null;
+
+  const dataSrc = /\bdata-src="([^"]+)"/.exec(attrs)?.[1];
+  const src = /\bsrc="([^"]+)"/.exec(attrs)?.[1];
+  const srcset = /\bsrcset="([^"]+)"/.exec(attrs)?.[1];
+
+  const chosen = dataSrc ?? src ?? srcset?.split(/[\s,]+/)[0];
+  if (!chosen) return null;
+  let result: string;
+  if (chosen.startsWith('//')) result = `https:${chosen}`;
+  else if (chosen.startsWith('http')) result = chosen;
+  else if (chosen.startsWith('/')) result = `https://gta.wiki${chosen}`;
+  else return null;
+  return result;
 }
 
 // ── API helpers ───────────────────────────────────────────────────────────────
@@ -305,10 +258,8 @@ async function timedGet(url: string): Promise<Response | null> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    console.log(`    [prices] GET ${url}`);
     const res = await fetch(url, { signal: ctrl.signal, headers: WIKI_HEADERS });
     clearTimeout(t);
-    console.log(`    [prices] → HTTP ${res.status}`);
     if (res.status === 403) {
       await new Promise((r) => setTimeout(r, 2000));
       return null;
@@ -321,33 +272,77 @@ async function timedGet(url: string): Promise<Response | null> {
   }
 }
 
-async function tryParseApi(slug: string): Promise<number | null> {
-  // No &redirects=1 — redirects can land on non-English wiki pages where number formats differ.
-  const url = `${WIKI_API}?action=parse&page=${encodeURIComponent(slug)}&prop=text&format=json`;
+async function tryParseApi(slug: string): Promise<{ price: number | null; image: string | null }> {
+  const url = `${WIKI_API}?action=parse&page=${encodeURIComponent(slug)}&prop=text&format=json&redirects=1`;
   const res = await timedGet(url);
-  if (!res) return null;
+  if (!res) return { price: null, image: null };
   const json = await res.json() as { parse?: { text?: { '*'?: string } } };
   const html = json?.parse?.text?.['*'] ?? '';
-  console.log(`    [prices] parse["${slug}"] html ${html ? `${html.length} chars` : 'EMPTY'}`);
-  return html ? matchPrice(html, `parse["${slug}"]`) : null;
+  return {
+    price: html ? matchPrice(html, `parse["${slug}"]`) : null,
+    image: html ? extractInfoboxImage(html) : null,
+  };
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
+// gta.wiki names convertible variants with a lowercase parenthetical suffix, e.g.
+// "Rapid_GT_(cabrio)". If a model slug returns empty HTML and the vehicle name
+// contains "cabrio", retry with that suffix. Expand this list if future
+// roadster/spyder/targa variants fail similarly.
+const CONVERTIBLE_SUFFIXES: Array<{ match: RegExp; suffix: string }> = [
+  { match: /cabrio/i, suffix: '_(cabrio)' },
+];
 
-export async function fetchVehiclePrice(vehicleName: string): Promise<number | null> {
-  console.log(`    [prices] ENTER fetchVehiclePrice("${vehicleName}")`);
+// ── Main exports ─────────────────────────────────────────────────────────────
 
-  // Resolve wiki slug: prefer link cache (exact ASCII slug), fall back to extractModelName.
+export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: number | null; image: string | null }> {
+
   const link = lookupVehicleLink(vehicleName);
+
   const slug = link
     ? decodeURIComponent(link.url.replace(WIKI_BASE, ''))
     : extractModelName(vehicleName);
 
-  console.log(`    [prices] slug → "${slug}" (${link ? 'link cache' : 'extractModelName'})`);
-  if (!slug) return null;
+  if (!slug) return { price: null, image: null };
 
-  const price = await tryParseApi(slug);
+  let { price, image } = await tryParseApi(slug);
+  let usedSlug = slug;
 
-  console.log(`    [prices] RESULT "${vehicleName}" → ${price === null ? 'null' : `$${price.toLocaleString('en-US')}`}`);
-  return price;
+  if (price === null) {
+    const fallbacks: string[] = [];
+
+    for (const { match, suffix } of CONVERTIBLE_SUFFIXES) {
+      if (match.test(vehicleName)) {
+        const baseSlug = slug.replace(new RegExp(`_?${match.source}_?$`, 'i'), '').replace(/_+$/, '');
+        fallbacks.push(`${baseSlug}${suffix}`);
+      }
+    }
+
+    const slugParts = slug.split('_');
+    if (slugParts.length > 1) {
+      fallbacks.push(slugParts.slice(0, -1).join('_'));
+    }
+
+    for (const fallbackSlug of fallbacks) {
+      if (!fallbackSlug || fallbackSlug === slug) continue;
+      const fb = await tryParseApi(fallbackSlug);
+      if (fb.price !== null) { price = fb.price; image = fb.image; usedSlug = fallbackSlug; break; }
+    }
+  }
+
+  // Update in-memory cache with image and/or register synthetic link.
+  const cacheData = loadVehicleLinks();
+  const resolvedUrl = `${WIKI_BASE}${usedSlug}`;
+  for (const k of [normalizeKey(vehicleName), normalizeKey(usedSlug.replace(/_/g, ' '))]) {
+    if (!k) continue;
+    if (!cacheData.vehicles[k]) {
+      if (price !== null) {
+        cacheData.vehicles[k] = { name: vehicleName, url: resolvedUrl, ...(image ? { image } : {}) };
+      }
+    } else if (image && !cacheData.vehicles[k].image) {
+      cacheData.vehicles[k].image = image;
+    }
+  }
+
+  console.log(`    [prices] RESULT "${vehicleName}" → price=${price === null ? 'null' : `$${price.toLocaleString('en-US')}`} image=${image ? 'yes' : 'null'}`);
+  return { price, image };
 }

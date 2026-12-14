@@ -1,68 +1,93 @@
 import 'dotenv/config';
-import { fetchNewswireArticles, enrichArticles } from './fetcher';
+import { enrichArticles, fetchNewswireArticles, type Article } from './fetcher';
 import { filterGTAOnline, filterRecent } from './filter';
-import { filterNew, markPosted } from './tracker';
-import { formatArticleMessages } from './formatter';
-import { postAllArticles } from './poster';
-import { fetchIGTAData } from './igta';
+import { buildMessage, withVehicleInfo } from './format';
+import { alert, postMessage } from './poster';
 import { buildVehicleLinkCache } from './prices';
+import { fetchWeekly, SOURCES } from './sources';
+import { getPosted, markPosted } from './tracker';
+import { deadline, weekStart } from './week';
+
+const flag = (name: string): boolean => process.env[name] === 'true';
+
+/** This week's Rockstar article with its banner. Prefers the weekly one over the GTA+ one. */
+async function findArticle(start: Date): Promise<Article | null> {
+  const dayStart = new Date(start).setUTCHours(0, 0, 0, 0);
+  const week = filterRecent(filterGTAOnline(await fetchNewswireArticles()), 7).filter(
+    (a) => Date.parse(a.publishedAt) >= dayStart,
+  );
+  const article = week.find((a) => !/GTA\s*\+/i.test(a.title)) ?? week[0];
+  return article ? (await enrichArticles([article]))[0] : null;
+}
 
 async function main(): Promise<void> {
-  const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
-  if (!webhookUrl) throw new Error('DISCORD_WEBHOOK_URL is not set');
+  const dryRun = flag('DRY_RUN');
+  const test = flag('TEST_CHANNEL');
+  const force = flag('FORCE_POST') || test || dryRun;
 
-  const rebuildLinks = process.argv.includes('--rebuild-links');
-  console.log('Building vehicle link cache...');
-  await buildVehicleLinkCache(rebuildLinks);
+  const webhookUrl = test ? process.env.ALERT_WEBHOOK_URL : process.env.DISCORD_WEBHOOK_URL;
+  if (!webhookUrl && !dryRun) throw new Error(`${test ? 'ALERT' : 'DISCORD'}_WEBHOOK_URL is not set`);
 
-  console.log('Fetching Rockstar Newswire listing...');
-  const all = await fetchNewswireArticles();
-  console.log(`Total articles: ${all.length}`);
-
-  const gtaOnly = filterGTAOnline(all);
-  console.log(`GTA Online articles: ${gtaOnly.length}`);
-
-  const recent = filterRecent(gtaOnly, 7);
-  console.log(`Recent (past 7 days): ${recent.length}`);
-
-  const forcePost = process.env.FORCE_POST === 'true';
-  const newArticles = forcePost
-    ? (recent.length > 0 ? recent.slice(0, 1) : gtaOnly.slice(0, 1))
-    : filterNew(recent);
-  console.log(
-    forcePost
-      ? `FORCE_POST enabled — selected ${newArticles.length} latest GTA Online article(s)`
-      : `New (not yet posted): ${newArticles.length}`,
-  );
-
-  if (newArticles.length === 0) {
-    console.log('Nothing new to post. Done.');
+  const now = new Date();
+  const start = weekStart(now);
+  const week = start.toISOString().slice(0, 10);
+  const posted = getPosted(week);
+  if (posted?.complete && !force) {
+    console.log(`Week ${week} already posted. Done.`);
     return;
   }
 
-  console.log('Fetching full article content...');
-  const enriched = await enrichArticles(newArticles);
+  const late = now >= deadline(start);
+  const problems: string[] = [];
 
-  const articleMessages = await Promise.all(
-    enriched.map(async (a) => {
-      console.log(`Fetching iGrandTheftAuto article for ${a.publishedAt}...`);
-      const igta = await fetchIGTAData(a.publishedAt);
-      return {
-        title: a.title,
-        messages: await formatArticleMessages(a, igta),
-      };
-    })
-  );
+  const article = await findArticle(start).catch((err: Error) => {
+    problems.push(`Rockstar Newswire: ${err.message.split('\n')[0]}`);
+    return null;
+  });
+  console.log(`Rockstar article: ${article?.title ?? 'none'}`);
 
-  const totalMessages = articleMessages.reduce((sum, a) => sum + a.messages.length, 0);
-  console.log(`Posting ${newArticles.length} article(s) (${totalMessages} Discord message(s))...`);
-  await postAllArticles(webhookUrl, articleMessages);
+  if (dryRun) {
+    // Report every source, not just the first that works.
+    for (const source of SOURCES) {
+      const { data } = await fetchWeekly(start, [source]);
+      console.log(`Source ${source.name}: ${data ? `${data.bonuses.length} bonuses, ${data.discounts.length} discounts` : 'FAILED'}`);
+    }
+  }
 
-  markPosted(enriched.map((a) => a.url));
-  console.log('Done.');
+  const result = await fetchWeekly(start);
+  const data = result.data;
+  problems.push(...result.problems);
+  problems.forEach((p) => console.warn(p));
+
+  if (!force && !late && (!article || !data)) {
+    console.log('Waiting for the Rockstar article and weekly data. Next run will retry.');
+    return;
+  }
+  if (!article && !data) throw new Error(`Nothing to post for week ${week}. ${problems.join('; ')}`);
+
+  if (data) await buildVehicleLinkCache();
+  const cars = data ? await withVehicleInfo(data.discounts) : [];
+  const message = buildMessage({ weekStart: start, article, data, cars });
+
+  if (dryRun) {
+    console.log(JSON.stringify(message, null, 2));
+    return;
+  }
+
+  // An incomplete post that is still incomplete needs no edit.
+  if (!data && posted && !test) {
+    await alert(`Week ${week} still has no weekly list. ${problems.join('; ')}`);
+    return;
+  }
+
+  const messageId = await postMessage(webhookUrl!, message, test ? undefined : posted?.messageId);
+  if (!test) markPosted(week, { messageId, complete: !!data });
+  console.log(`${posted && !test ? 'Edited' : 'Posted'} week ${week} from ${data?.source ?? 'Rockstar only'}.`);
+  if (problems.length) await alert(problems.join('; '));
 }
 
-main().catch((err: unknown) => {
+main().catch(async (err: Error) => {
   console.error('Fatal error:', err);
+  if (!flag('DRY_RUN')) await alert(err.message);
   process.exit(1);
 });
