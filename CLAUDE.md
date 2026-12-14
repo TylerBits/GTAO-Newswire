@@ -8,6 +8,8 @@ GitHub Actions job that posts the GTA Online weekly update to Discord (Component
 2. `fetcher.ts`: Playwright finds this week's Rockstar article (trigger + banner).
 3. `sources.ts`: weekly data from Power Up Gaming, then GTA Boss. GTA Boss is also the second
    opinion: claimable salvage cars come only from it, and its prices override differing ones.
+   Salvage sell/salvage values and claimable (`*`) come from gta.wiki `Salvage_Yard_Robberies`;
+   a weekly salvage multiplier in the bonuses is applied to them.
 4. `prices.ts`: gta.wiki links, car pictures, class, missing prices.
 5. `format.ts`: a container per section and one card per discounted car (picture, class, red original
    and green sale price), split across messages. `poster.ts`: POST, or PATCH to complete earlier ones.

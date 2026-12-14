@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { crossCheck, fetchWeekly, parseBoss, parsePug, type PugPost } from './sources';
+import { salvageBoxes, salvageMultiplier } from './format';
+import { crossCheck, fetchWeekly, parseBoss, parsePug, parseWikiSalvage, type PugPost, type Weekly } from './sources';
 import { deadline, weekStart } from './week';
 
 const WEEK = new Date('2026-12-10T10:00:00Z');
@@ -71,6 +72,48 @@ test('GTA Boss prices replace differing ones', () => {
   crossCheck(data, parseBoss(BOSS, WEEK)!);
   assert.equal(data.discounts[1].was, 940000);
   assert.equal(data.salvage?.length, 2);
+});
+
+const WIKI = `|-
+| rowspan="3" |10 December 2026
+| rowspan="3" |[[File:x.jpg]]
+|[[Albany]] [[Brigham]]
+|K1771T
+|$258,000
+|$206,400
+|The Gangbanger Robbery
+|-
+|[[Maibatsu Corporation|Maibatsu]] [[Penumbra FF]]*
+|P21
+|$343,000
+|$274,400
+|The Cargo Ship Robbery
+|-
+| rowspan="3" |3 December 2026
+|[[Albany]] [[Hermes]]
+|PR3
+|$264,000
+|$211,200
+|The McTony Robbery
+`;
+
+test('wiki salvage table: this week only, * marks claimable', () => {
+  assert.deepEqual(parseWikiSalvage(WIKI, WEEK), [
+    { name: 'Albany Brigham', claimable: false, sell: 258000, scrap: 206400, robbery: 'The Gangbanger Robbery' },
+    { name: 'Maibatsu Penumbra FF', claimable: true, sell: 343000, scrap: 274400, robbery: 'The Cargo Ship Robbery' },
+  ]);
+  assert.equal(parseWikiSalvage(WIKI, new Date('2026-12-17T10:00:00Z')), null);
+});
+
+test('salvage values: weekly modifier and claimable card', () => {
+  assert.equal(salvageMultiplier(['**2X** Salvage Yard Robberies']), 2);
+  assert.equal(salvageMultiplier(['**2X** Salvage Yard Tow Truck Service', '**4X** Skydives']), 1);
+  const data = { bonuses: ['**2X** Salvage Yard Robberies'], prices: { 'Maibatsu Penumbra FF': 1380000 } } as unknown as Weekly;
+  const boxes = JSON.stringify(salvageBoxes(data, parseWikiSalvage(WIKI, WEEK)!, []));
+  assert.equal(salvageBoxes(data, parseWikiSalvage(WIKI, WEEK)!, []).length, 2);
+  for (const expected of ['$516,000', '$412,800', 'Full price: **$1,380,000**', 'Claim fee', '2X this week']) {
+    assert.ok(boxes.includes(expected), expected);
+  }
 });
 
 test('last week’s data is rejected', () => {

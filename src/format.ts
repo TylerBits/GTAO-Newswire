@@ -1,7 +1,7 @@
 // Components V2 builder: one container per section, one card per discounted car.
 import type { Article } from './fetcher';
 import { fetchVehicleInfo, lookupVehicleLink, vehicleWikiUrl } from './prices';
-import type { Discount, Weekly } from './sources';
+import type { Discount, Salvage, Weekly } from './sources';
 
 type Media = { media: { url: string } };
 export type Child = { type: 10; content: string } | { type: 12; items: Media[] };
@@ -69,6 +69,7 @@ export interface Showcase {
   image?: string | null;
   cls?: string;
   note?: string;
+  price?: number;
 }
 
 export async function showcaseCars(data: Weekly): Promise<Showcase[]> {
@@ -78,26 +79,75 @@ export async function showcaseCars(data: Weekly): Promise<Showcase[]> {
     for (const name of items) {
       const info = await fetchVehicleInfo(name).catch(() => ({ image: null, cls: undefined }));
       const note = label === 'Prize Ride' ? data.prizeTask : 'Spin the Lucky Wheel at the Diamond Casino';
-      out.push({ label, name, url: vehicleWikiUrl(name), image: info.image, cls: info.cls, note });
+      // No wiki price fallback: it can return the story-mode price.
+      out.push({ label, name, url: vehicleWikiUrl(name), image: info.image, cls: info.cls, note, price: data.prices?.[name] });
     }
   }
   return out;
 }
 
 function showcaseCard(c: Showcase): Container {
-  const title = `## ${c.label}\n### [${c.name}](${c.url})${c.cls ? ` (${c.cls})` : ''}${c.note ? `\n${c.note}` : ''}`;
+  const title = `## ${c.label}\n### [${c.name}](${c.url})${c.cls ? ` (${c.cls})` : ''}${c.price ? `\nPrice: **${money(c.price)}**` : ''}${c.note ? `\n${c.note}` : ''}`;
   return box(...(c.image ? [gallery(c.image)] : []), text(title));
 }
 
-function salvageBox(data: Weekly, names: string[]): Container {
-  if (!data.salvage?.length) {
-    return box(text(`## Salvage Yard\n${names.map((n) => `- ${n}`).join('\n')}\n-# Claimable status not available this week.`));
+const CLAIM_FEE = '$20,000 ($10,000 with a Document Forgery Office)';
+
+/** A weekly multiplier on salvage values. Income and tow truck boosts do not change them. */
+export function salvageMultiplier(bonuses: string[]): number {
+  for (const b of bonuses) {
+    const [, mult, what = ''] = b.match(/^\*\*(\d+)X\*\* (.*)$/) ?? [];
+    if (mult && /salvage/i.test(what) && !/tow|income|daily/i.test(what)) return Number(mult);
   }
-  const lines = data.salvage.map((s) => {
-    const status = s.claimable ? '✅ **CLAIMABLE, you can keep it**' : '❌ not claimable';
-    return `- **${s.name}**${s.robbery ? ` (${s.robbery})` : ''}: ${status}`;
-  });
-  return box(text(`## Salvage Yard\n${lines.join('\n')}\n-# Claimable status from GTA Boss.`));
+  return 1;
+}
+
+export interface SalvageCar extends Salvage {
+  url?: string;
+  image?: string | null;
+}
+
+/** Claimable cars also get a picture and link. */
+export async function salvageCars(rows: Salvage[]): Promise<SalvageCar[]> {
+  const out: SalvageCar[] = [];
+  for (const row of rows) {
+    if (!row.claimable) {
+      out.push(row);
+      continue;
+    }
+    const info = await fetchVehicleInfo(row.name).catch(() => ({ image: null }));
+    out.push({ ...row, url: vehicleWikiUrl(row.name), image: info.image });
+  }
+  return out;
+}
+
+export function salvageBoxes(data: Weekly, cars: SalvageCar[], names: string[]): Container[] {
+  if (!cars.length) {
+    return [box(text(`## Salvage Yard\n${names.map((n) => `- ${n}`).join('\n')}\n-# Values and claimable status not available yet.`))];
+  }
+  const mult = salvageMultiplier(data.bonuses);
+  const value = (label: string, n?: number) => (n ? `${label} **${money(n * mult)}**` : `${label} not available`);
+  const lines = cars.map(
+    (c) =>
+      `- **${c.name}**${c.robbery ? ` (${c.robbery})` : ''}: ${c.claimable ? '✅ CLAIMABLE' : '❌ not claimable'}\n  ${value('Sell', c.sell)} · ${value('Salvage', c.scrap)}`,
+  );
+  const boost = mult > 1 ? `\n🔥 **${mult}X this week**, included in the values below.` : '';
+  return [
+    box(text(`## Salvage Yard${boost}\n${lines.join('\n')}`)),
+    ...cars
+      .filter((c) => c.claimable)
+      .map((c) => {
+        const price = data.prices?.[c.name];
+        const details = [
+          `## ✅ Claimable: [${c.name}](${c.url})`,
+          price ? `Full price: **${money(price)}**` : null,
+          `Claim fee: **${CLAIM_FEE}**`,
+          value('Sell value:', c.sell),
+          value('Salvage value:', c.scrap),
+        ];
+        return box(...(c.image ? [gallery(c.image)] : []), text(details.filter(Boolean).join('\n')));
+      }),
+  ];
 }
 
 /** Packs containers into as few messages as Discord's per-message limits allow. */
@@ -126,8 +176,9 @@ export function buildMessages(opts: {
   data: Weekly | null;
   cars: Car[];
   showcase: Showcase[];
+  salvage: SalvageCar[];
 }): Container[][] {
-  const { weekStart, article, data, cars, showcase } = opts;
+  const { weekStart, article, data, cars, showcase, salvage } = opts;
   const date = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const title = article ? `[${article.title}](${article.url})` : 'GTA Online Weekly Update';
   const header = box(...(article?.imageUrl ? [gallery(article.imageUrl)] : []), text(`# ${title}\n-# Week of ${date}`));
@@ -152,7 +203,7 @@ export function buildMessages(opts: {
     ...showcase.map(showcaseCard),
     ...data.extras
       .filter(([label]) => label !== 'Podium Vehicle' && label !== 'Prize Ride')
-      .map(([label, items]) => (label === 'Salvage Yard' ? salvageBox(data, items) : box(text(`## ${label}\n${list(items)}`)))),
+      .flatMap(([label, items]) => (label === 'Salvage Yard' ? salvageBoxes(data, salvage, items) : [box(text(`## ${label}\n${list(items)}`))])),
   ];
   // Credit goes inside the last box, so it never ends up alone in its own message.
   containers[containers.length - 1].components.push(text(`-# ${credit}`));

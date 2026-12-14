@@ -13,9 +13,14 @@ export interface Salvage {
   robbery: string;
   /** Claimable = you can keep the car. */
   claimable: boolean;
+  /** Best sale price to Yusuf, and what salvaging it pays (before weekly modifiers). */
+  sell?: number;
+  scrap?: number;
 }
 
 export interface Weekly {
+  /** Full vehicle prices by name (podium, prize ride, salvage). */
+  prices?: Record<string, number>;
   salvage?: Salvage[];
   /** How to win the prize ride. */
   prizeTask?: string;
@@ -132,6 +137,7 @@ export function parsePug(posts: PugPost[], weekStart: Date): Weekly | null {
   add('GTA+ Bonuses', monthly.filter((i) => !isFree(i)));
 
   return complete({
+    prices: Object.fromEntries([...prices].map(([name, p]) => [name, p.was])),
     prizeTask: Object.entries(lists).find(([h]) => /prize ride/i.test(h))?.[1].find((i) => !/^Prize:/i.test(i))?.replace(/\s*Prize:.*$/i, ''),
     source: 'Power Up Gaming',
     url: post.link,
@@ -225,7 +231,41 @@ export function parseBoss(html: string, weekStart: Date): Weekly | null {
     })
     .get();
 
-  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage });
+  const full: Record<string, number> = {};
+  $('[data-testid=weekly-vehicle-row]').each((_, el) => {
+    const row = $(el) as ReturnType<typeof section>;
+    const money = clean(row.text()).match(/\$[\d,]+/); // first amount is the undiscounted one
+    if (money) full[vehicle(row)] = dollars(money[0]);
+  });
+
+  return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras, salvage, prices: full });
+}
+
+// ── gta.wiki salvage table ───────────────────────────────────────────────────
+
+const SALVAGE_API = 'https://gta.wiki/api.php?action=parse&page=Salvage_Yard_Robberies&prop=wikitext&format=json&redirects=1';
+
+/** This week's rows: vehicle (* = claimable), plate, max sell value, salvage value, robbery. */
+export function parseWikiSalvage(wikitext: string, weekStart: Date): Salvage[] | null {
+  const date = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const start = wikitext.indexOf(`|${date}\n`);
+  if (start < 0) return null;
+  const block = wikitext.slice(start + 1).split(/\n\|\s*rowspan="?\d+"?\s*\|\s*\d{1,2} [A-Z]/)[0];
+  const link = String.raw`\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]`;
+  const row = new RegExp(String.raw`\|${link} ${link}(\*?)[^\n]*\n\|[^\n]*\n\|\$([\d,]+)[^\n]*\n\|\$([\d,]+)[^\n]*\n\|([^\n]+)`, 'g');
+  const rows = [...block.matchAll(row)].map((m) => ({
+    name: `${m[1]} ${m[2]}`,
+    claimable: m[3] === '*',
+    sell: dollars(m[4]),
+    scrap: dollars(m[5]),
+    robbery: clean(m[6]),
+  }));
+  return rows.length ? rows : null;
+}
+
+export async function fetchWikiSalvage(weekStart: Date): Promise<Salvage[] | null> {
+  const json = (await (await get(SALVAGE_API)).json()) as { parse?: { wikitext?: { '*'?: string } } };
+  return parseWikiSalvage(json.parse?.wikitext?.['*'] ?? '', weekStart);
 }
 
 // ── Chain ─────────────────────────────────────────────────────────────────────
@@ -247,6 +287,7 @@ export const SOURCES: Source[] = [
  */
 export function crossCheck(data: Weekly, boss: Weekly): void {
   data.salvage = boss.salvage;
+  data.prices = { ...data.prices, ...boss.prices };
   for (const d of data.discounts) {
     const other = boss.discounts.find((b) => b.name.toLowerCase() === d.name.toLowerCase() && b.pct === d.pct);
     if (other?.was && other.now) Object.assign(d, { was: other.was, now: other.now });

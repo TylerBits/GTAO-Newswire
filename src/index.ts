@@ -1,10 +1,10 @@
 import 'dotenv/config';
 import { enrichArticles, fetchNewswireArticles, type Article } from './fetcher';
 import { filterGTAOnline, filterRecent } from './filter';
-import { buildMessages, showcaseCars, withVehicleInfo } from './format';
+import { buildMessages, salvageCars, showcaseCars, withVehicleInfo } from './format';
 import { alert, postMessage } from './poster';
 import { buildVehicleLinkCache } from './prices';
-import { crossCheck, fetchWeekly, SOURCES } from './sources';
+import { crossCheck, fetchWeekly, fetchWikiSalvage, SOURCES } from './sources';
 import { getPosted, markPosted } from './tracker';
 import { deadline, weekStart } from './week';
 
@@ -57,22 +57,35 @@ async function main(): Promise<void> {
   const result = await fetchWeekly(start);
   const data = result.data;
   problems.push(...result.problems);
+
+  let hasValues = false;
+  if (data) {
+    if (!data.salvage) {
+      const boss = await SOURCES[1].fetch(start).catch(() => null);
+      if (boss) crossCheck(data, boss);
+    }
+    const wiki = await fetchWikiSalvage(start).catch(() => null);
+    if (wiki) {
+      const flagged = new Set(data.salvage?.filter((s) => s.claimable).map((s) => s.name));
+      data.salvage = wiki.map((row) => ({ ...row, claimable: row.claimable || flagged.has(row.name) }));
+      hasValues = true;
+    } else {
+      problems.push('gta.wiki: salvage values for this week not listed yet');
+    }
+  }
   problems.forEach((p) => console.warn(p));
 
-  if (!force && !late && (!article || !data)) {
+  if (!force && !late && (!article || !data || !hasValues)) {
     console.log('Waiting for the Rockstar article and weekly data. Next run will retry.');
     return;
   }
   if (!article && !data) throw new Error(`Nothing to post for week ${week}. ${problems.join('; ')}`);
 
-  if (data && !data.salvage) {
-    const boss = await SOURCES[1].fetch(start).catch(() => null);
-    if (boss) crossCheck(data, boss);
-  }
   if (data) await buildVehicleLinkCache();
   const cars = data ? await withVehicleInfo(data.discounts) : [];
   const showcase = data ? await showcaseCars(data) : [];
-  const messages = buildMessages({ weekStart: start, article, data, cars, showcase });
+  const salvage = await salvageCars(data?.salvage ?? []);
+  const messages = buildMessages({ weekStart: start, article, data, cars, showcase, salvage });
 
   if (dryRun) {
     console.log(JSON.stringify(messages, null, 2));
@@ -90,7 +103,7 @@ async function main(): Promise<void> {
   for (const [i, message] of messages.entries()) {
     if (i > 0) await new Promise((r) => setTimeout(r, 1500)); // Discord rate limit
     ids[i] = await postMessage(webhookUrl!, message, ids[i]);
-    if (!test) markPosted(week, { messageIds: ids, complete: !!data && i === messages.length - 1 });
+    if (!test) markPosted(week, { messageIds: ids, complete: hasValues && i === messages.length - 1 });
   }
   console.log(`Sent week ${week} (${messages.length} message(s)) from ${data?.source ?? 'Rockstar only'}.`);
   if (problems.length) await alert(problems.join('; '));
