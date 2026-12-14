@@ -13,8 +13,8 @@ export interface Weekly {
   url: string;
   bonuses: string[];
   discounts: Discount[];
-  /** Short "label: value" lines (podium, gun van, ...). */
-  extras: Array<[string, string]>;
+  /** Titled lists (podium, gun van, ...). */
+  extras: Array<[string, string[]]>;
 }
 
 export interface Source {
@@ -72,7 +72,7 @@ export function parsePug(posts: PugPost[], weekStart: Date): Weekly | null {
     if (priced) prices.set(priced[1], { was: dollars(priced[2]), now: priced[3] ? dollars(priced[3]) : undefined });
   });
 
-  const extras: Array<[string, string]> = [];
+  const extras: Array<[string, string[]]> = [];
   const freeGunVan: string[] = [];
   const gunVan: string[] = [];
 
@@ -82,9 +82,9 @@ export function parsePug(posts: PugPost[], weekStart: Date): Weekly | null {
       if (/bonus/i.test(head)) {
         const mult = note.match(/^(\d+)x\b/i);
         if (mult) bonuses.push([Number(mult[1]), `**${mult[1]}X** ${label}`]);
-        else if (/weekly challenge/i.test(note)) extras.push(['Weekly challenge', label]);
-        else if (/salvage/i.test(note)) extras.push(['Salvage Yard', label]);
-        else if (/priority file/i.test(note)) extras.push(['FIB Priority File', label]);
+        else if (/weekly challenge/i.test(note)) extras.push(['Weekly Challenge', [label]]);
+        else if (/salvage/i.test(note)) extras.push(['Salvage Yard', label.split(/,\s*(?:and\s+)?|\s+and\s+/)]);
+        else if (/priority file/i.test(note)) extras.push(['FIB Priority File', [label]]);
       } else if (/discounts this week/i.test(head)) {
         const pct = note.match(/(\d+)%\s*off/i);
         if (/gun van/i.test(note)) {
@@ -99,25 +99,27 @@ export function parsePug(posts: PugPost[], weekStart: Date): Weekly | null {
   }
 
   if (freeGunVan.length) gunVan.push(`GTA+ free: ${freeGunVan.join(', ')}`);
-  if (gunVan.length) extras.push(['Gun Van', gunVan.join(' · ')]);
+  if (gunVan.length) extras.push(['Gun Van', gunVan]);
 
-  const names = (re: RegExp): string =>
+  const names = (re: RegExp): string[] =>
     Object.entries(lists)
       .filter(([h]) => re.test(h))
-      .flatMap(([, items]) => items.map((i) => i.replace(/\s*\(.*$/, '').replace(/^Prize:\s*/i, '')))
-      .join(', ');
-  const add = (label: string, value: string) => value && extras.push([label, value]);
+      .flatMap(([, items]) => items.map((i) => i.replace(/\s*\(.*$/, '')));
+  const add = (label: string, items: string[]) => items.length > 0 && extras.push([label, items]);
 
-  add('Podium car', names(/podium/i));
-  add('Prize ride', Object.values(lists).flat().filter((i) => /^Prize:/i.test(i)).map((i) => i.slice(6).trim()).join(', '));
-  add('Simeon’s', names(/simeon|deluxe motorsport/i));
+  add('Podium Vehicle', names(/podium/i));
+  add('Prize Ride', Object.values(lists).flat().filter((i) => /^Prize:/i.test(i)).map((i) => i.slice(6).trim()));
+  add('Premium Deluxe Motorsport', names(/simeon|deluxe motorsport/i));
   add('Luxury Autos', names(/luxury autos/i));
-  add('HSW test ride', names(/premium test ride/i));
+  add('HSW Test Ride', names(/premium test ride/i));
 
   // Everything after "GTA Online Access" is the standing perk list, identical every month.
   const gtaPlus = Object.entries(lists).find(([h]) => /GTA\+ Monthly/i.test(h))?.[1] ?? [];
   const standing = gtaPlus.findIndex((i) => /^GTA Online Access/i.test(i));
-  add('GTA+', gtaPlus.slice(0, standing < 0 ? 0 : standing).join(' · '));
+  const monthly = gtaPlus.slice(0, standing < 0 ? 0 : standing);
+  const isFree = (i: string) => /\(free\)$/i.test(i);
+  add('GTA+ Free', monthly.filter(isFree).map((i) => i.replace(/\s*\(free\)$/i, '')));
+  add('GTA+ Bonuses', monthly.filter((i) => !isFree(i)));
 
   return complete({
     source: 'Power Up Gaming',
@@ -174,29 +176,30 @@ export function parseBoss(html: string, weekStart: Date): Weekly | null {
     discounts.push({ name: m[1].trim(), pct: Number(m[2]) });
   }
 
-  const extras: Array<[string, string]> = [];
+  const extras: Array<[string, string[]]> = [];
   const cars = (label: string, title: RegExp) => {
     const list = section(title)
       .find('[data-testid=weekly-vehicle-row], [data-testid=weekly-vehicle-row-sale]')
       .map((_, el) => vehicle($(el) as ReturnType<typeof section>))
-      .get();
-    if (list.length) extras.push([label, list.join(', ')]);
+      .get()
+      .filter(Boolean);
+    if (list.length) extras.push([label, list]);
   };
   const plain = (label: string, title: RegExp) => {
     const value = clean(section(title).text()).replace(title, '').trim();
-    if (value) extras.push([label, value]);
+    if (value) extras.push([label, [value]]);
   };
 
-  plain('Weekly challenge', /^Weekly Challenge/i);
+  plain('Weekly Challenge', /^Weekly Challenge/i);
   plain('FIB Priority File', /^FIB Priority Files/i);
   cars('Salvage Yard', /^Salvage Yard/i);
   const gunVan = clean(section(/^Gun Van/i).text()).match(/([A-Z][\w ]+?) [–-] (\d+% off)/);
-  if (gunVan) extras.push(['Gun Van', `${gunVan[1].trim()} ${gunVan[2]}`]);
-  cars('Podium car', /^Podium Vehicle/i);
-  cars('Prize ride', /^Prize Ride/i);
-  cars('Simeon’s', /^Premium Deluxe/i);
+  if (gunVan) extras.push(['Gun Van', [`${gunVan[1].trim()} ${gunVan[2]}`]]);
+  cars('Podium Vehicle', /^Podium Vehicle/i);
+  cars('Prize Ride', /^Prize Ride/i);
+  cars('Premium Deluxe Motorsport', /^Premium Deluxe/i);
   cars('Luxury Autos', /^Luxury Autos/i);
-  cars('HSW test ride', /^HSW Test Ride/i);
+  cars('HSW Test Ride', /^HSW Test Ride/i);
 
   return complete({ source: 'GTA Boss', url: BOSS_URL, bonuses, discounts, extras });
 }

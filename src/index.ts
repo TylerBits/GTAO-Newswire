@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { enrichArticles, fetchNewswireArticles, type Article } from './fetcher';
 import { filterGTAOnline, filterRecent } from './filter';
-import { buildMessage, withVehicleInfo } from './format';
+import { buildMessages, withVehicleInfo } from './format';
 import { alert, postMessage } from './poster';
 import { buildVehicleLinkCache } from './prices';
 import { fetchWeekly, SOURCES } from './sources';
@@ -67,10 +67,10 @@ async function main(): Promise<void> {
 
   if (data) await buildVehicleLinkCache();
   const cars = data ? await withVehicleInfo(data.discounts) : [];
-  const message = buildMessage({ weekStart: start, article, data, cars });
+  const messages = buildMessages({ weekStart: start, article, data, cars });
 
   if (dryRun) {
-    console.log(JSON.stringify(message, null, 2));
+    console.log(JSON.stringify(messages, null, 2));
     return;
   }
 
@@ -80,9 +80,14 @@ async function main(): Promise<void> {
     return;
   }
 
-  const messageId = await postMessage(webhookUrl!, message, test ? undefined : posted?.messageId);
-  if (!test) markPosted(week, { messageId, complete: !!data });
-  console.log(`${posted && !test ? 'Edited' : 'Posted'} week ${week} from ${data?.source ?? 'Rockstar only'}.`);
+  // Messages already sent for this week are edited, the rest are new. Saved after each one.
+  const ids = test ? [] : [...(posted?.messageIds ?? [])];
+  for (const [i, message] of messages.entries()) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 1500)); // Discord rate limit
+    ids[i] = await postMessage(webhookUrl!, message, ids[i]);
+    if (!test) markPosted(week, { messageIds: ids, complete: !!data && i === messages.length - 1 });
+  }
+  console.log(`Sent week ${week} (${messages.length} message(s)) from ${data?.source ?? 'Rockstar only'}.`);
   if (problems.length) await alert(problems.join('; '));
 }
 

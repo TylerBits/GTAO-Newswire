@@ -272,7 +272,13 @@ async function timedGet(url: string): Promise<Response | null> {
   }
 }
 
-async function tryParseApi(slug: string): Promise<{ price: number | null; image: string | null }> {
+// "Sports_Classics" -> "Sports Classic"; "Sports" stays.
+function extractClass(html: string): string | undefined {
+  const name = html.match(/Category:([A-Za-z_-]+?)_class"/)?.[1].replace(/_/g, ' ');
+  return name && (name === 'Sports' ? name : name.replace(/s$/, ''));
+}
+
+async function tryParseApi(slug: string): Promise<{ price: number | null; image: string | null; cls?: string }> {
   const url = `${WIKI_API}?action=parse&page=${encodeURIComponent(slug)}&prop=text&format=json&redirects=1`;
   const res = await timedGet(url);
   if (!res) return { price: null, image: null };
@@ -281,6 +287,7 @@ async function tryParseApi(slug: string): Promise<{ price: number | null; image:
   return {
     price: html ? matchPrice(html, `parse["${slug}"]`) : null,
     image: html ? extractInfoboxImage(html) : null,
+    cls: extractClass(html),
   };
 }
 
@@ -294,7 +301,7 @@ const CONVERTIBLE_SUFFIXES: Array<{ match: RegExp; suffix: string }> = [
 
 // ── Main exports ─────────────────────────────────────────────────────────────
 
-export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: number | null; image: string | null }> {
+export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: number | null; image: string | null; cls?: string }> {
 
   const link = lookupVehicleLink(vehicleName);
 
@@ -304,7 +311,7 @@ export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: nu
 
   if (!slug) return { price: null, image: null };
 
-  let { price, image } = await tryParseApi(slug);
+  let { price, image, cls } = await tryParseApi(slug);
   let usedSlug = slug;
 
   if (price === null) {
@@ -325,7 +332,7 @@ export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: nu
     for (const fallbackSlug of fallbacks) {
       if (!fallbackSlug || fallbackSlug === slug) continue;
       const fb = await tryParseApi(fallbackSlug);
-      if (fb.price !== null) { price = fb.price; image = fb.image; usedSlug = fallbackSlug; break; }
+      if (fb.price !== null) { price = fb.price; image = fb.image; cls = fb.cls; usedSlug = fallbackSlug; break; }
     }
   }
 
@@ -344,5 +351,5 @@ export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: nu
   }
 
   console.log(`    [prices] RESULT "${vehicleName}" → price=${price === null ? 'null' : `$${price.toLocaleString('en-US')}`} image=${image ? 'yes' : 'null'}`);
-  return { price, image };
+  return { price, image, cls };
 }

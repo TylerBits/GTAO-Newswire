@@ -1,11 +1,11 @@
-// One entry per GTA Online week: which message was posted and whether it has the full list.
+// One entry per GTA Online week: which messages were posted and whether it has the full list.
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 const PATH = join(process.cwd(), 'data', 'posted-weeks.json');
 
 export interface Posted {
-  messageId: string;
+  messageIds: string[];
   complete: boolean;
 }
 

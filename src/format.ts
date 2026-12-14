@@ -1,4 +1,4 @@
-// Components V2 builder: one short container.
+// Components V2 builder: one container per section, one card per discounted car.
 import type { Article } from './fetcher';
 import { fetchVehicleInfo, lookupVehicleLink, vehicleWikiUrl } from './prices';
 import type { Discount, Weekly } from './sources';
@@ -14,14 +14,19 @@ export interface Container {
 export interface Car extends Discount {
   url?: string;
   image?: string | null;
+  cls?: string;
 }
 
 const ORANGE = 0xf39200;
 const MAX_CHARS = 4000;
+const MAX_COMPONENTS = 40;
+const ESC = '\u001b';
 
 const text = (content: string): Child => ({ type: 10, content });
-const gallery = (urls: string[]): Child => ({ type: 12, items: urls.map((url) => ({ media: { url: encodeURI(decodeURI(url)) } })) });
+const gallery = (url: string): Child => ({ type: 12, items: [{ media: { url: encodeURI(decodeURI(url)) } }] });
+const box = (...components: Child[]): Container => ({ type: 17, accent_color: ORANGE, components });
 const money = (n: number): string => `$${n.toLocaleString('en-US')}`;
+const ansi = (line: string): Child => text(`\`\`\`ansi\n${line}\n\`\`\``);
 
 /** Adds wiki link, picture and any missing price. Non-vehicles pass through untouched. */
 export async function withVehicleInfo(discounts: Discount[]): Promise<Car[]> {
@@ -31,7 +36,7 @@ export async function withVehicleInfo(discounts: Discount[]): Promise<Car[]> {
       cars.push(d);
       continue;
     }
-    const info = await fetchVehicleInfo(d.name).catch(() => ({ price: null, image: null }));
+    const info = await fetchVehicleInfo(d.name).catch(() => ({ price: null, image: null, cls: undefined }));
     const was = d.was ?? info.price ?? undefined;
     cars.push({
       ...d,
@@ -39,72 +44,72 @@ export async function withVehicleInfo(discounts: Discount[]): Promise<Car[]> {
       now: d.now ?? (was === undefined ? undefined : Math.round(was * (1 - d.pct / 100))),
       url: vehicleWikiUrl(d.name),
       image: info.image,
+      cls: info.cls,
     });
   }
   return cars;
 }
 
-function discountText(cars: Car[], links: boolean): string {
-  const tiers = [...new Set(cars.map((c) => c.pct))].sort((a, b) => b - a);
-  return tiers
-    .map((pct) => {
-      const lines = cars
-        .filter((c) => c.pct === pct)
-        .sort((a, b) => (b.was ?? 0) - (a.was ?? 0))
-        .map((c) => {
-          const name = links && c.url ? `[${c.name}](${c.url})` : c.name;
-          return c.was && c.now ? `- ${name} ~~${money(c.was)}~~ **${money(c.now)}**` : `- ${name}`;
-        });
-      return `**${pct}% off**\n${lines.join('\n')}`;
-    })
-    .join('\n');
+function carCard(c: Car): Container {
+  const name = c.url ? `[${c.name}](${c.url})` : c.name;
+  const parts: Child[] = c.image ? [gallery(c.image)] : [];
+  parts.push(text(`## ${name}${c.cls ? ` (${c.cls})` : ''} – ${c.pct}% off`));
+  if (c.was && c.now) {
+    parts.push(ansi(`Original: ${ESC}[1;31m${money(c.was)}${ESC}[0m`));
+    parts.push(ansi(`Price After: ${ESC}[1;32m${money(c.now)}${ESC}[0m        Saved: 🏷️${ESC}[1;33m${money(c.was - c.now)}${ESC}[0m`));
+  }
+  return box(...parts);
 }
 
-export function buildMessage(opts: {
+/** Packs containers into as few messages as Discord's per-message limits allow. */
+export function splitMessages(containers: Container[]): Container[][] {
+  const count = (c: Container) => 1 + c.components.length;
+  const chars = (c: Container) => c.components.reduce((n, x) => n + (x.type === 10 ? x.content.length : 0), 0);
+  const messages: Container[][] = [];
+  let components = 0;
+  let length = 0;
+  for (const c of containers) {
+    if (!messages.length || components + count(c) > MAX_COMPONENTS || length + chars(c) > MAX_CHARS) {
+      messages.push([]);
+      components = 0;
+      length = 0;
+    }
+    messages[messages.length - 1].push(c);
+    components += count(c);
+    length += chars(c);
+  }
+  return messages;
+}
+
+export function buildMessages(opts: {
   weekStart: Date;
   article: Article | null;
   data: Weekly | null;
   cars: Car[];
-}): Container[] {
+}): Container[][] {
   const { weekStart, article, data, cars } = opts;
   const date = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const title = article ? `[${article.title}](${article.url})` : 'GTA Online Weekly Update';
-  const head: Child[] = [];
-  if (article?.imageUrl) head.push(gallery([article.imageUrl]));
-  head.push(text(`## ${title}\n-# Week of ${date}`));
-
-  const wrap = (components: Child[]): Container[] => [{ type: 17, accent_color: ORANGE, components }];
+  const header = box(...(article?.imageUrl ? [gallery(article.imageUrl)] : []), text(`# ${title}\n-# Week of ${date}`));
 
   if (!data) {
-    return wrap([...head, text('The full list is not available yet. This message will update when it is.')]);
+    return splitMessages([header, box(text('The full list is not available yet. This message will update when it is.'))]);
   }
 
-  const images = cars.flatMap((c) => (c.image ? [c.image] : []));
-  const galleries: Child[] = [];
-  for (let i = 0; i < images.length; i += 10) galleries.push(gallery(images.slice(i, i + 10)));
-
+  const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
+  // Highest original price first. Upgrades and properties have no card, so they are listed as text.
+  const vehicles = cars.filter((c) => c.url).sort((a, b) => (b.was ?? 0) - (a.was ?? 0));
+  const others = cars.filter((c) => !c.url).map((c) => `**${c.pct}% off** ${c.name}`);
   const credit = [`Weekly data: [${data.source}](<${data.url}>)`, article && `[Rockstar Newswire](<${article.url}>)`]
     .filter(Boolean)
     .join(' · ');
 
-  const build = (links: boolean, extras: Array<[string, string]>): Child[] => [
-    ...head,
-    text(`### Bonuses\n${data.bonuses.map((b) => `- ${b}`).join('\n')}`),
-    text(`### Discounts\n${discountText(cars, links)}`),
-    ...galleries,
-    ...(extras.length ? [text(extras.map(([k, v]) => `**${k}:** ${v}`).join('\n'))] : []),
-    text(`-# ${credit}`),
-  ];
-
-  // Discord caps a message at 4000 characters: drop car links first, then trailing extras.
-  const size = (c: Child[]) => c.reduce((n, x) => n + (x.type === 10 ? x.content.length : 0), 0);
-  let links = true;
-  const extras = [...data.extras];
-  let out = build(links, extras);
-  while (size(out) > MAX_CHARS && (links || extras.length)) {
-    if (links) links = false;
-    else extras.pop();
-    out = build(links, extras);
-  }
-  return wrap(out);
+  return splitMessages([
+    header,
+    box(text(`## Bonuses\n${list(data.bonuses)}`)),
+    box(text(`## Discounts${others.length ? `\n${list(others)}` : ''}`)),
+    ...vehicles.map(carCard),
+    ...data.extras.map(([label, items]) => box(text(`## ${label}\n${list(items)}`))),
+    box(text(`-# ${credit}`)),
+  ]);
 }

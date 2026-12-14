@@ -45,7 +45,7 @@ test('Power Up Gaming: bonuses, priced discounts, gun van', () => {
     { name: 'Mammoth Avenger', pct: 40 },
     { name: 'Vapid GB200', pct: 30, was: 940000, now: 658000 },
   ]);
-  assert.deepEqual(data?.extras.find(([k]) => k === 'Gun Van'), ['Gun Van', 'GTA+ free: RPG']);
+  assert.deepEqual(data?.extras.find(([k]) => k === 'Gun Van'), ['Gun Van', ['GTA+ free: RPG']]);
 });
 
 test('GTA Boss: bonuses and discounts', () => {
