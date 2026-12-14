@@ -1,5 +1,5 @@
 {
-  "_builtAt": "2026-05-19T03:54:12.657Z",
+  "_builtAt": "2026-12-14T18:55:39.520Z",
   "vehicles": {
     "811": {
       "name": "811",
@@ -64,6 +64,10 @@
     "carbonizzare": {
       "name": "Carbonizzare",
       "url": "https://gta.wiki/wiki/Carbonizzare"
+    },
+    "cartuccia gt": {
+      "name": "Cartuccia GT",
+      "url": "https://gta.wiki/wiki/Cartuccia_GT"
     },
     "comet": {
       "name": "Comet",
@@ -455,7 +459,7 @@
     },
     "blade": {
       "name": "Blade",
-      "url": "https://gta.wiki/wiki/Blade_(car)"
+      "url": "https://gta.wiki/wiki/Blade"
     },
     "brigham": {
       "name": "Brigham",
@@ -615,7 +619,7 @@
     },
     "impaler": {
       "name": "Impaler",
-      "url": "https://gta.wiki/wiki/Impaler"
+      "url": "https://gta.wiki/wiki/Impaler_(first_generation)"
     },
     "impaler lx": {
       "name": "Impaler LX",
@@ -865,6 +869,10 @@
       "name": "GP1",
       "url": "https://gta.wiki/wiki/GP1"
     },
+    "horus": {
+      "name": "Horus",
+      "url": "https://gta.wiki/wiki/Horus"
+    },
     "ignus": {
       "name": "Ignus",
       "url": "https://gta.wiki/wiki/Ignus"
@@ -888,6 +896,10 @@
     "lm87": {
       "name": "LM87",
       "url": "https://gta.wiki/wiki/LM87"
+    },
+    "lrc gt": {
+      "name": "LRC GT",
+      "url": "https://gta.wiki/wiki/LRC_GT"
     },
     "luiva": {
       "name": "Luiva",
@@ -996,6 +1008,10 @@
     "vagner": {
       "name": "Vagner",
       "url": "https://gta.wiki/wiki/Vagner"
+    },
+    "veleno gt": {
+      "name": "Veleno GT",
+      "url": "https://gta.wiki/wiki/Veleno_GT"
     },
     "vigilante": {
       "name": "Vigilante",
@@ -1293,6 +1309,10 @@
       "name": "Intruder",
       "url": "https://gta.wiki/wiki/Intruder"
     },
+    "merula": {
+      "name": "Merula",
+      "url": "https://gta.wiki/wiki/Merula"
+    },
     "minimus": {
       "name": "Minimus",
       "url": "https://gta.wiki/wiki/Minimus"
@@ -1317,9 +1337,9 @@
       "name": "Rhinehart",
       "url": "https://gta.wiki/wiki/Rhinehart"
     },
-    "romero hearse": {
+    "romero": {
       "name": "Romero Hearse",
-      "url": "https://gta.wiki/wiki/Romero_Hearse"
+      "url": "https://gta.wiki/wiki/Romero"
     },
     "schafter": {
       "name": "Schafter",
@@ -1395,7 +1415,7 @@
     },
     "baller": {
       "name": "Baller",
-      "url": "https://gta.wiki/wiki/Baller"
+      "url": "https://gta.wiki/wiki/Baller_(first_generation)"
     },
     "baller le": {
       "name": "Baller LE",
@@ -1440,6 +1460,10 @@
     "dubsta": {
       "name": "Dubsta",
       "url": "https://gta.wiki/wiki/Dubsta"
+    },
+    "e-stride": {
+      "name": "E-Stride",
+      "url": "https://gta.wiki/wiki/E-Stride"
     },
     "everon rs": {
       "name": "Everon RS",
@@ -1491,7 +1515,7 @@
     },
     "mesa": {
       "name": "Mesa",
-      "url": "https://gta.wiki/wiki/Mesa_(HD_Universe)"
+      "url": "https://gta.wiki/wiki/Mesa"
     },
     "novak": {
       "name": "Novak",
@@ -1540,6 +1564,10 @@
     "vivanite": {
       "name": "Vivanite",
       "url": "https://gta.wiki/wiki/Vivanite"
+    },
+    "warden": {
+      "name": "Warden",
+      "url": "https://gta.wiki/wiki/Warden"
     },
     "woodlander": {
       "name": "Woodlander",
@@ -2281,6 +2309,10 @@
       "name": "Journey II",
       "url": "https://gta.wiki/wiki/Journey_II"
     },
+    "l%c3%a4ufer": {
+      "name": "Läufer",
+      "url": "https://gta.wiki/wiki/L%C3%A4ufer"
+    },
     "minivan": {
       "name": "Minivan",
       "url": "https://gta.wiki/wiki/Minivan"
@@ -2398,7 +2430,7 @@
       "url": "https://gta.wiki/wiki/Utility_Truck"
     },
     "army tanker": {
-      "name": "Army Tanker",
+      "name": "Army Trailer",
       "url": "https://gta.wiki/wiki/Army_Tanker"
     },
     "boat trailer": {
@@ -2413,13 +2445,33 @@
       "name": "Mobile Operations Center",
       "url": "https://gta.wiki/wiki/Mobile_Operations_Center"
     },
+    "flatbed trailer": {
+      "name": "Trailer",
+      "url": "https://gta.wiki/wiki/Flatbed_Trailer_(Annihilator)"
+    },
+    "box trailer": {
+      "name": "Trailer",
+      "url": "https://gta.wiki/wiki/Box_Trailer"
+    },
     "trailer": {
       "name": "Trailer",
       "url": "https://gta.wiki/wiki/Trailer_(car_carrier)"
     },
+    "container trailer": {
+      "name": "Trailer",
+      "url": "https://gta.wiki/wiki/Container_Trailer"
+    },
     "trailer ?action=edit&redlink=1": {
       "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Trailer_(heist)?action=edit&redlink=1"
+      "url": "https://gta.wiki/wiki/Trailer_(paintable_gunrunning)?action=edit&redlink=1"
+    },
+    "tanker": {
+      "name": "Trailer",
+      "url": "https://gta.wiki/wiki/Tanker"
+    },
+    "utility trailer": {
+      "name": "Trailer",
+      "url": "https://gta.wiki/wiki/Utility_Trailer"
     },
     "dock handler": {
       "name": "Dock Handler",
@@ -2487,7 +2539,7 @@
     },
     "taxi": {
       "name": "Taxi",
-      "url": "https://gta.wiki/wiki/Taxi_(HD_Universe)"
+      "url": "https://gta.wiki/wiki/Taxi"
     },
     "tour bus": {
       "name": "Tour Bus",
@@ -2507,7 +2559,7 @@
     },
     "benson": {
       "name": "Benson",
-      "url": "https://gta.wiki/wiki/Benson_(HD_Universe)"
+      "url": "https://gta.wiki/wiki/Benson"
     },
     "bobcat security stockade": {
       "name": "Bobcat Security Stockade",
@@ -2625,6 +2677,10 @@
       "name": "Greenwood Cruiser",
       "url": "https://gta.wiki/wiki/Greenwood_Cruiser"
     },
+    "ignus pursuit": {
+      "name": "Ignus Pursuit",
+      "url": "https://gta.wiki/wiki/Ignus_Pursuit"
+    },
     "impaler lx cruiser": {
       "name": "Impaler LX Cruiser",
       "url": "https://gta.wiki/wiki/Impaler_LX_Cruiser"
@@ -2649,10 +2705,6 @@
       "name": "Police Cruiser",
       "url": "https://gta.wiki/wiki/Police_Cruiser_(interceptor)"
     },
-    "police maverick": {
-      "name": "Police Maverick",
-      "url": "https://gta.wiki/wiki/Police_Maverick"
-    },
     "police riot": {
       "name": "Police Riot",
       "url": "https://gta.wiki/wiki/Police_Riot"
@@ -2664,10 +2716,6 @@
     "prison bus": {
       "name": "Prison Bus",
       "url": "https://gta.wiki/wiki/Prison_Bus"
-    },
-    "police predator": {
-      "name": "Police Predator",
-      "url": "https://gta.wiki/wiki/Police_Predator"
     },
     "rcv": {
       "name": "RCV",
@@ -2705,13 +2753,9 @@
       "name": "APC",
       "url": "https://gta.wiki/wiki/APC"
     },
-    "barracks ol": {
-      "name": "Barracks",
-      "url": "https://gta.wiki/wiki/Barracks_OL"
-    },
     "barracks": {
-      "name": "Barracks (heist)",
-      "url": "https://gta.wiki/wiki/Barracks_(heist)"
+      "name": "Barracks",
+      "url": "https://gta.wiki/wiki/Barracks"
     },
     "barracks semi": {
       "name": "Barracks Semi",
@@ -2793,6 +2837,10 @@
       "name": "Marquis",
       "url": "https://gta.wiki/wiki/Marquis"
     },
+    "police predator": {
+      "name": "Police Predator",
+      "url": "https://gta.wiki/wiki/Police_Predator"
+    },
     "seashark": {
       "name": "Seashark",
       "url": "https://gta.wiki/wiki/Seashark"
@@ -2817,17 +2865,9 @@
       "name": "Toro",
       "url": "https://gta.wiki/wiki/Toro"
     },
-    "toro ?action=edit&redlink=1": {
-      "name": "Toro",
-      "url": "https://gta.wiki/wiki/Toro_(slimline)?action=edit&redlink=1"
-    },
     "tropic": {
       "name": "Tropic",
       "url": "https://gta.wiki/wiki/Tropic"
-    },
-    "tropic ?action=edit&redlink=1": {
-      "name": "Tropic",
-      "url": "https://gta.wiki/wiki/Tropic_(slimline)?action=edit&redlink=1"
     },
     "tug": {
       "name": "Tug",
@@ -3049,6 +3089,10 @@
       "name": "Maverick",
       "url": "https://gta.wiki/wiki/Maverick"
     },
+    "police maverick": {
+      "name": "Police Maverick",
+      "url": "https://gta.wiki/wiki/Police_Maverick"
+    },
     "savage": {
       "name": "Savage",
       "url": "https://gta.wiki/wiki/Savage"
@@ -3100,10 +3144,6 @@
     "freight train": {
       "name": "Freight Train",
       "url": "https://gta.wiki/wiki/Freight_Train"
-    },
-    "freight train ?action=edit&redlink=1": {
-      "name": "Freight Train",
-      "url": "https://gta.wiki/wiki/Freight_Train_(D-Rail_well_car)?action=edit&redlink=1"
     },
     "metrotrain": {
       "name": "Metrotrain",
