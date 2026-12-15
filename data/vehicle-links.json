@@ -1,3153 +1,3197 @@
 {
-  "_builtAt": "2026-12-14T18:55:39.520Z",
+  "_builtAt": "2026-12-15T21:33:48.222Z",
   "vehicles": {
     "811": {
       "name": "811",
-      "url": "https://gta.wiki/wiki/811"
+      "url": "https://gta.wiki/w/811"
     },
     "10f": {
       "name": "10F",
-      "url": "https://gta.wiki/wiki/10F"
+      "url": "https://gta.wiki/w/10F"
     },
     "10f widebody": {
       "name": "10F Widebody",
-      "url": "https://gta.wiki/wiki/10F_Widebody"
+      "url": "https://gta.wiki/w/10F_Widebody"
     },
     "300r": {
       "name": "300R",
-      "url": "https://gta.wiki/wiki/300R"
+      "url": "https://gta.wiki/w/300R"
     },
     "8f drafter": {
       "name": "8F Drafter",
-      "url": "https://gta.wiki/wiki/8F_Drafter"
+      "url": "https://gta.wiki/w/8F_Drafter"
     },
     "9f cabrio": {
       "name": "9F Cabrio",
-      "url": "https://gta.wiki/wiki/9F_Cabrio"
+      "url": "https://gta.wiki/w/9F_Cabrio"
     },
     "alpha": {
       "name": "Alpha",
-      "url": "https://gta.wiki/wiki/Alpha"
+      "url": "https://gta.wiki/w/Alpha"
     },
     "apocalypse zr380": {
       "name": "Apocalypse ZR380",
-      "url": "https://gta.wiki/wiki/Apocalypse_ZR380"
+      "url": "https://gta.wiki/w/Apocalypse_ZR380"
     },
     "banshee": {
       "name": "Banshee",
-      "url": "https://gta.wiki/wiki/Banshee"
+      "url": "https://gta.wiki/w/Banshee"
     },
     "banshee gts": {
       "name": "Banshee GTS",
-      "url": "https://gta.wiki/wiki/Banshee_GTS"
+      "url": "https://gta.wiki/w/Banshee_GTS"
     },
     "bestia gts": {
       "name": "Bestia GTS",
-      "url": "https://gta.wiki/wiki/Bestia_GTS"
+      "url": "https://gta.wiki/w/Bestia_GTS"
     },
     "blista compact": {
       "name": "Blista Compact",
-      "url": "https://gta.wiki/wiki/Blista_Compact"
+      "url": "https://gta.wiki/w/Blista_Compact"
     },
     "buffalo": {
       "name": "Buffalo",
-      "url": "https://gta.wiki/wiki/Buffalo"
+      "url": "https://gta.wiki/w/Buffalo"
     },
     "buffalo s": {
       "name": "Buffalo S",
-      "url": "https://gta.wiki/wiki/Buffalo_S"
+      "url": "https://gta.wiki/w/Buffalo_S"
     },
     "calico gtf": {
       "name": "Calico GTF",
-      "url": "https://gta.wiki/wiki/Calico_GTF"
+      "url": "https://gta.wiki/w/Calico_GTF"
     },
     "carbonizzare": {
       "name": "Carbonizzare",
-      "url": "https://gta.wiki/wiki/Carbonizzare"
+      "url": "https://gta.wiki/w/Carbonizzare"
     },
     "cartuccia gt": {
       "name": "Cartuccia GT",
-      "url": "https://gta.wiki/wiki/Cartuccia_GT"
+      "url": "https://gta.wiki/w/Cartuccia_GT"
     },
     "comet": {
       "name": "Comet",
-      "url": "https://gta.wiki/wiki/Comet"
+      "url": "https://gta.wiki/w/Comet"
     },
     "comet retro custom": {
       "name": "Comet Retro Custom",
-      "url": "https://gta.wiki/wiki/Comet_Retro_Custom"
+      "url": "https://gta.wiki/w/Comet_Retro_Custom"
     },
     "comet safari": {
       "name": "Comet Safari",
-      "url": "https://gta.wiki/wiki/Comet_Safari"
+      "url": "https://gta.wiki/w/Comet_Safari"
     },
     "comet s2": {
       "name": "Comet S2",
-      "url": "https://gta.wiki/wiki/Comet_S2"
+      "url": "https://gta.wiki/w/Comet_S2"
     },
     "comet s2 cabrio": {
       "name": "Comet S2 Cabrio",
-      "url": "https://gta.wiki/wiki/Comet_S2_Cabrio"
+      "url": "https://gta.wiki/w/Comet_S2_Cabrio"
     },
     "comet sr": {
       "name": "Comet SR",
-      "url": "https://gta.wiki/wiki/Comet_SR"
+      "url": "https://gta.wiki/w/Comet_SR"
     },
     "coquette": {
       "name": "Coquette",
-      "url": "https://gta.wiki/wiki/Coquette"
+      "url": "https://gta.wiki/w/Coquette"
     },
     "coquette d5": {
       "name": "Coquette D5",
-      "url": "https://gta.wiki/wiki/Coquette_D5"
+      "url": "https://gta.wiki/w/Coquette_D5"
     },
     "coquette d10": {
       "name": "Coquette D10",
-      "url": "https://gta.wiki/wiki/Coquette_D10"
+      "url": "https://gta.wiki/w/Coquette_D10"
     },
     "corsita": {
       "name": "Corsita",
-      "url": "https://gta.wiki/wiki/Corsita"
+      "url": "https://gta.wiki/w/Corsita"
     },
     "cypher": {
       "name": "Cypher",
-      "url": "https://gta.wiki/wiki/Cypher"
+      "url": "https://gta.wiki/w/Cypher"
     },
     "drift tampa": {
       "name": "Drift Tampa",
-      "url": "https://gta.wiki/wiki/Drift_Tampa"
+      "url": "https://gta.wiki/w/Drift_Tampa"
     },
     "elegy rh8": {
       "name": "Elegy RH8",
-      "url": "https://gta.wiki/wiki/Elegy_RH8"
+      "url": "https://gta.wiki/w/Elegy_RH8"
     },
     "elegy retro custom": {
       "name": "Elegy Retro Custom",
-      "url": "https://gta.wiki/wiki/Elegy_Retro_Custom"
+      "url": "https://gta.wiki/w/Elegy_Retro_Custom"
     },
     "envisage": {
       "name": "Envisage",
-      "url": "https://gta.wiki/wiki/Envisage"
+      "url": "https://gta.wiki/w/Envisage"
     },
     "euros": {
       "name": "Euros",
-      "url": "https://gta.wiki/wiki/Euros"
+      "url": "https://gta.wiki/w/Euros"
     },
     "feltzer": {
       "name": "Feltzer",
-      "url": "https://gta.wiki/wiki/Feltzer"
+      "url": "https://gta.wiki/w/Feltzer"
     },
     "flash gt": {
       "name": "Flash GT",
-      "url": "https://gta.wiki/wiki/Flash_GT"
+      "url": "https://gta.wiki/w/Flash_GT"
     },
     "furore gt": {
       "name": "Furore GT",
-      "url": "https://gta.wiki/wiki/Furore_GT"
+      "url": "https://gta.wiki/w/Furore_GT"
     },
     "fusilade": {
       "name": "Fusilade",
-      "url": "https://gta.wiki/wiki/Fusilade"
+      "url": "https://gta.wiki/w/Fusilade"
     },
     "futo gtx": {
       "name": "Futo GTX",
-      "url": "https://gta.wiki/wiki/Futo_GTX"
+      "url": "https://gta.wiki/w/Futo_GTX"
     },
     "future shock zr380": {
       "name": "Future Shock ZR380",
-      "url": "https://gta.wiki/wiki/Future_Shock_ZR380"
+      "url": "https://gta.wiki/w/Future_Shock_ZR380"
     },
     "futo": {
       "name": "Futo",
-      "url": "https://gta.wiki/wiki/Futo"
+      "url": "https://gta.wiki/w/Futo"
     },
     "gb200": {
       "name": "GB200",
-      "url": "https://gta.wiki/wiki/GB200"
+      "url": "https://gta.wiki/w/GB200"
     },
     "growler": {
       "name": "Growler",
-      "url": "https://gta.wiki/wiki/Growler"
+      "url": "https://gta.wiki/w/Growler"
     },
     "hotring everon": {
       "name": "Hotring Everon",
-      "url": "https://gta.wiki/wiki/Hotring_Everon"
+      "url": "https://gta.wiki/w/Hotring_Everon"
     },
     "hotring hellfire": {
       "name": "Hotring Hellfire",
-      "url": "https://gta.wiki/wiki/Hotring_Hellfire"
+      "url": "https://gta.wiki/w/Hotring_Hellfire"
     },
     "hotring sabre": {
       "name": "Hotring Sabre",
-      "url": "https://gta.wiki/wiki/Hotring_Sabre"
+      "url": "https://gta.wiki/w/Hotring_Sabre"
     },
     "imorgon": {
       "name": "Imorgon",
-      "url": "https://gta.wiki/wiki/Imorgon"
+      "url": "https://gta.wiki/w/Imorgon"
     },
     "itali gto": {
       "name": "Itali GTO",
-      "url": "https://gta.wiki/wiki/Itali_GTO"
+      "url": "https://gta.wiki/w/Itali_GTO"
     },
     "itali rsx": {
       "name": "Itali RSX",
-      "url": "https://gta.wiki/wiki/Itali_RSX"
+      "url": "https://gta.wiki/w/Itali_RSX"
     },
     "issi sport": {
       "name": "Issi Sport",
-      "url": "https://gta.wiki/wiki/Issi_Sport"
+      "url": "https://gta.wiki/w/Issi_Sport"
     },
     "jester": {
       "name": "Jester",
-      "url": "https://gta.wiki/wiki/Jester"
+      "url": "https://gta.wiki/w/Jester"
+    },
+    "jester racecar": {
+      "name": "Jester (Racecar)",
+      "url": "https://gta.wiki/w/Jester_(Racecar)"
     },
     "jester classic": {
       "name": "Jester Classic",
-      "url": "https://gta.wiki/wiki/Jester_Classic"
+      "url": "https://gta.wiki/w/Jester_Classic"
     },
     "jester rr": {
       "name": "Jester RR",
-      "url": "https://gta.wiki/wiki/Jester_RR"
+      "url": "https://gta.wiki/w/Jester_RR"
     },
     "jugular": {
       "name": "Jugular",
-      "url": "https://gta.wiki/wiki/Jugular"
+      "url": "https://gta.wiki/w/Jugular"
     },
     "khamelion": {
       "name": "Khamelion",
-      "url": "https://gta.wiki/wiki/Khamelion"
+      "url": "https://gta.wiki/w/Khamelion"
     },
     "komoda": {
       "name": "Komoda",
-      "url": "https://gta.wiki/wiki/Komoda"
+      "url": "https://gta.wiki/w/Komoda"
     },
     "kuruma": {
       "name": "Kuruma",
-      "url": "https://gta.wiki/wiki/Kuruma"
+      "url": "https://gta.wiki/w/Kuruma"
+    },
+    "kuruma armored": {
+      "name": "Kuruma (Armored)",
+      "url": "https://gta.wiki/w/Kuruma_(Armored)"
     },
     "la coureuse": {
       "name": "La Coureuse",
-      "url": "https://gta.wiki/wiki/La_Coureuse"
+      "url": "https://gta.wiki/w/La_Coureuse"
     },
     "locust": {
       "name": "Locust",
-      "url": "https://gta.wiki/wiki/Locust"
+      "url": "https://gta.wiki/w/Locust"
     },
     "lscm jester rr": {
       "name": "LSCM Jester RR",
-      "url": "https://gta.wiki/wiki/LSCM_Jester_RR"
+      "url": "https://gta.wiki/w/LSCM_Jester_RR"
     },
     "lynx": {
       "name": "Lynx",
-      "url": "https://gta.wiki/wiki/Lynx"
+      "url": "https://gta.wiki/w/Lynx"
     },
     "massacro": {
       "name": "Massacro",
-      "url": "https://gta.wiki/wiki/Massacro"
+      "url": "https://gta.wiki/w/Massacro"
+    },
+    "massacro racecar": {
+      "name": "Massacro (Racecar)",
+      "url": "https://gta.wiki/w/Massacro_(Racecar)"
     },
     "neo": {
       "name": "Neo",
-      "url": "https://gta.wiki/wiki/Neo"
+      "url": "https://gta.wiki/w/Neo"
     },
     "neon": {
       "name": "Neon",
-      "url": "https://gta.wiki/wiki/Neon"
+      "url": "https://gta.wiki/w/Neon"
     },
     "nightmare zr380": {
       "name": "Nightmare ZR380",
-      "url": "https://gta.wiki/wiki/Nightmare_ZR380"
+      "url": "https://gta.wiki/w/Nightmare_ZR380"
     },
     "niobe": {
       "name": "Niobe",
-      "url": "https://gta.wiki/wiki/Niobe"
+      "url": "https://gta.wiki/w/Niobe"
     },
     "omnis": {
       "name": "Omnis",
-      "url": "https://gta.wiki/wiki/Omnis"
+      "url": "https://gta.wiki/w/Omnis"
     },
-    "omnis e-gt": {
+    "omnis e gt": {
       "name": "Omnis e-GT",
-      "url": "https://gta.wiki/wiki/Omnis_e-GT"
+      "url": "https://gta.wiki/w/Omnis_e-GT"
     },
     "panthere": {
       "name": "Panthere",
-      "url": "https://gta.wiki/wiki/Panthere"
+      "url": "https://gta.wiki/w/Panthere"
     },
     "paragon r": {
       "name": "Paragon R",
-      "url": "https://gta.wiki/wiki/Paragon_R"
+      "url": "https://gta.wiki/w/Paragon_R"
+    },
+    "paragon r armored": {
+      "name": "Paragon R (Armored)",
+      "url": "https://gta.wiki/w/Paragon_R_(Armored)"
     },
     "paragon s": {
       "name": "Paragon S",
-      "url": "https://gta.wiki/wiki/Paragon_S"
+      "url": "https://gta.wiki/w/Paragon_S"
     },
     "pariah": {
       "name": "Pariah",
-      "url": "https://gta.wiki/wiki/Pariah"
+      "url": "https://gta.wiki/w/Pariah"
     },
     "penumbra": {
       "name": "Penumbra",
-      "url": "https://gta.wiki/wiki/Penumbra"
+      "url": "https://gta.wiki/w/Penumbra"
     },
     "penumbra ff": {
       "name": "Penumbra FF",
-      "url": "https://gta.wiki/wiki/Penumbra_FF"
+      "url": "https://gta.wiki/w/Penumbra_FF"
     },
     "raiden": {
       "name": "Raiden",
-      "url": "https://gta.wiki/wiki/Raiden"
+      "url": "https://gta.wiki/w/Raiden"
     },
     "rapid gt": {
       "name": "Rapid GT",
-      "url": "https://gta.wiki/wiki/Rapid_GT"
+      "url": "https://gta.wiki/w/Rapid_GT"
     },
     "rapid gt x": {
       "name": "Rapid GT X",
-      "url": "https://gta.wiki/wiki/Rapid_GT_X"
+      "url": "https://gta.wiki/w/Rapid_GT_X"
     },
     "raptor": {
       "name": "Raptor",
-      "url": "https://gta.wiki/wiki/Raptor"
+      "url": "https://gta.wiki/w/Raptor"
     },
     "remus": {
       "name": "Remus",
-      "url": "https://gta.wiki/wiki/Remus"
+      "url": "https://gta.wiki/w/Remus"
     },
     "revolter": {
       "name": "Revolter",
-      "url": "https://gta.wiki/wiki/Revolter"
+      "url": "https://gta.wiki/w/Revolter"
     },
     "rt3000": {
       "name": "RT3000",
-      "url": "https://gta.wiki/wiki/RT3000"
+      "url": "https://gta.wiki/w/RT3000"
     },
     "ruston": {
       "name": "Ruston",
-      "url": "https://gta.wiki/wiki/Ruston"
+      "url": "https://gta.wiki/w/Ruston"
     },
     "schafter lwb": {
       "name": "Schafter LWB",
-      "url": "https://gta.wiki/wiki/Schafter_LWB"
+      "url": "https://gta.wiki/w/Schafter_LWB"
     },
     "schafter v12": {
       "name": "Schafter V12",
-      "url": "https://gta.wiki/wiki/Schafter_V12"
+      "url": "https://gta.wiki/w/Schafter_V12"
     },
     "schlagen gt": {
       "name": "Schlagen GT",
-      "url": "https://gta.wiki/wiki/Schlagen_GT"
+      "url": "https://gta.wiki/w/Schlagen_GT"
     },
     "schwartzer": {
       "name": "Schwartzer",
-      "url": "https://gta.wiki/wiki/Schwartzer"
+      "url": "https://gta.wiki/w/Schwartzer"
     },
     "sentinel classic": {
       "name": "Sentinel Classic",
-      "url": "https://gta.wiki/wiki/Sentinel_Classic"
+      "url": "https://gta.wiki/w/Sentinel_Classic"
     },
     "sentinel classic widebody": {
       "name": "Sentinel Classic Widebody",
-      "url": "https://gta.wiki/wiki/Sentinel_Classic_Widebody"
+      "url": "https://gta.wiki/w/Sentinel_Classic_Widebody"
     },
     "sentinel gts": {
       "name": "Sentinel GTS",
-      "url": "https://gta.wiki/wiki/Sentinel_GTS"
+      "url": "https://gta.wiki/w/Sentinel_GTS"
     },
-    "seven-70": {
+    "seven 70": {
       "name": "Seven-70",
-      "url": "https://gta.wiki/wiki/Seven-70"
+      "url": "https://gta.wiki/w/Seven-70"
     },
     "sm722": {
       "name": "SM722",
-      "url": "https://gta.wiki/wiki/SM722"
+      "url": "https://gta.wiki/w/SM722"
     },
     "specter": {
       "name": "Specter",
-      "url": "https://gta.wiki/wiki/Specter"
+      "url": "https://gta.wiki/w/Specter"
     },
     "specter custom": {
       "name": "Specter Custom",
-      "url": "https://gta.wiki/wiki/Specter_Custom"
+      "url": "https://gta.wiki/w/Specter_Custom"
     },
     "sprunk buffalo": {
       "name": "Sprunk Buffalo",
-      "url": "https://gta.wiki/wiki/Sprunk_Buffalo"
+      "url": "https://gta.wiki/w/Sprunk_Buffalo"
     },
     "stinger tt": {
       "name": "Stinger TT",
-      "url": "https://gta.wiki/wiki/Stinger_TT"
+      "url": "https://gta.wiki/w/Stinger_TT"
     },
     "streiter": {
       "name": "Streiter",
-      "url": "https://gta.wiki/wiki/Streiter"
+      "url": "https://gta.wiki/w/Streiter"
     },
     "sugoi": {
       "name": "Sugoi",
-      "url": "https://gta.wiki/wiki/Sugoi"
+      "url": "https://gta.wiki/w/Sugoi"
     },
     "sultan": {
       "name": "Sultan",
-      "url": "https://gta.wiki/wiki/Sultan"
+      "url": "https://gta.wiki/w/Sultan"
     },
     "sultan classic": {
       "name": "Sultan Classic",
-      "url": "https://gta.wiki/wiki/Sultan_Classic"
+      "url": "https://gta.wiki/w/Sultan_Classic"
     },
     "sultan rs classic": {
       "name": "Sultan RS Classic",
-      "url": "https://gta.wiki/wiki/Sultan_RS_Classic"
+      "url": "https://gta.wiki/w/Sultan_RS_Classic"
     },
     "surano": {
       "name": "Surano",
-      "url": "https://gta.wiki/wiki/Surano"
+      "url": "https://gta.wiki/w/Surano"
     },
     "s95": {
       "name": "S95",
-      "url": "https://gta.wiki/wiki/S95"
+      "url": "https://gta.wiki/w/S95"
     },
     "tropos rallye": {
       "name": "Tropos Rallye",
-      "url": "https://gta.wiki/wiki/Tropos_Rallye"
+      "url": "https://gta.wiki/w/Tropos_Rallye"
     },
     "vectre": {
       "name": "Vectre",
-      "url": "https://gta.wiki/wiki/Vectre"
+      "url": "https://gta.wiki/w/Vectre"
     },
     "veto classic": {
       "name": "Veto Classic",
-      "url": "https://gta.wiki/wiki/Veto_Classic"
+      "url": "https://gta.wiki/w/Veto_Classic"
     },
     "veto modern": {
       "name": "Veto Modern",
-      "url": "https://gta.wiki/wiki/Veto_Modern"
+      "url": "https://gta.wiki/w/Veto_Modern"
     },
     "verlierer": {
       "name": "Verlierer",
-      "url": "https://gta.wiki/wiki/Verlierer"
+      "url": "https://gta.wiki/w/Verlierer"
     },
-    "v-str": {
+    "v str": {
       "name": "V-STR",
-      "url": "https://gta.wiki/wiki/V-STR"
+      "url": "https://gta.wiki/w/V-STR"
     },
     "zr350": {
       "name": "ZR350",
-      "url": "https://gta.wiki/wiki/ZR350"
+      "url": "https://gta.wiki/w/ZR350"
     },
     "apocalypse dominator": {
       "name": "Apocalypse Dominator",
-      "url": "https://gta.wiki/wiki/Apocalypse_Dominator"
+      "url": "https://gta.wiki/w/Apocalypse_Dominator"
     },
     "apocalypse impaler": {
       "name": "Apocalypse Impaler",
-      "url": "https://gta.wiki/wiki/Apocalypse_Impaler"
+      "url": "https://gta.wiki/w/Apocalypse_Impaler"
     },
     "apocalypse imperator": {
       "name": "Apocalypse Imperator",
-      "url": "https://gta.wiki/wiki/Apocalypse_Imperator"
+      "url": "https://gta.wiki/w/Apocalypse_Imperator"
     },
     "apocalypse slamvan": {
       "name": "Apocalypse Slamvan",
-      "url": "https://gta.wiki/wiki/Apocalypse_Slamvan"
+      "url": "https://gta.wiki/w/Apocalypse_Slamvan"
     },
     "arbiter gt": {
       "name": "Arbiter GT",
-      "url": "https://gta.wiki/wiki/Arbiter_GT"
+      "url": "https://gta.wiki/w/Arbiter_GT"
     },
     "beater dukes": {
       "name": "Beater Dukes",
-      "url": "https://gta.wiki/wiki/Beater_Dukes"
+      "url": "https://gta.wiki/w/Beater_Dukes"
     },
     "blade": {
       "name": "Blade",
-      "url": "https://gta.wiki/wiki/Blade"
+      "url": "https://gta.wiki/w/Blade"
     },
     "brigham": {
       "name": "Brigham",
-      "url": "https://gta.wiki/wiki/Brigham"
+      "url": "https://gta.wiki/w/Brigham"
     },
     "broadway": {
       "name": "Broadway",
-      "url": "https://gta.wiki/wiki/Broadway"
+      "url": "https://gta.wiki/w/Broadway"
     },
     "buccaneer": {
       "name": "Buccaneer",
-      "url": "https://gta.wiki/wiki/Buccaneer"
+      "url": "https://gta.wiki/w/Buccaneer"
     },
     "buccaneer custom": {
       "name": "Buccaneer Custom",
-      "url": "https://gta.wiki/wiki/Buccaneer_Custom"
+      "url": "https://gta.wiki/w/Buccaneer_Custom"
     },
     "buffalo evx": {
       "name": "Buffalo EVX",
-      "url": "https://gta.wiki/wiki/Buffalo_EVX"
+      "url": "https://gta.wiki/w/Buffalo_EVX"
     },
     "buffalo stx": {
       "name": "Buffalo STX",
-      "url": "https://gta.wiki/wiki/Buffalo_STX"
+      "url": "https://gta.wiki/w/Buffalo_STX"
     },
     "burger shot stallion": {
       "name": "Burger Shot Stallion",
-      "url": "https://gta.wiki/wiki/Burger_Shot_Stallion"
+      "url": "https://gta.wiki/w/Burger_Shot_Stallion"
     },
     "chino": {
       "name": "Chino",
-      "url": "https://gta.wiki/wiki/Chino"
+      "url": "https://gta.wiki/w/Chino"
     },
     "chino custom": {
       "name": "Chino Custom",
-      "url": "https://gta.wiki/wiki/Chino_Custom"
+      "url": "https://gta.wiki/w/Chino_Custom"
     },
     "clique": {
       "name": "Clique",
-      "url": "https://gta.wiki/wiki/Clique"
+      "url": "https://gta.wiki/w/Clique"
     },
     "clique wagon": {
       "name": "Clique Wagon",
-      "url": "https://gta.wiki/wiki/Clique_Wagon"
+      "url": "https://gta.wiki/w/Clique_Wagon"
     },
     "coquette blackfin": {
       "name": "Coquette BlackFin",
-      "url": "https://gta.wiki/wiki/Coquette_BlackFin"
+      "url": "https://gta.wiki/w/Coquette_BlackFin"
     },
     "deviant": {
       "name": "Deviant",
-      "url": "https://gta.wiki/wiki/Deviant"
+      "url": "https://gta.wiki/w/Deviant"
     },
     "dominator": {
       "name": "Dominator",
-      "url": "https://gta.wiki/wiki/Dominator"
+      "url": "https://gta.wiki/w/Dominator"
     },
     "dominator asp": {
       "name": "Dominator ASP",
-      "url": "https://gta.wiki/wiki/Dominator_ASP"
+      "url": "https://gta.wiki/w/Dominator_ASP"
     },
     "dominator fx": {
       "name": "Dominator FX",
-      "url": "https://gta.wiki/wiki/Dominator_FX"
+      "url": "https://gta.wiki/w/Dominator_FX"
     },
     "dominator gt": {
       "name": "Dominator GT",
-      "url": "https://gta.wiki/wiki/Dominator_GT"
+      "url": "https://gta.wiki/w/Dominator_GT"
     },
     "dominator gtt": {
       "name": "Dominator GTT",
-      "url": "https://gta.wiki/wiki/Dominator_GTT"
+      "url": "https://gta.wiki/w/Dominator_GTT"
     },
     "dominator gtx": {
       "name": "Dominator GTX",
-      "url": "https://gta.wiki/wiki/Dominator_GTX"
+      "url": "https://gta.wiki/w/Dominator_GTX"
     },
     "drift yosemite": {
       "name": "Drift Yosemite",
-      "url": "https://gta.wiki/wiki/Drift_Yosemite"
+      "url": "https://gta.wiki/w/Drift_Yosemite"
     },
-    "duke o%27death": {
+    "duke o death": {
       "name": "Duke O'Death",
-      "url": "https://gta.wiki/wiki/Duke_O%27Death"
+      "url": "https://gta.wiki/w/Duke_O%27Death"
     },
     "dukes": {
       "name": "Dukes",
-      "url": "https://gta.wiki/wiki/Dukes_(car)"
+      "url": "https://gta.wiki/w/Dukes_(car)"
     },
     "ellie": {
       "name": "Ellie",
-      "url": "https://gta.wiki/wiki/Ellie"
+      "url": "https://gta.wiki/w/Ellie"
     },
     "eudora": {
       "name": "Eudora",
-      "url": "https://gta.wiki/wiki/Eudora"
+      "url": "https://gta.wiki/w/Eudora"
     },
     "faction": {
       "name": "Faction",
-      "url": "https://gta.wiki/wiki/Faction"
+      "url": "https://gta.wiki/w/Faction"
     },
     "faction custom": {
       "name": "Faction Custom",
-      "url": "https://gta.wiki/wiki/Faction_Custom"
+      "url": "https://gta.wiki/w/Faction_Custom"
     },
     "faction custom donk": {
       "name": "Faction Custom Donk",
-      "url": "https://gta.wiki/wiki/Faction_Custom_Donk"
+      "url": "https://gta.wiki/w/Faction_Custom_Donk"
     },
     "future shock dominator": {
       "name": "Future Shock Dominator",
-      "url": "https://gta.wiki/wiki/Future_Shock_Dominator"
+      "url": "https://gta.wiki/w/Future_Shock_Dominator"
     },
     "future shock impaler": {
       "name": "Future Shock Impaler",
-      "url": "https://gta.wiki/wiki/Future_Shock_Impaler"
+      "url": "https://gta.wiki/w/Future_Shock_Impaler"
     },
     "future shock imperator": {
       "name": "Future Shock Imperator",
-      "url": "https://gta.wiki/wiki/Future_Shock_Imperator"
+      "url": "https://gta.wiki/w/Future_Shock_Imperator"
     },
     "future shock slamvan": {
       "name": "Future Shock Slamvan",
-      "url": "https://gta.wiki/wiki/Future_Shock_Slamvan"
+      "url": "https://gta.wiki/w/Future_Shock_Slamvan"
     },
     "gauntlet": {
       "name": "Gauntlet",
-      "url": "https://gta.wiki/wiki/Gauntlet"
+      "url": "https://gta.wiki/w/Gauntlet"
     },
     "gauntlet classic": {
       "name": "Gauntlet Classic",
-      "url": "https://gta.wiki/wiki/Gauntlet_Classic"
+      "url": "https://gta.wiki/w/Gauntlet_Classic"
     },
     "gauntlet classic custom": {
       "name": "Gauntlet Classic Custom",
-      "url": "https://gta.wiki/wiki/Gauntlet_Classic_Custom"
+      "url": "https://gta.wiki/w/Gauntlet_Classic_Custom"
     },
     "gauntlet hellfire": {
       "name": "Gauntlet Hellfire",
-      "url": "https://gta.wiki/wiki/Gauntlet_Hellfire"
+      "url": "https://gta.wiki/w/Gauntlet_Hellfire"
     },
     "greenwood": {
       "name": "Greenwood",
-      "url": "https://gta.wiki/wiki/Greenwood"
+      "url": "https://gta.wiki/w/Greenwood"
     },
     "hermes": {
       "name": "Hermes",
-      "url": "https://gta.wiki/wiki/Hermes"
+      "url": "https://gta.wiki/w/Hermes"
     },
     "hotknife": {
       "name": "Hotknife",
-      "url": "https://gta.wiki/wiki/Hotknife"
+      "url": "https://gta.wiki/w/Hotknife"
     },
     "hustler": {
       "name": "Hustler",
-      "url": "https://gta.wiki/wiki/Hustler"
+      "url": "https://gta.wiki/w/Hustler"
     },
     "impaler": {
       "name": "Impaler",
-      "url": "https://gta.wiki/wiki/Impaler_(first_generation)"
+      "url": "https://gta.wiki/w/Impaler_(first_generation)"
     },
     "impaler lx": {
       "name": "Impaler LX",
-      "url": "https://gta.wiki/wiki/Impaler_LX"
+      "url": "https://gta.wiki/w/Impaler_LX"
     },
     "impaler sz": {
       "name": "Impaler SZ",
-      "url": "https://gta.wiki/wiki/Impaler_SZ"
+      "url": "https://gta.wiki/w/Impaler_SZ"
     },
     "lost slamvan": {
       "name": "Lost Slamvan",
-      "url": "https://gta.wiki/wiki/Lost_Slamvan"
+      "url": "https://gta.wiki/w/Lost_Slamvan"
     },
     "lurcher": {
       "name": "Lurcher",
-      "url": "https://gta.wiki/wiki/Lurcher"
+      "url": "https://gta.wiki/w/Lurcher"
     },
     "manana custom": {
       "name": "Manana Custom",
-      "url": "https://gta.wiki/wiki/Manana_Custom"
+      "url": "https://gta.wiki/w/Manana_Custom"
     },
     "moonbeam": {
       "name": "Moonbeam",
-      "url": "https://gta.wiki/wiki/Moonbeam"
+      "url": "https://gta.wiki/w/Moonbeam"
     },
     "moonbeam custom": {
       "name": "Moonbeam Custom",
-      "url": "https://gta.wiki/wiki/Moonbeam_Custom"
+      "url": "https://gta.wiki/w/Moonbeam_Custom"
     },
     "nightmare dominator": {
       "name": "Nightmare Dominator",
-      "url": "https://gta.wiki/wiki/Nightmare_Dominator"
+      "url": "https://gta.wiki/w/Nightmare_Dominator"
     },
     "nightmare impaler": {
       "name": "Nightmare Impaler",
-      "url": "https://gta.wiki/wiki/Nightmare_Impaler"
+      "url": "https://gta.wiki/w/Nightmare_Impaler"
     },
     "nightmare imperator": {
       "name": "Nightmare Imperator",
-      "url": "https://gta.wiki/wiki/Nightmare_Imperator"
+      "url": "https://gta.wiki/w/Nightmare_Imperator"
     },
     "nightmare slamvan": {
       "name": "Nightmare Slamvan",
-      "url": "https://gta.wiki/wiki/Nightmare_Slamvan"
+      "url": "https://gta.wiki/w/Nightmare_Slamvan"
     },
     "nightshade": {
       "name": "Nightshade",
-      "url": "https://gta.wiki/wiki/Nightshade"
+      "url": "https://gta.wiki/w/Nightshade"
     },
     "peyote gasser": {
       "name": "Peyote Gasser",
-      "url": "https://gta.wiki/wiki/Peyote_Gasser"
+      "url": "https://gta.wiki/w/Peyote_Gasser"
     },
     "phoenix": {
       "name": "Phoenix",
-      "url": "https://gta.wiki/wiki/Phoenix"
+      "url": "https://gta.wiki/w/Phoenix"
     },
     "picador": {
       "name": "Picador",
-      "url": "https://gta.wiki/wiki/Picador"
+      "url": "https://gta.wiki/w/Picador"
     },
-    "pi%c3%9fwasser dominator": {
+    "pi wasser dominator": {
       "name": "Pißwasser Dominator",
-      "url": "https://gta.wiki/wiki/Pi%C3%9Fwasser_Dominator"
+      "url": "https://gta.wiki/w/Pi%C3%9Fwasser_Dominator"
     },
-    "rat-loader": {
+    "rat loader": {
       "name": "Rat-Loader",
-      "url": "https://gta.wiki/wiki/Rat-Loader"
+      "url": "https://gta.wiki/w/Rat-Loader"
     },
-    "rat-truck": {
+    "rat truck": {
       "name": "Rat-Truck",
-      "url": "https://gta.wiki/wiki/Rat-Truck"
+      "url": "https://gta.wiki/w/Rat-Truck"
     },
     "redwood gauntlet": {
       "name": "Redwood Gauntlet",
-      "url": "https://gta.wiki/wiki/Redwood_Gauntlet"
+      "url": "https://gta.wiki/w/Redwood_Gauntlet"
     },
     "ruiner": {
       "name": "Ruiner",
-      "url": "https://gta.wiki/wiki/Ruiner"
+      "url": "https://gta.wiki/w/Ruiner"
     },
     "ruiner 2000": {
       "name": "Ruiner 2000",
-      "url": "https://gta.wiki/wiki/Ruiner_2000"
+      "url": "https://gta.wiki/w/Ruiner_2000"
     },
-    "ruiner zz-8": {
+    "ruiner zz 8": {
       "name": "Ruiner ZZ-8",
-      "url": "https://gta.wiki/wiki/Ruiner_ZZ-8"
+      "url": "https://gta.wiki/w/Ruiner_ZZ-8"
     },
-    "sabre gt": {
+    "sabre turbo": {
       "name": "Sabre Turbo",
-      "url": "https://gta.wiki/wiki/Sabre_GT"
+      "url": "https://gta.wiki/w/Sabre_GT"
     },
     "sabre turbo custom": {
       "name": "Sabre Turbo Custom",
-      "url": "https://gta.wiki/wiki/Sabre_Turbo_Custom"
+      "url": "https://gta.wiki/w/Sabre_Turbo_Custom"
     },
     "slamvan": {
       "name": "Slamvan",
-      "url": "https://gta.wiki/wiki/Slamvan"
+      "url": "https://gta.wiki/w/Slamvan"
     },
     "slamvan custom": {
       "name": "Slamvan Custom",
-      "url": "https://gta.wiki/wiki/Slamvan_Custom"
+      "url": "https://gta.wiki/w/Slamvan_Custom"
     },
     "stallion": {
       "name": "Stallion",
-      "url": "https://gta.wiki/wiki/Stallion"
+      "url": "https://gta.wiki/w/Stallion"
     },
     "tampa": {
       "name": "Tampa",
-      "url": "https://gta.wiki/wiki/Tampa"
+      "url": "https://gta.wiki/w/Tampa"
     },
     "tampa gt": {
       "name": "Tampa GT",
-      "url": "https://gta.wiki/wiki/Tampa_GT"
+      "url": "https://gta.wiki/w/Tampa_GT"
     },
     "tahoma coupe": {
       "name": "Tahoma Coupe",
-      "url": "https://gta.wiki/wiki/Tahoma_Coupe"
+      "url": "https://gta.wiki/w/Tahoma_Coupe"
     },
     "tulip": {
       "name": "Tulip",
-      "url": "https://gta.wiki/wiki/Tulip"
+      "url": "https://gta.wiki/w/Tulip"
     },
-    "tulip m-100": {
+    "tulip m 100": {
       "name": "Tulip M-100",
-      "url": "https://gta.wiki/wiki/Tulip_M-100"
+      "url": "https://gta.wiki/w/Tulip_M-100"
     },
     "vamos": {
       "name": "Vamos",
-      "url": "https://gta.wiki/wiki/Vamos"
+      "url": "https://gta.wiki/w/Vamos"
     },
     "vigero": {
       "name": "Vigero",
-      "url": "https://gta.wiki/wiki/Vigero"
+      "url": "https://gta.wiki/w/Vigero"
     },
     "vigero zx": {
       "name": "Vigero ZX",
-      "url": "https://gta.wiki/wiki/Vigero_ZX"
+      "url": "https://gta.wiki/w/Vigero_ZX"
     },
     "vigero zx convertible": {
       "name": "Vigero ZX Convertible",
-      "url": "https://gta.wiki/wiki/Vigero_ZX_Convertible"
+      "url": "https://gta.wiki/w/Vigero_ZX_Convertible"
     },
     "virgo": {
       "name": "Virgo",
-      "url": "https://gta.wiki/wiki/Virgo"
+      "url": "https://gta.wiki/w/Virgo"
     },
     "virgo classic": {
       "name": "Virgo Classic",
-      "url": "https://gta.wiki/wiki/Virgo_Classic"
+      "url": "https://gta.wiki/w/Virgo_Classic"
     },
     "virgo classic custom": {
       "name": "Virgo Classic Custom",
-      "url": "https://gta.wiki/wiki/Virgo_Classic_Custom"
+      "url": "https://gta.wiki/w/Virgo_Classic_Custom"
     },
     "voodoo": {
       "name": "Voodoo",
-      "url": "https://gta.wiki/wiki/Voodoo"
+      "url": "https://gta.wiki/w/Voodoo"
     },
     "voodoo custom": {
       "name": "Voodoo Custom",
-      "url": "https://gta.wiki/wiki/Voodoo_Custom"
+      "url": "https://gta.wiki/w/Voodoo_Custom"
     },
     "weaponized tampa": {
       "name": "Weaponized Tampa",
-      "url": "https://gta.wiki/wiki/Weaponized_Tampa"
+      "url": "https://gta.wiki/w/Weaponized_Tampa"
     },
     "weevil custom": {
       "name": "Weevil Custom",
-      "url": "https://gta.wiki/wiki/Weevil_Custom"
+      "url": "https://gta.wiki/w/Weevil_Custom"
     },
     "yosemite": {
       "name": "Yosemite",
-      "url": "https://gta.wiki/wiki/Yosemite"
+      "url": "https://gta.wiki/w/Yosemite"
     },
     "adder": {
       "name": "Adder",
-      "url": "https://gta.wiki/wiki/Adder"
+      "url": "https://gta.wiki/w/Adder"
     },
     "autarch": {
       "name": "Autarch",
-      "url": "https://gta.wiki/wiki/Autarch"
+      "url": "https://gta.wiki/w/Autarch"
     },
     "banshee 900r": {
       "name": "Banshee 900R",
-      "url": "https://gta.wiki/wiki/Banshee_900R"
+      "url": "https://gta.wiki/w/Banshee_900R"
     },
-    "bullet gt": {
+    "bullet": {
       "name": "Bullet",
-      "url": "https://gta.wiki/wiki/Bullet_GT"
+      "url": "https://gta.wiki/w/Bullet_GT"
     },
     "champion": {
       "name": "Champion",
-      "url": "https://gta.wiki/wiki/Champion"
+      "url": "https://gta.wiki/w/Champion"
     },
     "cheetah": {
       "name": "Cheetah",
-      "url": "https://gta.wiki/wiki/Cheetah"
+      "url": "https://gta.wiki/w/Cheetah"
     },
     "cyclone": {
       "name": "Cyclone",
-      "url": "https://gta.wiki/wiki/Cyclone"
+      "url": "https://gta.wiki/w/Cyclone"
     },
     "cyclone ii": {
       "name": "Cyclone II",
-      "url": "https://gta.wiki/wiki/Cyclone_II"
+      "url": "https://gta.wiki/w/Cyclone_II"
     },
     "deveste eight": {
       "name": "Deveste Eight",
-      "url": "https://gta.wiki/wiki/Deveste_Eight"
+      "url": "https://gta.wiki/w/Deveste_Eight"
     },
     "emerus": {
       "name": "Emerus",
-      "url": "https://gta.wiki/wiki/Emerus"
+      "url": "https://gta.wiki/w/Emerus"
     },
     "entity mt": {
       "name": "Entity MT",
-      "url": "https://gta.wiki/wiki/Entity_MT"
+      "url": "https://gta.wiki/w/Entity_MT"
     },
     "entity xf": {
       "name": "Entity XF",
-      "url": "https://gta.wiki/wiki/Entity_XF"
+      "url": "https://gta.wiki/w/Entity_XF"
     },
     "entity xxr": {
       "name": "Entity XXR",
-      "url": "https://gta.wiki/wiki/Entity_XXR"
+      "url": "https://gta.wiki/w/Entity_XXR"
     },
     "etr1": {
       "name": "ETR1",
-      "url": "https://gta.wiki/wiki/ETR1"
+      "url": "https://gta.wiki/w/ETR1"
     },
     "fmj": {
       "name": "FMJ",
-      "url": "https://gta.wiki/wiki/FMJ"
+      "url": "https://gta.wiki/w/FMJ"
     },
     "fmj mk v": {
       "name": "FMJ MK V",
-      "url": "https://gta.wiki/wiki/FMJ_MK_V"
+      "url": "https://gta.wiki/w/FMJ_MK_V"
     },
     "furia": {
       "name": "Furia",
-      "url": "https://gta.wiki/wiki/Furia"
+      "url": "https://gta.wiki/w/Furia"
     },
     "gp1": {
       "name": "GP1",
-      "url": "https://gta.wiki/wiki/GP1"
+      "url": "https://gta.wiki/w/GP1"
     },
     "horus": {
       "name": "Horus",
-      "url": "https://gta.wiki/wiki/Horus"
+      "url": "https://gta.wiki/w/Horus"
     },
     "ignus": {
       "name": "Ignus",
-      "url": "https://gta.wiki/wiki/Ignus"
+      "url": "https://gta.wiki/w/Ignus"
     },
     "infernus": {
       "name": "Infernus",
-      "url": "https://gta.wiki/wiki/Infernus"
+      "url": "https://gta.wiki/w/Infernus"
     },
     "itali gtb": {
       "name": "Itali GTB",
-      "url": "https://gta.wiki/wiki/Itali_GTB"
+      "url": "https://gta.wiki/w/Itali_GTB"
     },
     "itali gtb custom": {
       "name": "Itali GTB Custom",
-      "url": "https://gta.wiki/wiki/Itali_GTB_Custom"
+      "url": "https://gta.wiki/w/Itali_GTB_Custom"
     },
     "krieger": {
       "name": "Krieger",
-      "url": "https://gta.wiki/wiki/Krieger"
+      "url": "https://gta.wiki/w/Krieger"
     },
     "lm87": {
       "name": "LM87",
-      "url": "https://gta.wiki/wiki/LM87"
+      "url": "https://gta.wiki/w/LM87"
     },
     "lrc gt": {
       "name": "LRC GT",
-      "url": "https://gta.wiki/wiki/LRC_GT"
+      "url": "https://gta.wiki/w/LRC_GT"
     },
     "luiva": {
       "name": "Luiva",
-      "url": "https://gta.wiki/wiki/Luiva"
+      "url": "https://gta.wiki/w/Luiva"
     },
     "nero": {
       "name": "Nero",
-      "url": "https://gta.wiki/wiki/Nero"
+      "url": "https://gta.wiki/w/Nero"
     },
     "nero custom": {
       "name": "Nero Custom",
-      "url": "https://gta.wiki/wiki/Nero_Custom"
+      "url": "https://gta.wiki/w/Nero_Custom"
     },
     "osiris": {
       "name": "Osiris",
-      "url": "https://gta.wiki/wiki/Osiris"
+      "url": "https://gta.wiki/w/Osiris"
     },
     "penetrator": {
       "name": "Penetrator",
-      "url": "https://gta.wiki/wiki/Penetrator"
+      "url": "https://gta.wiki/w/Penetrator"
     },
     "pipistrello": {
       "name": "Pipistrello",
-      "url": "https://gta.wiki/wiki/Pipistrello"
+      "url": "https://gta.wiki/w/Pipistrello"
     },
-    "re-7b": {
+    "re 7b": {
       "name": "RE-7B",
-      "url": "https://gta.wiki/wiki/RE-7B"
+      "url": "https://gta.wiki/w/RE-7B"
     },
     "reaper": {
       "name": "Reaper",
-      "url": "https://gta.wiki/wiki/Reaper"
+      "url": "https://gta.wiki/w/Reaper"
     },
     "rocket voltic": {
       "name": "Rocket Voltic",
-      "url": "https://gta.wiki/wiki/Rocket_Voltic"
+      "url": "https://gta.wiki/w/Rocket_Voltic"
     },
     "s80rr": {
       "name": "S80RR",
-      "url": "https://gta.wiki/wiki/S80RR"
+      "url": "https://gta.wiki/w/S80RR"
     },
     "sc1": {
       "name": "SC1",
-      "url": "https://gta.wiki/wiki/SC1"
+      "url": "https://gta.wiki/w/SC1"
     },
     "scramjet": {
       "name": "Scramjet",
-      "url": "https://gta.wiki/wiki/Scramjet"
+      "url": "https://gta.wiki/w/Scramjet"
     },
     "sultan rs": {
       "name": "Sultan RS",
-      "url": "https://gta.wiki/wiki/Sultan_RS"
+      "url": "https://gta.wiki/w/Sultan_RS"
     },
     "suzume": {
       "name": "Suzume",
-      "url": "https://gta.wiki/wiki/Suzume"
+      "url": "https://gta.wiki/w/Suzume"
     },
     "t20": {
       "name": "T20",
-      "url": "https://gta.wiki/wiki/T20"
+      "url": "https://gta.wiki/w/T20"
     },
     "taipan": {
       "name": "Taipan",
-      "url": "https://gta.wiki/wiki/Taipan"
+      "url": "https://gta.wiki/w/Taipan"
     },
     "tempesta": {
       "name": "Tempesta",
-      "url": "https://gta.wiki/wiki/Tempesta"
+      "url": "https://gta.wiki/w/Tempesta"
     },
     "tezeract": {
       "name": "Tezeract",
-      "url": "https://gta.wiki/wiki/Tezeract"
+      "url": "https://gta.wiki/w/Tezeract"
     },
     "thrax": {
       "name": "Thrax",
-      "url": "https://gta.wiki/wiki/Thrax"
+      "url": "https://gta.wiki/w/Thrax"
     },
     "tigon": {
       "name": "Tigon",
-      "url": "https://gta.wiki/wiki/Tigon"
+      "url": "https://gta.wiki/w/Tigon"
     },
     "torero xo": {
       "name": "Torero XO",
-      "url": "https://gta.wiki/wiki/Torero_XO"
+      "url": "https://gta.wiki/w/Torero_XO"
     },
     "turismo omaggio": {
       "name": "Turismo Omaggio",
-      "url": "https://gta.wiki/wiki/Turismo_Omaggio"
+      "url": "https://gta.wiki/w/Turismo_Omaggio"
     },
     "turismo r": {
       "name": "Turismo R",
-      "url": "https://gta.wiki/wiki/Turismo_R"
+      "url": "https://gta.wiki/w/Turismo_R"
     },
     "tyrant": {
       "name": "Tyrant",
-      "url": "https://gta.wiki/wiki/Tyrant"
+      "url": "https://gta.wiki/w/Tyrant"
     },
     "tyrus": {
       "name": "Tyrus",
-      "url": "https://gta.wiki/wiki/Tyrus"
+      "url": "https://gta.wiki/w/Tyrus"
     },
     "vacca": {
       "name": "Vacca",
-      "url": "https://gta.wiki/wiki/Vacca"
+      "url": "https://gta.wiki/w/Vacca"
     },
     "vagner": {
       "name": "Vagner",
-      "url": "https://gta.wiki/wiki/Vagner"
+      "url": "https://gta.wiki/w/Vagner"
     },
     "veleno gt": {
       "name": "Veleno GT",
-      "url": "https://gta.wiki/wiki/Veleno_GT"
+      "url": "https://gta.wiki/w/Veleno_GT"
     },
     "vigilante": {
       "name": "Vigilante",
-      "url": "https://gta.wiki/wiki/Vigilante_(car)"
+      "url": "https://gta.wiki/w/Vigilante_(car)"
     },
     "virtue": {
       "name": "Virtue",
-      "url": "https://gta.wiki/wiki/Virtue"
+      "url": "https://gta.wiki/w/Virtue"
     },
     "visione": {
       "name": "Visione",
-      "url": "https://gta.wiki/wiki/Visione"
+      "url": "https://gta.wiki/w/Visione"
     },
     "voltic": {
       "name": "Voltic",
-      "url": "https://gta.wiki/wiki/Voltic"
+      "url": "https://gta.wiki/w/Voltic"
     },
     "weaponized ignus": {
       "name": "Weaponized Ignus",
-      "url": "https://gta.wiki/wiki/Weaponized_Ignus"
+      "url": "https://gta.wiki/w/Weaponized_Ignus"
     },
-    "x-treme": {
+    "x treme": {
       "name": "X-treme",
-      "url": "https://gta.wiki/wiki/X-treme"
+      "url": "https://gta.wiki/w/X-treme"
     },
-    "xa-21": {
+    "xa 21": {
       "name": "XA-21",
-      "url": "https://gta.wiki/wiki/XA-21"
+      "url": "https://gta.wiki/w/XA-21"
     },
     "x80 proto": {
       "name": "X80 Proto",
-      "url": "https://gta.wiki/wiki/X80_Proto"
+      "url": "https://gta.wiki/w/X80_Proto"
     },
     "zeno": {
       "name": "Zeno",
-      "url": "https://gta.wiki/wiki/Zeno"
+      "url": "https://gta.wiki/w/Zeno"
     },
     "zentorno": {
       "name": "Zentorno",
-      "url": "https://gta.wiki/wiki/Zentorno"
+      "url": "https://gta.wiki/w/Zentorno"
     },
     "zorrusso": {
       "name": "Zorrusso",
-      "url": "https://gta.wiki/wiki/Zorrusso"
+      "url": "https://gta.wiki/w/Zorrusso"
     },
     "190z": {
       "name": "190z",
-      "url": "https://gta.wiki/wiki/190z"
+      "url": "https://gta.wiki/w/190z"
     },
     "ardent": {
       "name": "Ardent",
-      "url": "https://gta.wiki/wiki/Ardent"
+      "url": "https://gta.wiki/w/Ardent"
     },
     "astrale": {
       "name": "Astrale",
-      "url": "https://gta.wiki/wiki/Astrale"
+      "url": "https://gta.wiki/w/Astrale"
     },
     "casco": {
       "name": "Casco",
-      "url": "https://gta.wiki/wiki/Casco"
+      "url": "https://gta.wiki/w/Casco"
     },
     "cheburek": {
       "name": "Cheburek",
-      "url": "https://gta.wiki/wiki/Cheburek"
+      "url": "https://gta.wiki/w/Cheburek"
     },
     "cheetah classic": {
       "name": "Cheetah Classic",
-      "url": "https://gta.wiki/wiki/Cheetah_Classic"
+      "url": "https://gta.wiki/w/Cheetah_Classic"
     },
     "coquette classic": {
       "name": "Coquette Classic",
-      "url": "https://gta.wiki/wiki/Coquette_Classic"
+      "url": "https://gta.wiki/w/Coquette_Classic"
     },
     "coquette d1": {
       "name": "Coquette D1",
-      "url": "https://gta.wiki/wiki/Coquette_D1"
+      "url": "https://gta.wiki/w/Coquette_D1"
     },
     "deluxo": {
       "name": "Deluxo",
-      "url": "https://gta.wiki/wiki/Deluxo"
+      "url": "https://gta.wiki/w/Deluxo"
     },
     "dynasty": {
       "name": "Dynasty",
-      "url": "https://gta.wiki/wiki/Dynasty"
+      "url": "https://gta.wiki/w/Dynasty"
     },
     "fagaloa": {
       "name": "Fagaloa",
-      "url": "https://gta.wiki/wiki/Fagaloa"
+      "url": "https://gta.wiki/w/Fagaloa"
     },
-    "fr%c3%a4nken stange": {
+    "franken stange": {
       "name": "Fränken Stange",
-      "url": "https://gta.wiki/wiki/Fr%C3%A4nken_Stange"
+      "url": "https://gta.wiki/w/Fr%C3%A4nken_Stange"
     },
     "gt500": {
       "name": "GT500",
-      "url": "https://gta.wiki/wiki/GT500"
+      "url": "https://gta.wiki/w/GT500"
     },
     "gt750": {
       "name": "GT750",
-      "url": "https://gta.wiki/wiki/GT750"
+      "url": "https://gta.wiki/w/GT750"
     },
     "infernus classic": {
       "name": "Infernus Classic",
-      "url": "https://gta.wiki/wiki/Infernus_Classic"
+      "url": "https://gta.wiki/w/Infernus_Classic"
     },
     "itali classic": {
       "name": "Itali Classic",
-      "url": "https://gta.wiki/wiki/Itali_Classic"
+      "url": "https://gta.wiki/w/Itali_Classic"
     },
     "jb 700": {
       "name": "JB 700",
-      "url": "https://gta.wiki/wiki/JB_700"
+      "url": "https://gta.wiki/w/JB_700"
     },
     "jb 700w": {
       "name": "JB 700W",
-      "url": "https://gta.wiki/wiki/JB_700W"
+      "url": "https://gta.wiki/w/JB_700W"
     },
     "lscm cheetah classic": {
       "name": "LSCM Cheetah Classic",
-      "url": "https://gta.wiki/wiki/LSCM_Cheetah_Classic"
+      "url": "https://gta.wiki/w/LSCM_Cheetah_Classic"
     },
     "mamba": {
       "name": "Mamba",
-      "url": "https://gta.wiki/wiki/Mamba"
+      "url": "https://gta.wiki/w/Mamba"
     },
     "manana": {
       "name": "Manana",
-      "url": "https://gta.wiki/wiki/Manana"
+      "url": "https://gta.wiki/w/Manana"
     },
     "michelli gt": {
       "name": "Michelli GT",
-      "url": "https://gta.wiki/wiki/Michelli_GT"
+      "url": "https://gta.wiki/w/Michelli_GT"
     },
     "monroe": {
       "name": "Monroe",
-      "url": "https://gta.wiki/wiki/Monroe"
+      "url": "https://gta.wiki/w/Monroe"
     },
     "nebula turbo": {
       "name": "Nebula Turbo",
-      "url": "https://gta.wiki/wiki/Nebula_Turbo"
+      "url": "https://gta.wiki/w/Nebula_Turbo"
     },
     "peyote": {
       "name": "Peyote",
-      "url": "https://gta.wiki/wiki/Peyote"
+      "url": "https://gta.wiki/w/Peyote"
     },
     "peyote custom": {
       "name": "Peyote Custom",
-      "url": "https://gta.wiki/wiki/Peyote_Custom"
+      "url": "https://gta.wiki/w/Peyote_Custom"
     },
     "pigalle": {
       "name": "Pigalle",
-      "url": "https://gta.wiki/wiki/Pigalle"
+      "url": "https://gta.wiki/w/Pigalle"
     },
     "rapid gt classic": {
       "name": "Rapid GT Classic",
-      "url": "https://gta.wiki/wiki/Rapid_GT_Classic"
+      "url": "https://gta.wiki/w/Rapid_GT_Classic"
     },
     "retinue": {
       "name": "Retinue",
-      "url": "https://gta.wiki/wiki/Retinue"
+      "url": "https://gta.wiki/w/Retinue"
     },
     "retinue mk ii": {
       "name": "Retinue Mk II",
-      "url": "https://gta.wiki/wiki/Retinue_Mk_II"
+      "url": "https://gta.wiki/w/Retinue_Mk_II"
     },
     "roosevelt": {
       "name": "Roosevelt",
-      "url": "https://gta.wiki/wiki/Roosevelt"
+      "url": "https://gta.wiki/w/Roosevelt"
     },
     "roosevelt valor": {
       "name": "Roosevelt Valor",
-      "url": "https://gta.wiki/wiki/Roosevelt_Valor"
+      "url": "https://gta.wiki/w/Roosevelt_Valor"
     },
     "savestra": {
       "name": "Savestra",
-      "url": "https://gta.wiki/wiki/Savestra"
+      "url": "https://gta.wiki/w/Savestra"
     },
     "stinger": {
       "name": "Stinger",
-      "url": "https://gta.wiki/wiki/Stinger"
+      "url": "https://gta.wiki/w/Stinger"
     },
     "stinger gt": {
       "name": "Stinger GT",
-      "url": "https://gta.wiki/wiki/Stinger_GT"
+      "url": "https://gta.wiki/w/Stinger_GT"
     },
     "stirling gt": {
       "name": "Stirling GT",
-      "url": "https://gta.wiki/wiki/Stirling_GT"
+      "url": "https://gta.wiki/w/Stirling_GT"
     },
     "stromberg": {
       "name": "Stromberg",
-      "url": "https://gta.wiki/wiki/Stromberg_(car)"
+      "url": "https://gta.wiki/w/Stromberg_(car)"
     },
     "swinger": {
       "name": "Swinger",
-      "url": "https://gta.wiki/wiki/Swinger"
+      "url": "https://gta.wiki/w/Swinger"
     },
     "toreador": {
       "name": "Toreador",
-      "url": "https://gta.wiki/wiki/Toreador"
+      "url": "https://gta.wiki/w/Toreador"
     },
     "torero": {
       "name": "Torero",
-      "url": "https://gta.wiki/wiki/Torero"
+      "url": "https://gta.wiki/w/Torero"
     },
     "tornado": {
       "name": "Tornado",
-      "url": "https://gta.wiki/wiki/Tornado"
+      "url": "https://gta.wiki/w/Tornado"
     },
     "tornado custom": {
       "name": "Tornado Custom",
-      "url": "https://gta.wiki/wiki/Tornado_Custom"
+      "url": "https://gta.wiki/w/Tornado_Custom"
     },
     "tornado rat rod": {
       "name": "Tornado Rat Rod",
-      "url": "https://gta.wiki/wiki/Tornado_Rat_Rod"
+      "url": "https://gta.wiki/w/Tornado_Rat_Rod"
     },
     "turismo classic": {
       "name": "Turismo Classic",
-      "url": "https://gta.wiki/wiki/Turismo_Classic"
+      "url": "https://gta.wiki/w/Turismo_Classic"
     },
     "uranus lozspeed": {
       "name": "Uranus LozSpeed",
-      "url": "https://gta.wiki/wiki/Uranus_LozSpeed"
+      "url": "https://gta.wiki/w/Uranus_LozSpeed"
     },
     "viseris": {
       "name": "Viseris",
-      "url": "https://gta.wiki/wiki/Viseris"
+      "url": "https://gta.wiki/w/Viseris"
     },
     "zion classic": {
       "name": "Zion Classic",
-      "url": "https://gta.wiki/wiki/Zion_Classic"
+      "url": "https://gta.wiki/w/Zion_Classic"
     },
-    "z-type": {
+    "z type": {
       "name": "Z-Type",
-      "url": "https://gta.wiki/wiki/Z-Type"
+      "url": "https://gta.wiki/w/Z-Type"
     },
     "asea": {
       "name": "Asea",
-      "url": "https://gta.wiki/wiki/Asea"
+      "url": "https://gta.wiki/w/Asea"
     },
     "asterope": {
       "name": "Asterope",
-      "url": "https://gta.wiki/wiki/Asterope"
+      "url": "https://gta.wiki/w/Asterope"
     },
     "asterope gz": {
       "name": "Asterope GZ",
-      "url": "https://gta.wiki/wiki/Asterope_GZ"
+      "url": "https://gta.wiki/w/Asterope_GZ"
     },
     "chavos v6": {
       "name": "Chavos V6",
-      "url": "https://gta.wiki/wiki/Chavos_V6"
+      "url": "https://gta.wiki/w/Chavos_V6"
     },
     "cinquemila": {
       "name": "Cinquemila",
-      "url": "https://gta.wiki/wiki/Cinquemila"
+      "url": "https://gta.wiki/w/Cinquemila"
     },
     "cognoscenti": {
       "name": "Cognoscenti",
-      "url": "https://gta.wiki/wiki/Cognoscenti"
+      "url": "https://gta.wiki/w/Cognoscenti"
+    },
+    "cognoscenti armored": {
+      "name": "Cognoscenti (Armored)",
+      "url": "https://gta.wiki/w/Cognoscenti_(Armored)"
     },
     "cognoscenti 55": {
       "name": "Cognoscenti 55",
-      "url": "https://gta.wiki/wiki/Cognoscenti_55"
+      "url": "https://gta.wiki/w/Cognoscenti_55"
+    },
+    "cognoscenti 55 armored": {
+      "name": "Cognoscenti 55 (Armored)",
+      "url": "https://gta.wiki/w/Cognoscenti_55_(Armored)"
     },
     "deity": {
       "name": "Deity",
-      "url": "https://gta.wiki/wiki/Deity"
+      "url": "https://gta.wiki/w/Deity"
     },
     "emperor": {
       "name": "Emperor",
-      "url": "https://gta.wiki/wiki/Emperor"
+      "url": "https://gta.wiki/w/Emperor"
     },
     "fugitive": {
       "name": "Fugitive",
-      "url": "https://gta.wiki/wiki/Fugitive"
+      "url": "https://gta.wiki/w/Fugitive"
     },
     "glendale": {
       "name": "Glendale",
-      "url": "https://gta.wiki/wiki/Glendale"
+      "url": "https://gta.wiki/w/Glendale"
     },
     "glendale custom": {
       "name": "Glendale Custom",
-      "url": "https://gta.wiki/wiki/Glendale_Custom"
+      "url": "https://gta.wiki/w/Glendale_Custom"
     },
     "hardy": {
       "name": "Hardy",
-      "url": "https://gta.wiki/wiki/Hardy"
+      "url": "https://gta.wiki/w/Hardy"
     },
     "ingot": {
       "name": "Ingot",
-      "url": "https://gta.wiki/wiki/Ingot"
+      "url": "https://gta.wiki/w/Ingot"
     },
     "intruder": {
       "name": "Intruder",
-      "url": "https://gta.wiki/wiki/Intruder"
+      "url": "https://gta.wiki/w/Intruder"
     },
     "merula": {
       "name": "Merula",
-      "url": "https://gta.wiki/wiki/Merula"
+      "url": "https://gta.wiki/w/Merula"
     },
     "minimus": {
       "name": "Minimus",
-      "url": "https://gta.wiki/wiki/Minimus"
+      "url": "https://gta.wiki/w/Minimus"
     },
     "premier": {
       "name": "Premier",
-      "url": "https://gta.wiki/wiki/Premier"
+      "url": "https://gta.wiki/w/Premier"
     },
     "primo": {
       "name": "Primo",
-      "url": "https://gta.wiki/wiki/Primo"
+      "url": "https://gta.wiki/w/Primo"
     },
     "primo custom": {
       "name": "Primo Custom",
-      "url": "https://gta.wiki/wiki/Primo_Custom"
+      "url": "https://gta.wiki/w/Primo_Custom"
     },
     "regina": {
       "name": "Regina",
-      "url": "https://gta.wiki/wiki/Regina"
+      "url": "https://gta.wiki/w/Regina"
     },
     "rhinehart": {
       "name": "Rhinehart",
-      "url": "https://gta.wiki/wiki/Rhinehart"
+      "url": "https://gta.wiki/w/Rhinehart"
     },
-    "romero": {
+    "romero hearse": {
       "name": "Romero Hearse",
-      "url": "https://gta.wiki/wiki/Romero"
+      "url": "https://gta.wiki/w/Romero"
     },
     "schafter": {
       "name": "Schafter",
-      "url": "https://gta.wiki/wiki/Schafter_(second_generation)"
+      "url": "https://gta.wiki/w/Schafter_(second_generation)"
+    },
+    "schafter lwb armored": {
+      "name": "Schafter LWB (Armored)",
+      "url": "https://gta.wiki/w/Schafter_LWB_(Armored)"
+    },
+    "schafter v12 armored": {
+      "name": "Schafter V12 (Armored)",
+      "url": "https://gta.wiki/w/Schafter_V12_(Armored)"
     },
     "sentinel xs4": {
       "name": "Sentinel XS4",
-      "url": "https://gta.wiki/wiki/Sentinel_XS4"
+      "url": "https://gta.wiki/w/Sentinel_XS4"
     },
     "stafford": {
       "name": "Stafford",
-      "url": "https://gta.wiki/wiki/Stafford"
+      "url": "https://gta.wiki/w/Stafford"
     },
     "stanier": {
       "name": "Stanier",
-      "url": "https://gta.wiki/wiki/Stanier"
+      "url": "https://gta.wiki/w/Stanier"
     },
     "stratum": {
       "name": "Stratum",
-      "url": "https://gta.wiki/wiki/Stratum"
+      "url": "https://gta.wiki/w/Stratum"
     },
     "stretch": {
       "name": "Stretch",
-      "url": "https://gta.wiki/wiki/Stretch"
+      "url": "https://gta.wiki/w/Stretch"
     },
     "super diamond": {
       "name": "Super Diamond",
-      "url": "https://gta.wiki/wiki/Super_Diamond"
+      "url": "https://gta.wiki/w/Super_Diamond"
     },
     "surge": {
       "name": "Surge",
-      "url": "https://gta.wiki/wiki/Surge"
+      "url": "https://gta.wiki/w/Surge"
     },
     "tailgater": {
       "name": "Tailgater",
-      "url": "https://gta.wiki/wiki/Tailgater"
+      "url": "https://gta.wiki/w/Tailgater"
     },
     "tailgater s": {
       "name": "Tailgater S",
-      "url": "https://gta.wiki/wiki/Tailgater_S"
+      "url": "https://gta.wiki/w/Tailgater_S"
     },
     "turreted limo": {
       "name": "Turreted Limo",
-      "url": "https://gta.wiki/wiki/Turreted_Limo"
+      "url": "https://gta.wiki/w/Turreted_Limo"
     },
     "warrener": {
       "name": "Warrener",
-      "url": "https://gta.wiki/wiki/Warrener"
+      "url": "https://gta.wiki/w/Warrener"
     },
     "warrener hkr": {
       "name": "Warrener HKR",
-      "url": "https://gta.wiki/wiki/Warrener_HKR"
+      "url": "https://gta.wiki/w/Warrener_HKR"
     },
     "washington": {
       "name": "Washington",
-      "url": "https://gta.wiki/wiki/Washington"
+      "url": "https://gta.wiki/w/Washington"
     },
     "vorschlaghammer": {
       "name": "Vorschlaghammer",
-      "url": "https://gta.wiki/wiki/Vorschlaghammer"
+      "url": "https://gta.wiki/w/Vorschlaghammer"
     },
     "aleutian": {
       "name": "Aleutian",
-      "url": "https://gta.wiki/wiki/Aleutian"
+      "url": "https://gta.wiki/w/Aleutian"
     },
     "astron": {
       "name": "Astron",
-      "url": "https://gta.wiki/wiki/Astron"
+      "url": "https://gta.wiki/w/Astron"
     },
     "astron custom": {
       "name": "Astron Custom",
-      "url": "https://gta.wiki/wiki/Astron_Custom"
+      "url": "https://gta.wiki/w/Astron_Custom"
     },
     "baller": {
       "name": "Baller",
-      "url": "https://gta.wiki/wiki/Baller_(first_generation)"
+      "url": "https://gta.wiki/w/Baller_(first_generation)"
     },
     "baller le": {
       "name": "Baller LE",
-      "url": "https://gta.wiki/wiki/Baller_LE"
+      "url": "https://gta.wiki/w/Baller_LE"
+    },
+    "baller le armored": {
+      "name": "Baller LE (Armored)",
+      "url": "https://gta.wiki/w/Baller_LE_(Armored)"
     },
     "baller le lwb": {
       "name": "Baller LE LWB",
-      "url": "https://gta.wiki/wiki/Baller_LE_LWB"
+      "url": "https://gta.wiki/w/Baller_LE_LWB"
+    },
+    "baller le lwb armored": {
+      "name": "Baller LE LWB (Armored)",
+      "url": "https://gta.wiki/w/Baller_LE_LWB_(Armored)"
     },
     "baller st": {
       "name": "Baller ST",
-      "url": "https://gta.wiki/wiki/Baller_ST"
+      "url": "https://gta.wiki/w/Baller_ST"
     },
-    "baller st-d": {
+    "baller st d": {
       "name": "Baller ST-D",
-      "url": "https://gta.wiki/wiki/Baller_ST-D"
+      "url": "https://gta.wiki/w/Baller_ST-D"
     },
     "beejay xl": {
       "name": "BeeJay XL",
-      "url": "https://gta.wiki/wiki/BeeJay_XL"
+      "url": "https://gta.wiki/w/BeeJay_XL"
     },
     "castigator": {
       "name": "Castigator",
-      "url": "https://gta.wiki/wiki/Castigator"
+      "url": "https://gta.wiki/w/Castigator"
     },
     "cavalcade": {
       "name": "Cavalcade",
-      "url": "https://gta.wiki/wiki/Cavalcade"
+      "url": "https://gta.wiki/w/Cavalcade"
     },
     "cavalcade xl": {
       "name": "Cavalcade XL",
-      "url": "https://gta.wiki/wiki/Cavalcade_XL"
+      "url": "https://gta.wiki/w/Cavalcade_XL"
     },
     "contender": {
       "name": "Contender",
-      "url": "https://gta.wiki/wiki/Contender"
+      "url": "https://gta.wiki/w/Contender"
     },
     "dorado": {
       "name": "Dorado",
-      "url": "https://gta.wiki/wiki/Dorado"
+      "url": "https://gta.wiki/w/Dorado"
     },
     "dubsta": {
       "name": "Dubsta",
-      "url": "https://gta.wiki/wiki/Dubsta"
+      "url": "https://gta.wiki/w/Dubsta"
     },
-    "e-stride": {
+    "e stride": {
       "name": "E-Stride",
-      "url": "https://gta.wiki/wiki/E-Stride"
+      "url": "https://gta.wiki/w/E-Stride"
     },
     "everon rs": {
       "name": "Everon RS",
-      "url": "https://gta.wiki/wiki/Everon_RS"
+      "url": "https://gta.wiki/w/Everon_RS"
     },
     "fq 2": {
       "name": "FQ 2",
-      "url": "https://gta.wiki/wiki/FQ_2"
+      "url": "https://gta.wiki/w/FQ_2"
     },
     "granger": {
       "name": "Granger",
-      "url": "https://gta.wiki/wiki/Granger"
+      "url": "https://gta.wiki/w/Granger"
     },
     "granger 3600lx": {
       "name": "Granger 3600LX",
-      "url": "https://gta.wiki/wiki/Granger_3600LX"
+      "url": "https://gta.wiki/w/Granger_3600LX"
     },
     "gresley": {
       "name": "Gresley",
-      "url": "https://gta.wiki/wiki/Gresley"
+      "url": "https://gta.wiki/w/Gresley"
     },
     "habanero": {
       "name": "Habanero",
-      "url": "https://gta.wiki/wiki/Habanero"
+      "url": "https://gta.wiki/w/Habanero"
     },
     "huntley s": {
       "name": "Huntley S",
-      "url": "https://gta.wiki/wiki/Huntley_S"
+      "url": "https://gta.wiki/w/Huntley_S"
     },
     "issi rally": {
       "name": "Issi Rally",
-      "url": "https://gta.wiki/wiki/Issi_Rally"
+      "url": "https://gta.wiki/w/Issi_Rally"
     },
-    "i-wagen": {
+    "i wagen": {
       "name": "I-Wagen",
-      "url": "https://gta.wiki/wiki/I-Wagen"
+      "url": "https://gta.wiki/w/I-Wagen"
     },
     "jubilee": {
       "name": "Jubilee",
-      "url": "https://gta.wiki/wiki/Jubilee"
+      "url": "https://gta.wiki/w/Jubilee"
     },
     "landstalker": {
       "name": "Landstalker",
-      "url": "https://gta.wiki/wiki/Landstalker"
+      "url": "https://gta.wiki/w/Landstalker"
     },
     "landstalker xl": {
       "name": "Landstalker XL",
-      "url": "https://gta.wiki/wiki/Landstalker_XL"
+      "url": "https://gta.wiki/w/Landstalker_XL"
     },
     "mesa": {
       "name": "Mesa",
-      "url": "https://gta.wiki/wiki/Mesa"
+      "url": "https://gta.wiki/w/Mesa"
     },
     "novak": {
       "name": "Novak",
-      "url": "https://gta.wiki/wiki/Novak"
+      "url": "https://gta.wiki/w/Novak"
     },
     "patriot": {
       "name": "Patriot",
-      "url": "https://gta.wiki/wiki/Patriot"
+      "url": "https://gta.wiki/w/Patriot"
     },
     "patriot stretch": {
       "name": "Patriot Stretch",
-      "url": "https://gta.wiki/wiki/Patriot_Stretch"
+      "url": "https://gta.wiki/w/Patriot_Stretch"
     },
     "radius": {
       "name": "Radius",
-      "url": "https://gta.wiki/wiki/Radius"
+      "url": "https://gta.wiki/w/Radius"
     },
     "rebla gts": {
       "name": "Rebla GTS",
-      "url": "https://gta.wiki/wiki/Rebla_GTS"
+      "url": "https://gta.wiki/w/Rebla_GTS"
     },
     "rocoto": {
       "name": "Rocoto",
-      "url": "https://gta.wiki/wiki/Rocoto"
+      "url": "https://gta.wiki/w/Rocoto"
     },
     "seminole": {
       "name": "Seminole",
-      "url": "https://gta.wiki/wiki/Seminole"
+      "url": "https://gta.wiki/w/Seminole"
     },
     "seminole frontier": {
       "name": "Seminole Frontier",
-      "url": "https://gta.wiki/wiki/Seminole_Frontier"
+      "url": "https://gta.wiki/w/Seminole_Frontier"
     },
     "serrano": {
       "name": "Serrano",
-      "url": "https://gta.wiki/wiki/Serrano"
+      "url": "https://gta.wiki/w/Serrano"
     },
     "squaddie": {
       "name": "Squaddie",
-      "url": "https://gta.wiki/wiki/Squaddie"
+      "url": "https://gta.wiki/w/Squaddie"
     },
     "toros": {
       "name": "Toros",
-      "url": "https://gta.wiki/wiki/Toros"
+      "url": "https://gta.wiki/w/Toros"
     },
     "vivanite": {
       "name": "Vivanite",
-      "url": "https://gta.wiki/wiki/Vivanite"
+      "url": "https://gta.wiki/w/Vivanite"
     },
     "warden": {
       "name": "Warden",
-      "url": "https://gta.wiki/wiki/Warden"
+      "url": "https://gta.wiki/w/Warden"
     },
     "woodlander": {
       "name": "Woodlander",
-      "url": "https://gta.wiki/wiki/Woodlander"
+      "url": "https://gta.wiki/w/Woodlander"
     },
     "xls": {
       "name": "XLS",
-      "url": "https://gta.wiki/wiki/XLS"
+      "url": "https://gta.wiki/w/XLS"
+    },
+    "xls armored": {
+      "name": "XLS (Armored)",
+      "url": "https://gta.wiki/w/XLS_(Armored)"
     },
     "apocalypse issi": {
       "name": "Apocalypse Issi",
-      "url": "https://gta.wiki/wiki/Apocalypse_Issi"
+      "url": "https://gta.wiki/w/Apocalypse_Issi"
     },
     "asbo": {
       "name": "Asbo",
-      "url": "https://gta.wiki/wiki/Asbo"
+      "url": "https://gta.wiki/w/Asbo"
     },
     "blista": {
       "name": "Blista",
-      "url": "https://gta.wiki/wiki/Blista"
+      "url": "https://gta.wiki/w/Blista"
     },
     "blista kanjo": {
       "name": "Blista Kanjo",
-      "url": "https://gta.wiki/wiki/Blista_Kanjo"
+      "url": "https://gta.wiki/w/Blista_Kanjo"
     },
     "brioso 300": {
       "name": "Brioso 300",
-      "url": "https://gta.wiki/wiki/Brioso_300"
+      "url": "https://gta.wiki/w/Brioso_300"
     },
     "brioso 300 widebody": {
       "name": "Brioso 300 Widebody",
-      "url": "https://gta.wiki/wiki/Brioso_300_Widebody"
+      "url": "https://gta.wiki/w/Brioso_300_Widebody"
     },
-    "brioso r/a": {
+    "brioso r a": {
       "name": "Brioso R/A",
-      "url": "https://gta.wiki/wiki/Brioso_R/A"
+      "url": "https://gta.wiki/w/Brioso_R/A"
     },
     "club": {
       "name": "Club",
-      "url": "https://gta.wiki/wiki/Club"
+      "url": "https://gta.wiki/w/Club"
     },
     "dilettante": {
       "name": "Dilettante",
-      "url": "https://gta.wiki/wiki/Dilettante"
+      "url": "https://gta.wiki/w/Dilettante"
     },
     "future shock issi": {
       "name": "Future Shock Issi",
-      "url": "https://gta.wiki/wiki/Future_Shock_Issi"
+      "url": "https://gta.wiki/w/Future_Shock_Issi"
     },
     "issi": {
       "name": "Issi",
-      "url": "https://gta.wiki/wiki/Issi"
+      "url": "https://gta.wiki/w/Issi"
     },
     "issi classic": {
       "name": "Issi Classic",
-      "url": "https://gta.wiki/wiki/Issi_Classic"
+      "url": "https://gta.wiki/w/Issi_Classic"
     },
     "nightmare issi": {
       "name": "Nightmare Issi",
-      "url": "https://gta.wiki/wiki/Nightmare_Issi"
+      "url": "https://gta.wiki/w/Nightmare_Issi"
     },
     "panto": {
       "name": "Panto",
-      "url": "https://gta.wiki/wiki/Panto"
+      "url": "https://gta.wiki/w/Panto"
     },
     "prairie": {
       "name": "Prairie",
-      "url": "https://gta.wiki/wiki/Prairie"
+      "url": "https://gta.wiki/w/Prairie"
     },
     "rhapsody": {
       "name": "Rhapsody",
-      "url": "https://gta.wiki/wiki/Rhapsody"
+      "url": "https://gta.wiki/w/Rhapsody"
     },
     "weevil": {
       "name": "Weevil",
-      "url": "https://gta.wiki/wiki/Weevil"
+      "url": "https://gta.wiki/w/Weevil"
     },
     "cognoscenti cabrio": {
       "name": "Cognoscenti Cabrio",
-      "url": "https://gta.wiki/wiki/Cognoscenti_Cabrio"
+      "url": "https://gta.wiki/w/Cognoscenti_Cabrio"
     },
     "euros x32": {
       "name": "Euros X32",
-      "url": "https://gta.wiki/wiki/Euros_X32"
+      "url": "https://gta.wiki/w/Euros_X32"
     },
     "exemplar": {
       "name": "Exemplar",
-      "url": "https://gta.wiki/wiki/Exemplar"
+      "url": "https://gta.wiki/w/Exemplar"
     },
     "f620": {
       "name": "F620",
-      "url": "https://gta.wiki/wiki/F620"
+      "url": "https://gta.wiki/w/F620"
     },
     "felon": {
       "name": "Felon",
-      "url": "https://gta.wiki/wiki/Felon"
+      "url": "https://gta.wiki/w/Felon"
     },
     "felon gt": {
       "name": "Felon GT",
-      "url": "https://gta.wiki/wiki/Felon_GT"
+      "url": "https://gta.wiki/w/Felon_GT"
     },
     "fr36": {
       "name": "FR36",
-      "url": "https://gta.wiki/wiki/FR36"
+      "url": "https://gta.wiki/w/FR36"
     },
     "jackal": {
       "name": "Jackal",
-      "url": "https://gta.wiki/wiki/Jackal"
+      "url": "https://gta.wiki/w/Jackal"
     },
     "kanjo sj": {
       "name": "Kanjo SJ",
-      "url": "https://gta.wiki/wiki/Kanjo_SJ"
+      "url": "https://gta.wiki/w/Kanjo_SJ"
     },
     "oracle": {
       "name": "Oracle",
-      "url": "https://gta.wiki/wiki/Oracle"
+      "url": "https://gta.wiki/w/Oracle"
     },
     "oracle xs": {
       "name": "Oracle XS",
-      "url": "https://gta.wiki/wiki/Oracle_XS"
+      "url": "https://gta.wiki/w/Oracle_XS"
     },
     "previon": {
       "name": "Previon",
-      "url": "https://gta.wiki/wiki/Previon"
+      "url": "https://gta.wiki/w/Previon"
     },
     "postlude": {
       "name": "Postlude",
-      "url": "https://gta.wiki/wiki/Postlude"
+      "url": "https://gta.wiki/w/Postlude"
     },
     "sentinel": {
       "name": "Sentinel",
-      "url": "https://gta.wiki/wiki/Sentinel"
+      "url": "https://gta.wiki/w/Sentinel"
     },
     "sentinel xs": {
       "name": "Sentinel XS",
-      "url": "https://gta.wiki/wiki/Sentinel_XS"
+      "url": "https://gta.wiki/w/Sentinel_XS"
     },
     "windsor": {
       "name": "Windsor",
-      "url": "https://gta.wiki/wiki/Windsor"
+      "url": "https://gta.wiki/w/Windsor"
     },
     "windsor drop": {
       "name": "Windsor Drop",
-      "url": "https://gta.wiki/wiki/Windsor_Drop"
+      "url": "https://gta.wiki/w/Windsor_Drop"
     },
     "zion": {
       "name": "Zion",
-      "url": "https://gta.wiki/wiki/Zion"
+      "url": "https://gta.wiki/w/Zion"
     },
     "zion cabrio": {
       "name": "Zion Cabrio",
-      "url": "https://gta.wiki/wiki/Zion_Cabrio"
+      "url": "https://gta.wiki/w/Zion_Cabrio"
     },
     "akuma": {
       "name": "Akuma",
-      "url": "https://gta.wiki/wiki/Akuma"
+      "url": "https://gta.wiki/w/Akuma"
     },
     "apocalypse deathbike": {
       "name": "Apocalypse Deathbike",
-      "url": "https://gta.wiki/wiki/Apocalypse_Deathbike"
+      "url": "https://gta.wiki/w/Apocalypse_Deathbike"
     },
     "avarus": {
       "name": "Avarus",
-      "url": "https://gta.wiki/wiki/Avarus"
+      "url": "https://gta.wiki/w/Avarus"
     },
     "bagger": {
       "name": "Bagger",
-      "url": "https://gta.wiki/wiki/Bagger"
+      "url": "https://gta.wiki/w/Bagger"
     },
-    "bati 800": {
+    "bati 801": {
       "name": "Bati 801",
-      "url": "https://gta.wiki/wiki/Bati_800"
+      "url": "https://gta.wiki/w/Bati_800"
     },
     "bati 801rr": {
       "name": "Bati 801RR",
-      "url": "https://gta.wiki/wiki/Bati_801RR"
+      "url": "https://gta.wiki/w/Bati_801RR"
     },
     "bf400": {
       "name": "BF400",
-      "url": "https://gta.wiki/wiki/BF400"
+      "url": "https://gta.wiki/w/BF400"
     },
     "carbon rs": {
       "name": "Carbon RS",
-      "url": "https://gta.wiki/wiki/Carbon_RS"
+      "url": "https://gta.wiki/w/Carbon_RS"
     },
     "chimera": {
       "name": "Chimera",
-      "url": "https://gta.wiki/wiki/Chimera"
+      "url": "https://gta.wiki/w/Chimera"
     },
     "cliffhanger": {
       "name": "Cliffhanger",
-      "url": "https://gta.wiki/wiki/Cliffhanger"
+      "url": "https://gta.wiki/w/Cliffhanger"
     },
     "daemon": {
       "name": "Daemon",
-      "url": "https://gta.wiki/wiki/Daemon"
+      "url": "https://gta.wiki/w/Daemon"
     },
     "defiler": {
       "name": "Defiler",
-      "url": "https://gta.wiki/wiki/Defiler"
+      "url": "https://gta.wiki/w/Defiler"
     },
     "diabolus": {
       "name": "Diabolus",
-      "url": "https://gta.wiki/wiki/Diabolus"
+      "url": "https://gta.wiki/w/Diabolus"
     },
     "diabolus custom": {
       "name": "Diabolus Custom",
-      "url": "https://gta.wiki/wiki/Diabolus_Custom"
+      "url": "https://gta.wiki/w/Diabolus_Custom"
     },
     "double t": {
       "name": "Double T",
-      "url": "https://gta.wiki/wiki/Double_T"
+      "url": "https://gta.wiki/w/Double_T"
     },
     "enduro": {
       "name": "Enduro",
-      "url": "https://gta.wiki/wiki/Enduro"
+      "url": "https://gta.wiki/w/Enduro"
     },
     "esskey": {
       "name": "Esskey",
-      "url": "https://gta.wiki/wiki/Esskey"
+      "url": "https://gta.wiki/w/Esskey"
     },
     "faggio": {
       "name": "Faggio",
-      "url": "https://gta.wiki/wiki/Faggio"
+      "url": "https://gta.wiki/w/Faggio"
     },
     "faggio mod": {
       "name": "Faggio Mod",
-      "url": "https://gta.wiki/wiki/Faggio_Mod"
+      "url": "https://gta.wiki/w/Faggio_Mod"
     },
     "faggio sport": {
       "name": "Faggio Sport",
-      "url": "https://gta.wiki/wiki/Faggio_Sport"
+      "url": "https://gta.wiki/w/Faggio_Sport"
     },
     "fcr 1000": {
       "name": "FCR 1000",
-      "url": "https://gta.wiki/wiki/FCR_1000"
+      "url": "https://gta.wiki/w/FCR_1000"
     },
     "fcr 1000 custom": {
       "name": "FCR 1000 Custom",
-      "url": "https://gta.wiki/wiki/FCR_1000_Custom"
+      "url": "https://gta.wiki/w/FCR_1000_Custom"
     },
     "future shock deathbike": {
       "name": "Future Shock Deathbike",
-      "url": "https://gta.wiki/wiki/Future_Shock_Deathbike"
+      "url": "https://gta.wiki/w/Future_Shock_Deathbike"
     },
     "gargoyle": {
       "name": "Gargoyle",
-      "url": "https://gta.wiki/wiki/Gargoyle"
+      "url": "https://gta.wiki/w/Gargoyle"
     },
     "hakuchou": {
       "name": "Hakuchou",
-      "url": "https://gta.wiki/wiki/Hakuchou"
+      "url": "https://gta.wiki/w/Hakuchou"
     },
     "hakuchou drag": {
       "name": "Hakuchou Drag",
-      "url": "https://gta.wiki/wiki/Hakuchou_Drag"
+      "url": "https://gta.wiki/w/Hakuchou_Drag"
     },
     "hexer": {
       "name": "Hexer",
-      "url": "https://gta.wiki/wiki/Hexer"
+      "url": "https://gta.wiki/w/Hexer"
     },
     "innovation": {
       "name": "Innovation",
-      "url": "https://gta.wiki/wiki/Innovation"
+      "url": "https://gta.wiki/w/Innovation"
     },
     "lectro": {
       "name": "Lectro",
-      "url": "https://gta.wiki/wiki/Lectro"
+      "url": "https://gta.wiki/w/Lectro"
     },
     "manchez": {
       "name": "Manchez",
-      "url": "https://gta.wiki/wiki/Manchez"
+      "url": "https://gta.wiki/w/Manchez"
     },
     "manchez scout": {
       "name": "Manchez Scout",
-      "url": "https://gta.wiki/wiki/Manchez_Scout"
+      "url": "https://gta.wiki/w/Manchez_Scout"
     },
     "manchez scout c": {
       "name": "Manchez Scout C",
-      "url": "https://gta.wiki/wiki/Manchez_Scout_C"
+      "url": "https://gta.wiki/w/Manchez_Scout_C"
     },
     "nemesis": {
       "name": "Nemesis",
-      "url": "https://gta.wiki/wiki/Nemesis"
+      "url": "https://gta.wiki/w/Nemesis"
     },
     "nightblade": {
       "name": "Nightblade",
-      "url": "https://gta.wiki/wiki/Nightblade"
+      "url": "https://gta.wiki/w/Nightblade"
     },
     "nightmare deathbike": {
       "name": "Nightmare Deathbike",
-      "url": "https://gta.wiki/wiki/Nightmare_Deathbike"
+      "url": "https://gta.wiki/w/Nightmare_Deathbike"
     },
     "oppressor": {
       "name": "Oppressor",
-      "url": "https://gta.wiki/wiki/Oppressor"
+      "url": "https://gta.wiki/w/Oppressor"
     },
     "oppressor mk ii": {
       "name": "Oppressor Mk II",
-      "url": "https://gta.wiki/wiki/Oppressor_Mk_II"
+      "url": "https://gta.wiki/w/Oppressor_Mk_II"
     },
     "pcj 600": {
       "name": "PCJ 600",
-      "url": "https://gta.wiki/wiki/PCJ_600"
+      "url": "https://gta.wiki/w/PCJ_600"
     },
     "pizza boy": {
       "name": "Pizza Boy",
-      "url": "https://gta.wiki/wiki/Pizza_Boy"
+      "url": "https://gta.wiki/w/Pizza_Boy"
     },
     "powersurge": {
       "name": "Powersurge",
-      "url": "https://gta.wiki/wiki/Powersurge"
+      "url": "https://gta.wiki/w/Powersurge"
     },
     "rampant rocket": {
       "name": "Rampant Rocket",
-      "url": "https://gta.wiki/wiki/Rampant_Rocket"
+      "url": "https://gta.wiki/w/Rampant_Rocket"
     },
     "rat bike": {
       "name": "Rat Bike",
-      "url": "https://gta.wiki/wiki/Rat_Bike"
+      "url": "https://gta.wiki/w/Rat_Bike"
     },
     "reever": {
       "name": "Reever",
-      "url": "https://gta.wiki/wiki/Reever"
+      "url": "https://gta.wiki/w/Reever"
     },
     "ruffian": {
       "name": "Ruffian",
-      "url": "https://gta.wiki/wiki/Ruffian"
+      "url": "https://gta.wiki/w/Ruffian"
     },
     "sanchez": {
       "name": "Sanchez",
-      "url": "https://gta.wiki/wiki/Sanchez"
+      "url": "https://gta.wiki/w/Sanchez"
+    },
+    "sanchez livery": {
+      "name": "Sanchez (livery)",
+      "url": "https://gta.wiki/w/Sanchez_(livery)"
     },
     "sanctus": {
       "name": "Sanctus",
-      "url": "https://gta.wiki/wiki/Sanctus"
+      "url": "https://gta.wiki/w/Sanctus"
     },
     "shinobi": {
       "name": "Shinobi",
-      "url": "https://gta.wiki/wiki/Shinobi"
+      "url": "https://gta.wiki/w/Shinobi"
     },
     "shotaro": {
       "name": "Shotaro",
-      "url": "https://gta.wiki/wiki/Shotaro"
+      "url": "https://gta.wiki/w/Shotaro"
     },
     "sovereign": {
       "name": "Sovereign",
-      "url": "https://gta.wiki/wiki/Sovereign"
+      "url": "https://gta.wiki/w/Sovereign"
     },
     "stryder": {
       "name": "Stryder",
-      "url": "https://gta.wiki/wiki/Stryder"
+      "url": "https://gta.wiki/w/Stryder"
     },
     "thrust": {
       "name": "Thrust",
-      "url": "https://gta.wiki/wiki/Thrust"
+      "url": "https://gta.wiki/w/Thrust"
     },
     "vader": {
       "name": "Vader",
-      "url": "https://gta.wiki/wiki/Vader"
+      "url": "https://gta.wiki/w/Vader"
     },
     "vindicator": {
       "name": "Vindicator",
-      "url": "https://gta.wiki/wiki/Vindicator"
+      "url": "https://gta.wiki/w/Vindicator"
     },
     "vortex": {
       "name": "Vortex",
-      "url": "https://gta.wiki/wiki/Vortex_(motorcycle)"
+      "url": "https://gta.wiki/w/Vortex_(motorcycle)"
     },
     "wolfsbane": {
       "name": "Wolfsbane",
-      "url": "https://gta.wiki/wiki/Wolfsbane"
+      "url": "https://gta.wiki/w/Wolfsbane"
     },
     "zombie bobber": {
       "name": "Zombie Bobber",
-      "url": "https://gta.wiki/wiki/Zombie_Bobber"
+      "url": "https://gta.wiki/w/Zombie_Bobber"
     },
     "zombie chopper": {
       "name": "Zombie Chopper",
-      "url": "https://gta.wiki/wiki/Zombie_Chopper"
+      "url": "https://gta.wiki/w/Zombie_Chopper"
     },
     "apocalypse bruiser": {
       "name": "Apocalypse Bruiser",
-      "url": "https://gta.wiki/wiki/Apocalypse_Bruiser"
+      "url": "https://gta.wiki/w/Apocalypse_Bruiser"
     },
     "apocalypse brutus": {
       "name": "Apocalypse Brutus",
-      "url": "https://gta.wiki/wiki/Apocalypse_Brutus"
+      "url": "https://gta.wiki/w/Apocalypse_Brutus"
     },
     "apocalypse sasquatch": {
       "name": "Apocalypse Sasquatch",
-      "url": "https://gta.wiki/wiki/Apocalypse_Sasquatch"
+      "url": "https://gta.wiki/w/Apocalypse_Sasquatch"
     },
     "bifta": {
       "name": "Bifta",
-      "url": "https://gta.wiki/wiki/Bifta"
+      "url": "https://gta.wiki/w/Bifta"
     },
     "blazer": {
       "name": "Blazer",
-      "url": "https://gta.wiki/wiki/Blazer"
+      "url": "https://gta.wiki/w/Blazer"
     },
     "blazer aqua": {
       "name": "Blazer Aqua",
-      "url": "https://gta.wiki/wiki/Blazer_Aqua"
+      "url": "https://gta.wiki/w/Blazer_Aqua"
     },
     "blazer lifeguard": {
       "name": "Blazer Lifeguard",
-      "url": "https://gta.wiki/wiki/Blazer_Lifeguard"
+      "url": "https://gta.wiki/w/Blazer_Lifeguard"
     },
     "bodhi": {
       "name": "Bodhi",
-      "url": "https://gta.wiki/wiki/Bodhi"
+      "url": "https://gta.wiki/w/Bodhi"
     },
     "boor": {
       "name": "Boor",
-      "url": "https://gta.wiki/wiki/Boor"
+      "url": "https://gta.wiki/w/Boor"
     },
     "brawler": {
       "name": "Brawler",
-      "url": "https://gta.wiki/wiki/Brawler"
+      "url": "https://gta.wiki/w/Brawler"
     },
     "caracara": {
       "name": "Caracara",
-      "url": "https://gta.wiki/wiki/Caracara"
+      "url": "https://gta.wiki/w/Caracara"
+    },
+    "caracara armored": {
+      "name": "Caracara (Armored)",
+      "url": "https://gta.wiki/w/Caracara_(Armored)"
     },
     "caracara 4x4": {
       "name": "Caracara 4x4",
-      "url": "https://gta.wiki/wiki/Caracara_4x4"
+      "url": "https://gta.wiki/w/Caracara_4x4"
     },
     "desert raid": {
       "name": "Desert Raid",
-      "url": "https://gta.wiki/wiki/Desert_Raid"
+      "url": "https://gta.wiki/w/Desert_Raid"
     },
     "draugur": {
       "name": "Draugur",
-      "url": "https://gta.wiki/wiki/Draugur"
+      "url": "https://gta.wiki/w/Draugur"
     },
     "drift walton l35": {
       "name": "Drift Walton L35",
-      "url": "https://gta.wiki/wiki/Drift_Walton_L35"
+      "url": "https://gta.wiki/w/Drift_Walton_L35"
     },
     "dubsta 6x6": {
       "name": "Dubsta 6x6",
-      "url": "https://gta.wiki/wiki/Dubsta_6x6"
+      "url": "https://gta.wiki/w/Dubsta_6x6"
     },
     "dune buggy": {
       "name": "Dune Buggy",
-      "url": "https://gta.wiki/wiki/Dune_Buggy"
+      "url": "https://gta.wiki/w/Dune_Buggy"
     },
     "dune fav": {
       "name": "Dune FAV",
-      "url": "https://gta.wiki/wiki/Dune_FAV"
+      "url": "https://gta.wiki/w/Dune_FAV"
     },
     "duneloader": {
       "name": "Duneloader",
-      "url": "https://gta.wiki/wiki/Duneloader"
+      "url": "https://gta.wiki/w/Duneloader"
     },
     "everon": {
       "name": "Everon",
-      "url": "https://gta.wiki/wiki/Everon"
+      "url": "https://gta.wiki/w/Everon"
     },
     "firebolt asp": {
       "name": "Firebolt ASP",
-      "url": "https://gta.wiki/wiki/Firebolt_ASP"
+      "url": "https://gta.wiki/w/Firebolt_ASP"
     },
     "freecrawler": {
       "name": "Freecrawler",
-      "url": "https://gta.wiki/wiki/Freecrawler"
+      "url": "https://gta.wiki/w/Freecrawler"
     },
     "future shock bruiser": {
       "name": "Future Shock Bruiser",
-      "url": "https://gta.wiki/wiki/Future_Shock_Bruiser"
+      "url": "https://gta.wiki/w/Future_Shock_Bruiser"
     },
     "future shock brutus": {
       "name": "Future Shock Brutus",
-      "url": "https://gta.wiki/wiki/Future_Shock_Brutus"
+      "url": "https://gta.wiki/w/Future_Shock_Brutus"
     },
     "future shock sasquatch": {
       "name": "Future Shock Sasquatch",
-      "url": "https://gta.wiki/wiki/Future_Shock_Sasquatch"
+      "url": "https://gta.wiki/w/Future_Shock_Sasquatch"
     },
     "hellion": {
       "name": "Hellion",
-      "url": "https://gta.wiki/wiki/Hellion"
+      "url": "https://gta.wiki/w/Hellion"
     },
     "hot rod blazer": {
       "name": "Hot Rod Blazer",
-      "url": "https://gta.wiki/wiki/Hot_Rod_Blazer"
+      "url": "https://gta.wiki/w/Hot_Rod_Blazer"
     },
     "injection": {
       "name": "Injection",
-      "url": "https://gta.wiki/wiki/Injection"
+      "url": "https://gta.wiki/w/Injection"
     },
     "insurgent": {
       "name": "Insurgent",
-      "url": "https://gta.wiki/wiki/Insurgent"
+      "url": "https://gta.wiki/w/Insurgent"
     },
-    "insurgent pick-up": {
+    "insurgent pick up": {
       "name": "Insurgent Pick-Up",
-      "url": "https://gta.wiki/wiki/Insurgent_Pick-Up"
+      "url": "https://gta.wiki/w/Insurgent_Pick-Up"
     },
-    "insurgent pick-up custom": {
+    "insurgent pick up custom": {
       "name": "Insurgent Pick-Up Custom",
-      "url": "https://gta.wiki/wiki/Insurgent_Pick-Up_Custom"
+      "url": "https://gta.wiki/w/Insurgent_Pick-Up_Custom"
     },
     "kalahari": {
       "name": "Kalahari",
-      "url": "https://gta.wiki/wiki/Kalahari"
+      "url": "https://gta.wiki/w/Kalahari"
     },
     "kamacho": {
       "name": "Kamacho",
-      "url": "https://gta.wiki/wiki/Kamacho"
+      "url": "https://gta.wiki/w/Kamacho"
     },
     "marshall": {
       "name": "Marshall",
-      "url": "https://gta.wiki/wiki/Marshall"
+      "url": "https://gta.wiki/w/Marshall"
     },
     "menacer": {
       "name": "Menacer",
-      "url": "https://gta.wiki/wiki/Menacer"
+      "url": "https://gta.wiki/w/Menacer"
     },
     "monstrociti": {
       "name": "MonstroCiti",
-      "url": "https://gta.wiki/wiki/MonstroCiti"
+      "url": "https://gta.wiki/w/MonstroCiti"
     },
     "nightmare bruiser": {
       "name": "Nightmare Bruiser",
-      "url": "https://gta.wiki/wiki/Nightmare_Bruiser"
+      "url": "https://gta.wiki/w/Nightmare_Bruiser"
     },
     "nightmare brutus": {
       "name": "Nightmare Brutus",
-      "url": "https://gta.wiki/wiki/Nightmare_Brutus"
+      "url": "https://gta.wiki/w/Nightmare_Brutus"
     },
     "nightmare sasquatch": {
       "name": "Nightmare Sasquatch",
-      "url": "https://gta.wiki/wiki/Nightmare_Sasquatch"
+      "url": "https://gta.wiki/w/Nightmare_Sasquatch"
     },
     "nightshark": {
       "name": "Nightshark",
-      "url": "https://gta.wiki/wiki/Nightshark"
+      "url": "https://gta.wiki/w/Nightshark"
     },
     "outlaw": {
       "name": "Outlaw",
-      "url": "https://gta.wiki/wiki/Outlaw"
+      "url": "https://gta.wiki/w/Outlaw"
     },
-    "patriot mil-spec": {
+    "patriot mil spec": {
       "name": "Patriot Mil-Spec",
-      "url": "https://gta.wiki/wiki/Patriot_Mil-Spec"
+      "url": "https://gta.wiki/w/Patriot_Mil-Spec"
     },
     "ramp buggy": {
       "name": "Ramp Buggy",
-      "url": "https://gta.wiki/wiki/Ramp_Buggy"
+      "url": "https://gta.wiki/w/Ramp_Buggy"
+    },
+    "ramp buggy spoilerless": {
+      "name": "Ramp Buggy (Spoilerless)",
+      "url": "https://gta.wiki/w/Ramp_Buggy"
     },
     "rancher xl": {
       "name": "Rancher XL",
-      "url": "https://gta.wiki/wiki/Rancher_XL"
+      "url": "https://gta.wiki/w/Rancher_XL"
     },
     "ratel": {
       "name": "Ratel",
-      "url": "https://gta.wiki/wiki/Ratel"
+      "url": "https://gta.wiki/w/Ratel"
     },
     "rc bandito": {
       "name": "RC Bandito",
-      "url": "https://gta.wiki/wiki/RC_Bandito"
+      "url": "https://gta.wiki/w/RC_Bandito"
     },
     "rebel": {
       "name": "Rebel",
-      "url": "https://gta.wiki/wiki/Rebel"
+      "url": "https://gta.wiki/w/Rebel"
     },
     "riata": {
       "name": "Riata",
-      "url": "https://gta.wiki/wiki/Riata"
+      "url": "https://gta.wiki/w/Riata"
     },
     "rusty rebel": {
       "name": "Rusty Rebel",
-      "url": "https://gta.wiki/wiki/Rusty_Rebel"
+      "url": "https://gta.wiki/w/Rusty_Rebel"
     },
     "sandking swb": {
       "name": "Sandking SWB",
-      "url": "https://gta.wiki/wiki/Sandking_SWB"
+      "url": "https://gta.wiki/w/Sandking_SWB"
     },
     "sandking xl": {
       "name": "Sandking XL",
-      "url": "https://gta.wiki/wiki/Sandking_XL"
+      "url": "https://gta.wiki/w/Sandking_XL"
     },
     "space docker": {
       "name": "Space Docker",
-      "url": "https://gta.wiki/wiki/Space_Docker"
+      "url": "https://gta.wiki/w/Space_Docker"
     },
     "street blazer": {
       "name": "Street Blazer",
-      "url": "https://gta.wiki/wiki/Street_Blazer"
+      "url": "https://gta.wiki/w/Street_Blazer"
     },
     "technical": {
       "name": "Technical",
-      "url": "https://gta.wiki/wiki/Technical"
+      "url": "https://gta.wiki/w/Technical"
     },
     "technical aqua": {
       "name": "Technical Aqua",
-      "url": "https://gta.wiki/wiki/Technical_Aqua"
+      "url": "https://gta.wiki/w/Technical_Aqua"
     },
     "technical custom": {
       "name": "Technical Custom",
-      "url": "https://gta.wiki/wiki/Technical_Custom"
+      "url": "https://gta.wiki/w/Technical_Custom"
     },
     "terminus": {
       "name": "Terminus",
-      "url": "https://gta.wiki/wiki/Terminus"
+      "url": "https://gta.wiki/w/Terminus"
     },
-    "the liberator": {
+    "liberator": {
       "name": "Liberator",
-      "url": "https://gta.wiki/wiki/The_Liberator"
+      "url": "https://gta.wiki/w/The_Liberator"
     },
     "trophy truck": {
       "name": "Trophy Truck",
-      "url": "https://gta.wiki/wiki/Trophy_Truck"
+      "url": "https://gta.wiki/w/Trophy_Truck"
     },
     "winky": {
       "name": "Winky",
-      "url": "https://gta.wiki/wiki/Winky"
+      "url": "https://gta.wiki/w/Winky"
     },
     "vagrant": {
       "name": "Vagrant",
-      "url": "https://gta.wiki/wiki/Vagrant"
+      "url": "https://gta.wiki/w/Vagrant"
     },
     "verus": {
       "name": "Verus",
-      "url": "https://gta.wiki/wiki/Verus"
+      "url": "https://gta.wiki/w/Verus"
     },
     "walton l35": {
       "name": "Walton L35",
-      "url": "https://gta.wiki/wiki/Walton_L35"
+      "url": "https://gta.wiki/w/Walton_L35"
     },
     "walton l35 stock": {
       "name": "Walton L35 Stock",
-      "url": "https://gta.wiki/wiki/Walton_L35_Stock"
+      "url": "https://gta.wiki/w/Walton_L35_Stock"
     },
     "yosemite 1500": {
       "name": "Yosemite 1500",
-      "url": "https://gta.wiki/wiki/Yosemite_1500"
+      "url": "https://gta.wiki/w/Yosemite_1500"
     },
     "yosemite rancher": {
       "name": "Yosemite Rancher",
-      "url": "https://gta.wiki/wiki/Yosemite_Rancher"
+      "url": "https://gta.wiki/w/Yosemite_Rancher"
     },
     "zhaba": {
       "name": "Zhaba",
-      "url": "https://gta.wiki/wiki/Zhaba"
+      "url": "https://gta.wiki/w/Zhaba"
     },
     "br8": {
       "name": "BR8",
-      "url": "https://gta.wiki/wiki/BR8"
+      "url": "https://gta.wiki/w/BR8"
     },
     "dr1": {
       "name": "DR1",
-      "url": "https://gta.wiki/wiki/DR1"
+      "url": "https://gta.wiki/w/DR1"
     },
     "pr4": {
       "name": "PR4",
-      "url": "https://gta.wiki/wiki/PR4"
+      "url": "https://gta.wiki/w/PR4"
     },
     "r88": {
       "name": "R88",
-      "url": "https://gta.wiki/wiki/R88"
+      "url": "https://gta.wiki/w/R88"
     },
     "bmx": {
       "name": "BMX",
-      "url": "https://gta.wiki/wiki/BMX"
+      "url": "https://gta.wiki/w/BMX"
     },
     "cruiser": {
       "name": "Cruiser",
-      "url": "https://gta.wiki/wiki/Cruiser_(bike)"
+      "url": "https://gta.wiki/w/Cruiser_(bike)"
     },
     "endurex race bike": {
       "name": "Endurex Race Bike",
-      "url": "https://gta.wiki/wiki/Endurex_Race_Bike"
+      "url": "https://gta.wiki/w/Endurex_Race_Bike"
     },
     "inductor": {
       "name": "Inductor",
-      "url": "https://gta.wiki/wiki/Inductor"
+      "url": "https://gta.wiki/w/Inductor"
     },
     "junk energy inductor": {
       "name": "Junk Energy Inductor",
-      "url": "https://gta.wiki/wiki/Junk_Energy_Inductor"
+      "url": "https://gta.wiki/w/Junk_Energy_Inductor"
     },
     "scorcher": {
       "name": "Scorcher",
-      "url": "https://gta.wiki/wiki/Scorcher"
+      "url": "https://gta.wiki/w/Scorcher"
     },
-    "tri-cycles race bike": {
+    "tri cycles race bike": {
       "name": "Tri-Cycles Race Bike",
-      "url": "https://gta.wiki/wiki/Tri-Cycles_Race_Bike"
+      "url": "https://gta.wiki/w/Tri-Cycles_Race_Bike"
     },
     "whippet race bike": {
       "name": "Whippet Race Bike",
-      "url": "https://gta.wiki/wiki/Whippet_Race_Bike"
+      "url": "https://gta.wiki/w/Whippet_Race_Bike"
     },
     "armored boxville": {
       "name": "Armored Boxville",
-      "url": "https://gta.wiki/wiki/Armored_Boxville"
+      "url": "https://gta.wiki/w/Armored_Boxville"
     },
     "bison": {
       "name": "Bison",
-      "url": "https://gta.wiki/wiki/Bison"
+      "url": "https://gta.wiki/w/Bison"
     },
     "bobcat xl": {
       "name": "Bobcat XL",
-      "url": "https://gta.wiki/wiki/Bobcat_XL"
+      "url": "https://gta.wiki/w/Bobcat_XL"
     },
     "boxville": {
       "name": "Boxville",
-      "url": "https://gta.wiki/wiki/Boxville"
+      "url": "https://gta.wiki/w/Boxville"
+    },
+    "boxville lsds": {
+      "name": "Boxville (LSDS)",
+      "url": "https://gta.wiki/w/Boxville_(LSDS)"
     },
     "burrito": {
       "name": "Burrito",
-      "url": "https://gta.wiki/wiki/Burrito"
+      "url": "https://gta.wiki/w/Burrito"
     },
     "bugstars burrito": {
       "name": "Bugstars Burrito",
-      "url": "https://gta.wiki/wiki/Bugstars_Burrito"
+      "url": "https://gta.wiki/w/Bugstars_Burrito"
     },
     "camper": {
       "name": "Camper",
-      "url": "https://gta.wiki/wiki/Camper"
+      "url": "https://gta.wiki/w/Camper"
     },
     "clown van": {
       "name": "Clown Van",
-      "url": "https://gta.wiki/wiki/Clown_Van"
+      "url": "https://gta.wiki/w/Clown_Van"
     },
     "gang burrito": {
       "name": "Gang Burrito",
-      "url": "https://gta.wiki/wiki/Gang_Burrito"
+      "url": "https://gta.wiki/w/Gang_Burrito"
     },
     "journey": {
       "name": "Journey",
-      "url": "https://gta.wiki/wiki/Journey"
+      "url": "https://gta.wiki/w/Journey"
     },
     "journey ii": {
       "name": "Journey II",
-      "url": "https://gta.wiki/wiki/Journey_II"
+      "url": "https://gta.wiki/w/Journey_II"
     },
-    "l%c3%a4ufer": {
+    "laufer": {
       "name": "Läufer",
-      "url": "https://gta.wiki/wiki/L%C3%A4ufer"
+      "url": "https://gta.wiki/w/L%C3%A4ufer"
     },
     "minivan": {
       "name": "Minivan",
-      "url": "https://gta.wiki/wiki/Minivan"
+      "url": "https://gta.wiki/w/Minivan"
     },
     "minivan custom": {
       "name": "Minivan Custom",
-      "url": "https://gta.wiki/wiki/Minivan_Custom"
+      "url": "https://gta.wiki/w/Minivan_Custom"
     },
     "paradise": {
       "name": "Paradise",
-      "url": "https://gta.wiki/wiki/Paradise"
+      "url": "https://gta.wiki/w/Paradise"
     },
     "pony": {
       "name": "Pony",
-      "url": "https://gta.wiki/wiki/Pony"
+      "url": "https://gta.wiki/w/Pony"
     },
     "rumpo": {
       "name": "Rumpo",
-      "url": "https://gta.wiki/wiki/Rumpo"
+      "url": "https://gta.wiki/w/Rumpo"
     },
     "rumpo custom": {
       "name": "Rumpo Custom",
-      "url": "https://gta.wiki/wiki/Rumpo_Custom"
+      "url": "https://gta.wiki/w/Rumpo_Custom"
     },
     "speedo": {
       "name": "Speedo",
-      "url": "https://gta.wiki/wiki/Speedo"
+      "url": "https://gta.wiki/w/Speedo"
     },
     "speedo custom": {
       "name": "Speedo Custom",
-      "url": "https://gta.wiki/wiki/Speedo_Custom"
+      "url": "https://gta.wiki/w/Speedo_Custom"
     },
     "surfer": {
       "name": "Surfer",
-      "url": "https://gta.wiki/wiki/Surfer"
+      "url": "https://gta.wiki/w/Surfer"
     },
     "surfer custom": {
       "name": "Surfer Custom",
-      "url": "https://gta.wiki/wiki/Surfer_Custom"
+      "url": "https://gta.wiki/w/Surfer_Custom"
     },
     "taco van": {
       "name": "Taco Van",
-      "url": "https://gta.wiki/wiki/Taco_Van"
+      "url": "https://gta.wiki/w/Taco_Van"
     },
     "youga": {
       "name": "Youga",
-      "url": "https://gta.wiki/wiki/Youga"
+      "url": "https://gta.wiki/w/Youga"
     },
     "youga classic": {
       "name": "Youga Classic",
-      "url": "https://gta.wiki/wiki/Youga_Classic"
+      "url": "https://gta.wiki/w/Youga_Classic"
     },
     "youga classic 4x4": {
       "name": "Youga Classic 4x4",
-      "url": "https://gta.wiki/wiki/Youga_Classic_4x4"
+      "url": "https://gta.wiki/w/Youga_Classic_4x4"
     },
     "youga custom": {
       "name": "Youga Custom",
-      "url": "https://gta.wiki/wiki/Youga_Custom"
+      "url": "https://gta.wiki/w/Youga_Custom"
     },
     "airtug": {
       "name": "Airtug",
-      "url": "https://gta.wiki/wiki/Airtug"
+      "url": "https://gta.wiki/w/Airtug"
     },
     "caddy": {
       "name": "Caddy",
-      "url": "https://gta.wiki/wiki/Caddy"
+      "url": "https://gta.wiki/w/Caddy"
     },
     "docktug": {
       "name": "Docktug",
-      "url": "https://gta.wiki/wiki/Docktug"
+      "url": "https://gta.wiki/w/Docktug"
     },
     "fieldmaster": {
       "name": "Fieldmaster",
-      "url": "https://gta.wiki/wiki/Fieldmaster"
+      "url": "https://gta.wiki/w/Fieldmaster"
     },
     "forklift": {
       "name": "Forklift",
-      "url": "https://gta.wiki/wiki/Forklift"
+      "url": "https://gta.wiki/w/Forklift"
     },
     "keitora": {
       "name": "Keitora",
-      "url": "https://gta.wiki/wiki/Keitora"
+      "url": "https://gta.wiki/w/Keitora"
     },
     "lawn mower": {
       "name": "Lawn Mower",
-      "url": "https://gta.wiki/wiki/Lawn_Mower"
+      "url": "https://gta.wiki/w/Lawn_Mower"
     },
     "ripley": {
       "name": "Ripley",
-      "url": "https://gta.wiki/wiki/Ripley"
+      "url": "https://gta.wiki/w/Ripley"
     },
     "sadler": {
       "name": "Sadler",
-      "url": "https://gta.wiki/wiki/Sadler"
+      "url": "https://gta.wiki/w/Sadler"
     },
     "scrap truck": {
       "name": "Scrap Truck",
-      "url": "https://gta.wiki/wiki/Scrap_Truck"
+      "url": "https://gta.wiki/w/Scrap_Truck"
     },
     "slamtruck": {
       "name": "Slamtruck",
-      "url": "https://gta.wiki/wiki/Slamtruck"
+      "url": "https://gta.wiki/w/Slamtruck"
     },
     "tow truck": {
       "name": "Tow Truck",
-      "url": "https://gta.wiki/wiki/Tow_Truck_(Chop_Shop_beater)"
+      "url": "https://gta.wiki/w/Tow_Truck_(Chop_Shop_beater)"
     },
     "tractor": {
       "name": "Tractor",
-      "url": "https://gta.wiki/wiki/Tractor"
+      "url": "https://gta.wiki/w/Tractor"
     },
     "utility truck": {
       "name": "Utility Truck",
-      "url": "https://gta.wiki/wiki/Utility_Truck"
+      "url": "https://gta.wiki/w/Utility_Truck"
     },
-    "army tanker": {
+    "army trailer": {
       "name": "Army Trailer",
-      "url": "https://gta.wiki/wiki/Army_Tanker"
+      "url": "https://gta.wiki/w/Army_Tanker"
     },
     "boat trailer": {
       "name": "Boat Trailer",
-      "url": "https://gta.wiki/wiki/Boat_Trailer"
+      "url": "https://gta.wiki/w/Boat_Trailer"
     },
     "dock trailer": {
       "name": "Dock Trailer",
-      "url": "https://gta.wiki/wiki/Dock_Trailer"
+      "url": "https://gta.wiki/w/Dock_Trailer"
     },
     "mobile operations center": {
       "name": "Mobile Operations Center",
-      "url": "https://gta.wiki/wiki/Mobile_Operations_Center"
-    },
-    "flatbed trailer": {
-      "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Flatbed_Trailer_(Annihilator)"
-    },
-    "box trailer": {
-      "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Box_Trailer"
+      "url": "https://gta.wiki/w/Mobile_Operations_Center"
     },
     "trailer": {
       "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Trailer_(car_carrier)"
-    },
-    "container trailer": {
-      "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Container_Trailer"
-    },
-    "trailer ?action=edit&redlink=1": {
-      "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Trailer_(paintable_gunrunning)?action=edit&redlink=1"
-    },
-    "tanker": {
-      "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Tanker"
-    },
-    "utility trailer": {
-      "name": "Trailer",
-      "url": "https://gta.wiki/wiki/Utility_Trailer"
+      "url": "https://gta.wiki/w/Flatbed_Trailer_(Annihilator)"
     },
     "dock handler": {
       "name": "Dock Handler",
-      "url": "https://gta.wiki/wiki/Dock_Handler"
+      "url": "https://gta.wiki/w/Dock_Handler"
     },
     "dozer": {
       "name": "Dozer",
-      "url": "https://gta.wiki/wiki/Dozer"
+      "url": "https://gta.wiki/w/Dozer"
     },
     "dump": {
       "name": "Dump",
-      "url": "https://gta.wiki/wiki/Dump"
+      "url": "https://gta.wiki/w/Dump"
     },
     "flatbed": {
       "name": "Flatbed",
-      "url": "https://gta.wiki/wiki/Flatbed"
+      "url": "https://gta.wiki/w/Flatbed"
     },
     "guardian": {
       "name": "Guardian",
-      "url": "https://gta.wiki/wiki/Guardian"
+      "url": "https://gta.wiki/w/Guardian"
     },
     "mixer": {
       "name": "Mixer",
-      "url": "https://gta.wiki/wiki/Mixer"
+      "url": "https://gta.wiki/w/Mixer"
     },
     "rubble": {
       "name": "Rubble",
-      "url": "https://gta.wiki/wiki/Rubble"
+      "url": "https://gta.wiki/w/Rubble"
     },
     "tipper": {
       "name": "Tipper",
-      "url": "https://gta.wiki/wiki/Tipper"
+      "url": "https://gta.wiki/w/Tipper"
     },
     "airport bus": {
       "name": "Airport Bus",
-      "url": "https://gta.wiki/wiki/Airport_Bus"
+      "url": "https://gta.wiki/w/Airport_Bus"
     },
     "brickade": {
       "name": "Brickade",
-      "url": "https://gta.wiki/wiki/Brickade"
+      "url": "https://gta.wiki/w/Brickade"
     },
     "brickade 6x6": {
       "name": "Brickade 6x6",
-      "url": "https://gta.wiki/wiki/Brickade_6x6"
+      "url": "https://gta.wiki/w/Brickade_6x6"
     },
     "bus": {
       "name": "Bus",
-      "url": "https://gta.wiki/wiki/Bus"
+      "url": "https://gta.wiki/w/Bus"
     },
     "dashound": {
       "name": "Dashound",
-      "url": "https://gta.wiki/wiki/Dashound"
+      "url": "https://gta.wiki/w/Dashound"
     },
     "dune": {
       "name": "Dune",
-      "url": "https://gta.wiki/wiki/Dune"
+      "url": "https://gta.wiki/w/Dune"
     },
     "festival bus": {
       "name": "Festival Bus",
-      "url": "https://gta.wiki/wiki/Festival_Bus"
+      "url": "https://gta.wiki/w/Festival_Bus"
     },
     "rental shuttle bus": {
       "name": "Rental Shuttle Bus",
-      "url": "https://gta.wiki/wiki/Rental_Shuttle_Bus"
+      "url": "https://gta.wiki/w/Rental_Shuttle_Bus"
     },
     "taxi": {
       "name": "Taxi",
-      "url": "https://gta.wiki/wiki/Taxi"
+      "url": "https://gta.wiki/w/Taxi"
     },
     "tour bus": {
       "name": "Tour Bus",
-      "url": "https://gta.wiki/wiki/Tour_Bus"
+      "url": "https://gta.wiki/w/Tour_Bus"
     },
     "trashmaster": {
       "name": "Trashmaster",
-      "url": "https://gta.wiki/wiki/Trashmaster"
+      "url": "https://gta.wiki/w/Trashmaster"
     },
     "wastelander": {
       "name": "Wastelander",
-      "url": "https://gta.wiki/wiki/Wastelander"
+      "url": "https://gta.wiki/w/Wastelander"
     },
     "apocalypse cerberus": {
       "name": "Apocalypse Cerberus",
-      "url": "https://gta.wiki/wiki/Apocalypse_Cerberus"
+      "url": "https://gta.wiki/w/Apocalypse_Cerberus"
     },
     "benson": {
       "name": "Benson",
-      "url": "https://gta.wiki/wiki/Benson"
+      "url": "https://gta.wiki/w/Benson"
+    },
+    "benson cluckin bell": {
+      "name": "Benson (Cluckin' Bell)",
+      "url": "https://gta.wiki/w/Benson_(Cluckin%27_Bell)"
     },
     "bobcat security stockade": {
       "name": "Bobcat Security Stockade",
-      "url": "https://gta.wiki/wiki/Bobcat_Security_Stockade"
+      "url": "https://gta.wiki/w/Bobcat_Security_Stockade"
     },
     "biff": {
       "name": "Biff",
-      "url": "https://gta.wiki/wiki/Biff"
+      "url": "https://gta.wiki/w/Biff"
     },
     "custom flatbed": {
       "name": "Custom Flatbed",
-      "url": "https://gta.wiki/wiki/Custom_Flatbed"
+      "url": "https://gta.wiki/w/Custom_Flatbed"
     },
     "future shock cerberus": {
       "name": "Future Shock Cerberus",
-      "url": "https://gta.wiki/wiki/Future_Shock_Cerberus"
+      "url": "https://gta.wiki/w/Future_Shock_Cerberus"
     },
     "hauler": {
       "name": "Hauler",
-      "url": "https://gta.wiki/wiki/Hauler"
+      "url": "https://gta.wiki/w/Hauler"
     },
     "hauler custom": {
       "name": "Hauler Custom",
-      "url": "https://gta.wiki/wiki/Hauler_Custom"
+      "url": "https://gta.wiki/w/Hauler_Custom"
     },
     "mule": {
       "name": "Mule",
-      "url": "https://gta.wiki/wiki/Mule"
+      "url": "https://gta.wiki/w/Mule"
     },
     "mule custom": {
       "name": "Mule Custom",
-      "url": "https://gta.wiki/wiki/Mule_Custom"
+      "url": "https://gta.wiki/w/Mule_Custom"
     },
     "nightmare cerberus": {
       "name": "Nightmare Cerberus",
-      "url": "https://gta.wiki/wiki/Nightmare_Cerberus"
+      "url": "https://gta.wiki/w/Nightmare_Cerberus"
     },
     "packer": {
       "name": "Packer",
-      "url": "https://gta.wiki/wiki/Packer"
+      "url": "https://gta.wiki/w/Packer"
     },
     "phantom": {
       "name": "Phantom",
-      "url": "https://gta.wiki/wiki/Phantom"
+      "url": "https://gta.wiki/w/Phantom"
     },
     "phantom custom": {
       "name": "Phantom Custom",
-      "url": "https://gta.wiki/wiki/Phantom_Custom"
+      "url": "https://gta.wiki/w/Phantom_Custom"
     },
     "phantom wedge": {
       "name": "Phantom Wedge",
-      "url": "https://gta.wiki/wiki/Phantom_Wedge"
+      "url": "https://gta.wiki/w/Phantom_Wedge"
     },
     "pounder": {
       "name": "Pounder",
-      "url": "https://gta.wiki/wiki/Pounder"
+      "url": "https://gta.wiki/w/Pounder"
     },
     "pounder custom": {
       "name": "Pounder Custom",
-      "url": "https://gta.wiki/wiki/Pounder_Custom"
+      "url": "https://gta.wiki/w/Pounder_Custom"
     },
-    "securicar": {
+    "stockade": {
       "name": "Stockade",
-      "url": "https://gta.wiki/wiki/Securicar"
+      "url": "https://gta.wiki/w/Securicar"
     },
     "terrorbyte": {
       "name": "Terrorbyte",
-      "url": "https://gta.wiki/wiki/Terrorbyte"
+      "url": "https://gta.wiki/w/Terrorbyte"
     },
     "ambulance": {
       "name": "Ambulance",
-      "url": "https://gta.wiki/wiki/Ambulance"
+      "url": "https://gta.wiki/w/Ambulance"
     },
     "buffalo cruiser": {
       "name": "Buffalo Cruiser",
-      "url": "https://gta.wiki/wiki/Buffalo_Cruiser"
+      "url": "https://gta.wiki/w/Buffalo_Cruiser"
     },
     "buffalo stx pursuit": {
       "name": "Buffalo STX Pursuit",
-      "url": "https://gta.wiki/wiki/Buffalo_STX_Pursuit"
+      "url": "https://gta.wiki/w/Buffalo_STX_Pursuit"
+    },
+    "burrito bail enforcement": {
+      "name": "Burrito (Bail Enforcement)",
+      "url": "https://gta.wiki/w/Burrito_(Bail_Enforcement)"
     },
     "caracara pursuit": {
       "name": "Caracara Pursuit",
-      "url": "https://gta.wiki/wiki/Caracara_Pursuit"
+      "url": "https://gta.wiki/w/Caracara_Pursuit"
     },
     "coquette d10 pursuit": {
       "name": "Coquette D10 Pursuit",
-      "url": "https://gta.wiki/wiki/Coquette_D10_Pursuit"
+      "url": "https://gta.wiki/w/Coquette_D10_Pursuit"
     },
     "dominator fx interceptor": {
       "name": "Dominator FX Interceptor",
-      "url": "https://gta.wiki/wiki/Dominator_FX_Interceptor"
+      "url": "https://gta.wiki/w/Dominator_FX_Interceptor"
     },
     "dorado cruiser": {
       "name": "Dorado Cruiser",
-      "url": "https://gta.wiki/wiki/Dorado_Cruiser"
-    },
-    "fib buffalo": {
-      "name": "FIB",
-      "url": "https://gta.wiki/wiki/FIB_Buffalo"
+      "url": "https://gta.wiki/w/Dorado_Cruiser"
     },
     "fib": {
       "name": "FIB",
-      "url": "https://gta.wiki/wiki/FIB_(vehicle)"
+      "url": "https://gta.wiki/w/FIB_Buffalo"
     },
     "fire truck": {
       "name": "Fire Truck",
-      "url": "https://gta.wiki/wiki/Fire_Truck"
+      "url": "https://gta.wiki/w/Fire_Truck"
     },
     "gauntlet interceptor": {
       "name": "Gauntlet Interceptor",
-      "url": "https://gta.wiki/wiki/Gauntlet_Interceptor"
+      "url": "https://gta.wiki/w/Gauntlet_Interceptor"
     },
     "greenwood cruiser": {
       "name": "Greenwood Cruiser",
-      "url": "https://gta.wiki/wiki/Greenwood_Cruiser"
+      "url": "https://gta.wiki/w/Greenwood_Cruiser"
     },
     "ignus pursuit": {
       "name": "Ignus Pursuit",
-      "url": "https://gta.wiki/wiki/Ignus_Pursuit"
+      "url": "https://gta.wiki/w/Ignus_Pursuit"
     },
     "impaler lx cruiser": {
       "name": "Impaler LX Cruiser",
-      "url": "https://gta.wiki/wiki/Impaler_LX_Cruiser"
+      "url": "https://gta.wiki/w/Impaler_LX_Cruiser"
     },
     "impaler sz cruiser": {
       "name": "Impaler SZ Cruiser",
-      "url": "https://gta.wiki/wiki/Impaler_SZ_Cruiser"
+      "url": "https://gta.wiki/w/Impaler_SZ_Cruiser"
     },
     "outreach faction": {
       "name": "Outreach Faction",
-      "url": "https://gta.wiki/wiki/Outreach_Faction"
+      "url": "https://gta.wiki/w/Outreach_Faction"
     },
     "park ranger": {
       "name": "Park Ranger",
-      "url": "https://gta.wiki/wiki/Park_Ranger"
+      "url": "https://gta.wiki/w/Park_Ranger"
     },
     "police bike": {
       "name": "Police Bike",
-      "url": "https://gta.wiki/wiki/Police_Bike"
+      "url": "https://gta.wiki/w/Police_Bike"
     },
     "police cruiser": {
       "name": "Police Cruiser",
-      "url": "https://gta.wiki/wiki/Police_Cruiser_(interceptor)"
+      "url": "https://gta.wiki/w/Police_Cruiser_(interceptor)"
     },
     "police riot": {
       "name": "Police Riot",
-      "url": "https://gta.wiki/wiki/Police_Riot"
+      "url": "https://gta.wiki/w/Police_Riot"
     },
     "police transporter": {
       "name": "Police Transporter",
-      "url": "https://gta.wiki/wiki/Police_Transporter"
+      "url": "https://gta.wiki/w/Police_Transporter"
     },
     "prison bus": {
       "name": "Prison Bus",
-      "url": "https://gta.wiki/wiki/Prison_Bus"
+      "url": "https://gta.wiki/w/Prison_Bus"
     },
     "rcv": {
       "name": "RCV",
-      "url": "https://gta.wiki/wiki/RCV"
+      "url": "https://gta.wiki/w/RCV"
     },
     "sheriff cruiser": {
       "name": "Sheriff Cruiser",
-      "url": "https://gta.wiki/wiki/Sheriff_Cruiser"
+      "url": "https://gta.wiki/w/Sheriff_Cruiser"
     },
     "sheriff suv": {
       "name": "Sheriff SUV",
-      "url": "https://gta.wiki/wiki/Sheriff_SUV"
+      "url": "https://gta.wiki/w/Sheriff_SUV"
     },
     "stanier le cruiser": {
       "name": "Stanier LE Cruiser",
-      "url": "https://gta.wiki/wiki/Stanier_LE_Cruiser"
+      "url": "https://gta.wiki/w/Stanier_LE_Cruiser"
     },
     "terminus patrol": {
       "name": "Terminus Patrol",
-      "url": "https://gta.wiki/wiki/Terminus_Patrol"
+      "url": "https://gta.wiki/w/Terminus_Patrol"
     },
     "unmarked cruiser": {
       "name": "Unmarked Cruiser",
-      "url": "https://gta.wiki/wiki/Unmarked_Cruiser"
+      "url": "https://gta.wiki/w/Unmarked_Cruiser"
     },
-    "anti-aircraft trailer": {
+    "anti aircraft trailer": {
       "name": "Anti-Aircraft Trailer",
-      "url": "https://gta.wiki/wiki/Anti-Aircraft_Trailer"
+      "url": "https://gta.wiki/w/Anti-Aircraft_Trailer"
     },
     "apocalypse scarab": {
       "name": "Apocalypse Scarab",
-      "url": "https://gta.wiki/wiki/Apocalypse_Scarab"
+      "url": "https://gta.wiki/w/Apocalypse_Scarab"
     },
     "apc": {
       "name": "APC",
-      "url": "https://gta.wiki/wiki/APC"
+      "url": "https://gta.wiki/w/APC"
     },
     "barracks": {
       "name": "Barracks",
-      "url": "https://gta.wiki/wiki/Barracks"
+      "url": "https://gta.wiki/w/Barracks"
+    },
+    "barracks heist": {
+      "name": "Barracks (heist)",
+      "url": "https://gta.wiki/w/Barracks_(heist)"
     },
     "barracks semi": {
       "name": "Barracks Semi",
-      "url": "https://gta.wiki/wiki/Barracks_Semi"
+      "url": "https://gta.wiki/w/Barracks_Semi"
     },
     "barrage": {
       "name": "Barrage",
-      "url": "https://gta.wiki/wiki/Barrage"
+      "url": "https://gta.wiki/w/Barrage"
     },
     "chernobog": {
       "name": "Chernobog",
-      "url": "https://gta.wiki/wiki/Chernobog"
+      "url": "https://gta.wiki/w/Chernobog"
     },
     "crusader": {
       "name": "Crusader",
-      "url": "https://gta.wiki/wiki/Crusader"
+      "url": "https://gta.wiki/w/Crusader"
     },
     "future shock scarab": {
       "name": "Future Shock Scarab",
-      "url": "https://gta.wiki/wiki/Future_Shock_Scarab"
+      "url": "https://gta.wiki/w/Future_Shock_Scarab"
     },
-    "half-track": {
+    "half track": {
       "name": "Half-track",
-      "url": "https://gta.wiki/wiki/Half-track"
+      "url": "https://gta.wiki/w/Half-track"
     },
     "invade and persuade tank": {
       "name": "Invade and Persuade Tank",
-      "url": "https://gta.wiki/wiki/Invade_and_Persuade_Tank"
+      "url": "https://gta.wiki/w/Invade_and_Persuade_Tank"
     },
     "nightmare scarab": {
       "name": "Nightmare Scarab",
-      "url": "https://gta.wiki/wiki/Nightmare_Scarab"
+      "url": "https://gta.wiki/w/Nightmare_Scarab"
     },
-    "rhino": {
+    "rhino tank": {
       "name": "Rhino Tank",
-      "url": "https://gta.wiki/wiki/Rhino_(HD_Universe)"
+      "url": "https://gta.wiki/w/Rhino_(HD_Universe)"
     },
     "thruster": {
       "name": "Thruster",
-      "url": "https://gta.wiki/wiki/Thruster"
+      "url": "https://gta.wiki/w/Thruster"
     },
-    "tm-02 khanjali": {
+    "tm 02 khanjali": {
       "name": "TM-02 Khanjali",
-      "url": "https://gta.wiki/wiki/TM-02_Khanjali"
+      "url": "https://gta.wiki/w/TM-02_Khanjali"
     },
     "vetir": {
       "name": "Vetir",
-      "url": "https://gta.wiki/wiki/Vetir"
+      "url": "https://gta.wiki/w/Vetir"
     },
     "avisa": {
       "name": "Avisa",
-      "url": "https://gta.wiki/wiki/Avisa"
+      "url": "https://gta.wiki/w/Avisa"
     },
     "dinghy": {
       "name": "Dinghy",
-      "url": "https://gta.wiki/wiki/Dinghy"
+      "url": "https://gta.wiki/w/Dinghy"
     },
     "jetmax": {
       "name": "Jetmax",
-      "url": "https://gta.wiki/wiki/Jetmax"
+      "url": "https://gta.wiki/w/Jetmax"
     },
     "kosatka": {
       "name": "Kosatka",
-      "url": "https://gta.wiki/wiki/Kosatka"
+      "url": "https://gta.wiki/w/Kosatka"
     },
     "kraken": {
       "name": "Kraken",
-      "url": "https://gta.wiki/wiki/Kraken"
+      "url": "https://gta.wiki/w/Kraken"
     },
     "kurtz 31 patrol boat": {
       "name": "Kurtz 31 Patrol Boat",
-      "url": "https://gta.wiki/wiki/Kurtz_31_Patrol_Boat"
+      "url": "https://gta.wiki/w/Kurtz_31_Patrol_Boat"
     },
     "longfin": {
       "name": "Longfin",
-      "url": "https://gta.wiki/wiki/Longfin"
+      "url": "https://gta.wiki/w/Longfin"
     },
     "marquis": {
       "name": "Marquis",
-      "url": "https://gta.wiki/wiki/Marquis"
+      "url": "https://gta.wiki/w/Marquis"
     },
     "police predator": {
       "name": "Police Predator",
-      "url": "https://gta.wiki/wiki/Police_Predator"
+      "url": "https://gta.wiki/w/Police_Predator"
     },
     "seashark": {
       "name": "Seashark",
-      "url": "https://gta.wiki/wiki/Seashark"
+      "url": "https://gta.wiki/w/Seashark"
     },
     "speeder": {
       "name": "Speeder",
-      "url": "https://gta.wiki/wiki/Speeder"
+      "url": "https://gta.wiki/w/Speeder"
     },
     "squalo": {
       "name": "Squalo",
-      "url": "https://gta.wiki/wiki/Squalo"
+      "url": "https://gta.wiki/w/Squalo"
     },
     "submersible": {
       "name": "Submersible",
-      "url": "https://gta.wiki/wiki/Submersible"
+      "url": "https://gta.wiki/w/Submersible"
     },
     "suntrap": {
       "name": "Suntrap",
-      "url": "https://gta.wiki/wiki/Suntrap"
+      "url": "https://gta.wiki/w/Suntrap"
     },
     "toro": {
       "name": "Toro",
-      "url": "https://gta.wiki/wiki/Toro"
+      "url": "https://gta.wiki/w/Toro"
     },
     "tropic": {
       "name": "Tropic",
-      "url": "https://gta.wiki/wiki/Tropic"
+      "url": "https://gta.wiki/w/Tropic"
     },
     "tug": {
       "name": "Tug",
-      "url": "https://gta.wiki/wiki/Tug"
+      "url": "https://gta.wiki/w/Tug"
     },
     "weaponized dinghy": {
       "name": "Weaponized Dinghy",
-      "url": "https://gta.wiki/wiki/Weaponized_Dinghy"
+      "url": "https://gta.wiki/w/Weaponized_Dinghy"
     },
-    "alpha-z1": {
+    "alpha z1": {
       "name": "Alpha-Z1",
-      "url": "https://gta.wiki/wiki/Alpha-Z1"
+      "url": "https://gta.wiki/w/Alpha-Z1"
     },
     "avenger": {
       "name": "Avenger",
-      "url": "https://gta.wiki/wiki/Avenger"
+      "url": "https://gta.wiki/w/Avenger"
     },
-    "b-11 strikeforce": {
+    "b 11 strikeforce": {
       "name": "B-11 Strikeforce",
-      "url": "https://gta.wiki/wiki/B-11_Strikeforce"
+      "url": "https://gta.wiki/w/B-11_Strikeforce"
     },
     "besra": {
       "name": "Besra",
-      "url": "https://gta.wiki/wiki/Besra"
+      "url": "https://gta.wiki/w/Besra"
     },
     "blimp": {
       "name": "Blimp",
-      "url": "https://gta.wiki/wiki/Blimp"
+      "url": "https://gta.wiki/w/Blimp"
     },
     "cargo plane": {
       "name": "Cargo Plane",
-      "url": "https://gta.wiki/wiki/Cargo_Plane"
+      "url": "https://gta.wiki/w/Cargo_Plane"
     },
     "cuban 800": {
       "name": "Cuban 800",
-      "url": "https://gta.wiki/wiki/Cuban_800"
+      "url": "https://gta.wiki/w/Cuban_800"
     },
     "dodo": {
       "name": "Dodo",
-      "url": "https://gta.wiki/wiki/Dodo"
+      "url": "https://gta.wiki/w/Dodo"
     },
     "duster": {
       "name": "Duster",
-      "url": "https://gta.wiki/wiki/Duster"
+      "url": "https://gta.wiki/w/Duster"
     },
-    "duster 300-h": {
+    "duster 300 h": {
       "name": "Duster 300-H",
-      "url": "https://gta.wiki/wiki/Duster_300-H"
+      "url": "https://gta.wiki/w/Duster_300-H"
     },
-    "f-160 raiju": {
+    "f 160 raiju": {
       "name": "F-160 Raiju",
-      "url": "https://gta.wiki/wiki/F-160_Raiju"
+      "url": "https://gta.wiki/w/F-160_Raiju"
     },
-    "helitours maverick": {
+    "higgins helitours maverick": {
       "name": "Higgins Helitours Maverick",
-      "url": "https://gta.wiki/wiki/Helitours_Maverick"
+      "url": "https://gta.wiki/w/Helitours_Maverick"
     },
-    "howard nx-25": {
+    "howard nx 25": {
       "name": "Howard NX-25",
-      "url": "https://gta.wiki/wiki/Howard_NX-25"
+      "url": "https://gta.wiki/w/Howard_NX-25"
     },
     "hydra": {
       "name": "Hydra",
-      "url": "https://gta.wiki/wiki/Hydra"
+      "url": "https://gta.wiki/w/Hydra"
     },
     "jet": {
       "name": "Jet",
-      "url": "https://gta.wiki/wiki/Jet"
+      "url": "https://gta.wiki/w/Jet"
     },
-    "lf-22 starling": {
+    "lf 22 starling": {
       "name": "LF-22 Starling",
-      "url": "https://gta.wiki/wiki/LF-22_Starling"
+      "url": "https://gta.wiki/w/LF-22_Starling"
     },
     "luxor": {
       "name": "Luxor",
-      "url": "https://gta.wiki/wiki/Luxor"
+      "url": "https://gta.wiki/w/Luxor"
     },
     "luxor deluxe": {
       "name": "Luxor Deluxe",
-      "url": "https://gta.wiki/wiki/Luxor_Deluxe"
+      "url": "https://gta.wiki/w/Luxor_Deluxe"
     },
     "mallard": {
       "name": "Mallard",
-      "url": "https://gta.wiki/wiki/Mallard"
+      "url": "https://gta.wiki/w/Mallard"
     },
     "mammatus": {
       "name": "Mammatus",
-      "url": "https://gta.wiki/wiki/Mammatus"
+      "url": "https://gta.wiki/w/Mammatus"
     },
     "miljet": {
       "name": "Miljet",
-      "url": "https://gta.wiki/wiki/Miljet"
+      "url": "https://gta.wiki/w/Miljet"
     },
     "mogul": {
       "name": "Mogul",
-      "url": "https://gta.wiki/wiki/Mogul"
+      "url": "https://gta.wiki/w/Mogul"
     },
     "nimbus": {
       "name": "Nimbus",
-      "url": "https://gta.wiki/wiki/Nimbus"
+      "url": "https://gta.wiki/w/Nimbus"
     },
-    "p-45 nokota": {
+    "p 45 nokota": {
       "name": "P-45 Nokota",
-      "url": "https://gta.wiki/wiki/P-45_Nokota"
+      "url": "https://gta.wiki/w/P-45_Nokota"
     },
-    "p-996 lazer": {
+    "p 996 lazer": {
       "name": "P-996 LAZER",
-      "url": "https://gta.wiki/wiki/P-996_LAZER"
+      "url": "https://gta.wiki/w/P-996_LAZER"
     },
     "pyro": {
       "name": "Pyro",
-      "url": "https://gta.wiki/wiki/Pyro"
+      "url": "https://gta.wiki/w/Pyro"
     },
-    "rm-10 bombushka": {
+    "rm 10 bombushka": {
       "name": "RM-10 Bombushka",
-      "url": "https://gta.wiki/wiki/RM-10_Bombushka"
+      "url": "https://gta.wiki/w/RM-10_Bombushka"
     },
-    "ro-86 alkonost": {
+    "ro 86 alkonost": {
       "name": "RO-86 Alkonost",
-      "url": "https://gta.wiki/wiki/RO-86_Alkonost"
+      "url": "https://gta.wiki/w/RO-86_Alkonost"
     },
     "rogue": {
       "name": "Rogue",
-      "url": "https://gta.wiki/wiki/Rogue"
+      "url": "https://gta.wiki/w/Rogue"
     },
     "seabreeze": {
       "name": "Seabreeze",
-      "url": "https://gta.wiki/wiki/Seabreeze"
+      "url": "https://gta.wiki/w/Seabreeze"
     },
     "shamal": {
       "name": "Shamal",
-      "url": "https://gta.wiki/wiki/Shamal"
+      "url": "https://gta.wiki/w/Shamal"
     },
     "streamer216": {
       "name": "Streamer216",
-      "url": "https://gta.wiki/wiki/Streamer216"
+      "url": "https://gta.wiki/w/Streamer216"
     },
     "titan": {
       "name": "Titan",
-      "url": "https://gta.wiki/wiki/Titan"
+      "url": "https://gta.wiki/w/Titan"
     },
     "titan 250 d": {
       "name": "Titan 250 D",
-      "url": "https://gta.wiki/wiki/Titan_250_D"
+      "url": "https://gta.wiki/w/Titan_250_D"
     },
     "tula": {
       "name": "Tula",
-      "url": "https://gta.wiki/wiki/Tula"
+      "url": "https://gta.wiki/w/Tula"
     },
     "ultralight": {
       "name": "Ultralight",
-      "url": "https://gta.wiki/wiki/Ultralight"
+      "url": "https://gta.wiki/w/Ultralight"
     },
-    "v-65 molotok": {
+    "v 65 molotok": {
       "name": "V-65 Molotok",
-      "url": "https://gta.wiki/wiki/V-65_Molotok"
+      "url": "https://gta.wiki/w/V-65_Molotok"
     },
     "velum": {
       "name": "Velum",
-      "url": "https://gta.wiki/wiki/Velum"
+      "url": "https://gta.wiki/w/Velum"
     },
-    "velum 5-seater": {
+    "velum 5 seater": {
       "name": "Velum 5-Seater",
-      "url": "https://gta.wiki/wiki/Velum_5-Seater"
+      "url": "https://gta.wiki/w/Velum_5-Seater"
     },
     "vestra": {
       "name": "Vestra",
-      "url": "https://gta.wiki/wiki/Vestra"
+      "url": "https://gta.wiki/w/Vestra"
     },
     "volatol": {
       "name": "Volatol",
-      "url": "https://gta.wiki/wiki/Volatol"
+      "url": "https://gta.wiki/w/Volatol"
     },
     "akula": {
       "name": "Akula",
-      "url": "https://gta.wiki/wiki/Akula"
+      "url": "https://gta.wiki/w/Akula"
     },
     "annihilator": {
       "name": "Annihilator",
-      "url": "https://gta.wiki/wiki/Annihilator"
+      "url": "https://gta.wiki/w/Annihilator"
     },
     "annihilator stealth": {
       "name": "Annihilator Stealth",
-      "url": "https://gta.wiki/wiki/Annihilator_Stealth"
+      "url": "https://gta.wiki/w/Annihilator_Stealth"
     },
     "buzzard": {
       "name": "Buzzard",
-      "url": "https://gta.wiki/wiki/Buzzard"
+      "url": "https://gta.wiki/w/Buzzard"
     },
     "buzzard attack chopper": {
       "name": "Buzzard Attack Chopper",
-      "url": "https://gta.wiki/wiki/Buzzard_Attack_Chopper"
+      "url": "https://gta.wiki/w/Buzzard_Attack_Chopper"
     },
     "cargobob": {
       "name": "Cargobob",
-      "url": "https://gta.wiki/wiki/Cargobob"
+      "url": "https://gta.wiki/w/Cargobob"
     },
     "conada": {
       "name": "Conada",
-      "url": "https://gta.wiki/wiki/Conada"
+      "url": "https://gta.wiki/w/Conada"
     },
-    "dh-7 iron mule": {
+    "dh 7 iron mule": {
       "name": "DH-7 Iron Mule",
-      "url": "https://gta.wiki/wiki/DH-7_Iron_Mule"
+      "url": "https://gta.wiki/w/DH-7_Iron_Mule"
     },
-    "fh-1 hunter": {
+    "fh 1 hunter": {
       "name": "FH-1 Hunter",
-      "url": "https://gta.wiki/wiki/FH-1_Hunter"
+      "url": "https://gta.wiki/w/FH-1_Hunter"
     },
     "frogger": {
       "name": "Frogger",
-      "url": "https://gta.wiki/wiki/Frogger"
+      "url": "https://gta.wiki/w/Frogger"
     },
     "havok": {
       "name": "Havok",
-      "url": "https://gta.wiki/wiki/Havok"
+      "url": "https://gta.wiki/w/Havok"
     },
     "maverick": {
       "name": "Maverick",
-      "url": "https://gta.wiki/wiki/Maverick"
+      "url": "https://gta.wiki/w/Maverick"
     },
     "police maverick": {
       "name": "Police Maverick",
-      "url": "https://gta.wiki/wiki/Police_Maverick"
+      "url": "https://gta.wiki/w/Police_Maverick"
     },
     "savage": {
       "name": "Savage",
-      "url": "https://gta.wiki/wiki/Savage"
+      "url": "https://gta.wiki/w/Savage"
     },
     "sea sparrow": {
       "name": "Sea Sparrow",
-      "url": "https://gta.wiki/wiki/Sea_Sparrow"
+      "url": "https://gta.wiki/w/Sea_Sparrow"
     },
     "skylift": {
       "name": "Skylift",
-      "url": "https://gta.wiki/wiki/Skylift"
+      "url": "https://gta.wiki/w/Skylift"
     },
     "sparrow": {
       "name": "Sparrow",
-      "url": "https://gta.wiki/wiki/Sparrow"
+      "url": "https://gta.wiki/w/Sparrow"
     },
     "supervolito": {
       "name": "SuperVolito",
-      "url": "https://gta.wiki/wiki/SuperVolito"
+      "url": "https://gta.wiki/w/SuperVolito"
     },
     "supervolito carbon": {
       "name": "SuperVolito Carbon",
-      "url": "https://gta.wiki/wiki/SuperVolito_Carbon"
+      "url": "https://gta.wiki/w/SuperVolito_Carbon"
     },
     "swift": {
       "name": "Swift",
-      "url": "https://gta.wiki/wiki/Swift"
+      "url": "https://gta.wiki/w/Swift"
     },
     "swift deluxe": {
       "name": "Swift Deluxe",
-      "url": "https://gta.wiki/wiki/Swift_Deluxe"
+      "url": "https://gta.wiki/w/Swift_Deluxe"
     },
     "valkyrie": {
       "name": "Valkyrie",
-      "url": "https://gta.wiki/wiki/Valkyrie"
+      "url": "https://gta.wiki/w/Valkyrie"
     },
-    "valkyrie mod.0": {
+    "valkyrie mod 0": {
       "name": "Valkyrie MOD.0",
-      "url": "https://gta.wiki/wiki/Valkyrie_MOD.0"
+      "url": "https://gta.wiki/w/Valkyrie_MOD.0"
     },
     "volatus": {
       "name": "Volatus",
-      "url": "https://gta.wiki/wiki/Volatus"
+      "url": "https://gta.wiki/w/Volatus"
     },
     "weaponized conada": {
       "name": "Weaponized Conada",
-      "url": "https://gta.wiki/wiki/Weaponized_Conada"
+      "url": "https://gta.wiki/w/Weaponized_Conada"
     },
     "freight train": {
       "name": "Freight Train",
-      "url": "https://gta.wiki/wiki/Freight_Train"
+      "url": "https://gta.wiki/w/Freight_Train"
     },
     "metrotrain": {
       "name": "Metrotrain",
-      "url": "https://gta.wiki/wiki/Metrotrain"
+      "url": "https://gta.wiki/w/Metrotrain"
     }
   }
 }
