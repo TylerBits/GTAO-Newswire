@@ -20,6 +20,7 @@ import {
   renderRoleVehicleGrid,
   renderBonusesInfographic,
   renderRotatingTrialsInfographic,
+  type HeaderStripSpec,
   type BadgeSpec,
   type BadgeTone,
   type StoreVehicleCardData,
@@ -39,17 +40,6 @@ export const IS_COMPONENTS_V2_FLAG = 1 << 15; // 32768
 export interface V2TextDisplay {
   type: 10;
   content: string;
-}
-
-export interface V2Thumbnail {
-  type: 11;
-  media: { url: string };
-}
-
-export interface V2Section {
-  type: 9;
-  components: V2TextDisplay[];
-  accessory: V2Thumbnail;
 }
 
 export interface V2MediaGalleryItem {
@@ -75,12 +65,12 @@ export interface DiscordActionRow {
   components: DiscordLinkButton[];
 }
 
-export type V2ContainerChild = V2TextDisplay | V2Section | V2MediaGallery;
+export type V2ContainerChild = V2TextDisplay | V2MediaGallery;
 
 export interface V2Container {
   type: 17;
   accent_color?: number;
-  components: V2ContainerChild[];
+  components: [V2MediaGallery, V2TextDisplay];
 }
 
 export type V2TopLevelComponent = V2TextDisplay | V2Container | DiscordActionRow;
@@ -261,40 +251,39 @@ function hexToInt(hex: string): number {
   return Number.isNaN(n) ? 0xf5b82e : n;
 }
 
-const thumbnailReachabilityCache = new Map<string, boolean>();
+const STORE_HEADER_META: Record<string, { categoryTag: string; logoSlug?: string; blipSlug?: string }> = {
+  bonuses:                 { categoryTag: 'WEEKLY BONUSES' },
+  warstock:                { categoryTag: 'WEEKLY DISCOUNTS', logoSlug: 'warstock' },
+  legendary_motorsport:    { categoryTag: 'WEEKLY DISCOUNTS', logoSlug: 'legendary' },
+  southern_sa_super_autos: { categoryTag: 'WEEKLY DISCOUNTS', logoSlug: 'ssasa' },
+  elitas_travel:           { categoryTag: 'WEEKLY DISCOUNTS', logoSlug: 'elitas' },
+  docktease:               { categoryTag: 'WEEKLY DISCOUNTS', logoSlug: 'docktease' },
+  properties:              { categoryTag: 'WEEKLY DISCOUNTS', logoSlug: 'maze_bank' },
+  gun_van:                 { categoryTag: 'INVENTORY', blipSlug: 'gun_van_blip' },
+  pdm:                     { categoryTag: 'SHOWROOM', logoSlug: 'pdm' },
+  luxury_autos:            { categoryTag: 'SHOWROOM', logoSlug: 'luxury_autos' },
+  free_test:               { categoryTag: 'FREE & TEST' },
+  salvage_yard:            { categoryTag: 'ROBBERIES', blipSlug: 'salvage_yard_blip' },
+  rotating_trials:         { categoryTag: 'ROTATING & TRIALS' },
+};
 
-async function resolveValidThumbnail(rawUrl: string | undefined): Promise<{ url: string } | undefined> {
-  const trimmed = (rawUrl ?? '').trim();
-  if (!trimmed || !trimmed.startsWith('https://')) return undefined;
-
-  if (thumbnailReachabilityCache.has(trimmed)) {
-    return thumbnailReachabilityCache.get(trimmed) ? { url: trimmed } : undefined;
-  }
-
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4500);
-  try {
-    let res = await fetch(trimmed, {
-      method: 'HEAD',
-      signal: ctrl.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GTAOWeeklyBot/3.0)' },
-    });
-    if (res.status === 405) {
-      res = await fetch(trimmed, {
-        method: 'GET',
-        signal: ctrl.signal,
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GTAOWeeklyBot/3.0)' },
-      });
-    }
-    clearTimeout(timer);
-    const ok = res.ok;
-    thumbnailReachabilityCache.set(trimmed, ok);
-    return ok ? { url: trimmed } : undefined;
-  } catch {
-    clearTimeout(timer);
-    thumbnailReachabilityCache.set(trimmed, false);
-    return undefined;
-  }
+function buildHeaderStrip(key: string, cfg: StoreConfigEntry): HeaderStripSpec {
+  const meta = STORE_HEADER_META[key] ?? { categoryTag: 'WEEKLY UPDATE' };
+  const titleOverride =
+    key === 'gun_van'
+      ? 'Gun Van'
+      : key === 'salvage_yard'
+        ? 'Salvage Yard'
+        : key === 'rotating_trials'
+          ? 'Rotating Content & Trials'
+          : cfg.name;
+  return {
+    title: titleOverride,
+    accentColor: cfg.color,
+    categoryTag: meta.categoryTag,
+    ...(meta.logoSlug ? { logoSlug: meta.logoSlug } : {}),
+    ...(meta.blipSlug ? { blipSlug: meta.blipSlug } : {}),
+  };
 }
 
 // ── Activity Payout Engine & 3-Tier Artwork Resolver ──────────────────────────
@@ -898,35 +887,19 @@ export interface SectionEntry {
   key: string;
   title: string;
   color: number;
-  location: string;
   footerText: string;
-  thumbnail?: { url: string };
   attachment: DiscordAttachment;
 }
 
 /**
- * Builds 1 dedicated Discord Components V2 `Container` (type: 17) per active section:
- *   1. Top Section (type: 9) with TextDisplay (### Store Name + optional 📍 Location) + Thumbnail (type: 11),
- *      or plain TextDisplay if thumbnail is omitted.
- *   2. Single-item MediaGallery (type: 12) referencing `attachment://{slug}.webp` (STRICT 1 item, no description).
- *   3. Compact muted footer TextDisplay (`-# ...`).
+ * Builds a clean 3-component Discord Components V2 `Container` (type: 17) per active section:
+ *   1. Container (type: 17, accent_color = store hex)
+ *   2. Single-item MediaGallery (type: 12, strictly items.length === 1, zero description/ALT)
+ *   3. Compact muted footer TextDisplay (`-# {Store Name} • {summary}`) for Discord Ctrl+F searchability
+ *
+ * No top Section (type: 9), no top-right Thumbnail (type: 11), no 📍 Location, no duplicate ### title.
  */
 export function sectionToV2Container(sec: SectionEntry): V2Container {
-  const headerLines = [`### ${sec.title}`];
-  if (sec.location.trim()) {
-    headerLines.push(`📍 **Location:** ${sec.location.trim()}`);
-  }
-  const headerText: V2TextDisplay = { type: 10, content: headerLines.join('\n') };
-
-  const topBlock: V2Section | V2TextDisplay = sec.thumbnail
-    ? {
-        type: 9,
-        components: [headerText],
-        accessory: { type: 11, media: { url: sec.thumbnail.url } },
-      }
-    : headerText;
-
-  // STRICT RULE: MediaGallery MUST contain EXACTLY ONE item and NO description/alt-text
   const gallery: V2MediaGallery = {
     type: 12,
     items: [{ media: { url: `attachment://${sec.attachment.filename}` } }],
@@ -934,27 +907,24 @@ export function sectionToV2Container(sec: SectionEntry): V2Container {
 
   const footer: V2TextDisplay = {
     type: 10,
-    content: `-# ${sec.footerText}`,
+    content: `-# ${sec.title} • ${sec.footerText}`,
   };
 
   return {
     type: 17,
     accent_color: sec.color,
-    components: [topBlock, gallery, footer],
+    components: [gallery, footer],
   };
 }
 
 export function countComponentNodes(comp: V2TopLevelComponent): number {
   if (comp.type === 10) return 1;
   if (comp.type === 1) return 1 + comp.components.length;
-  // Container (type: 17)
+  // Container (type: 17): 1 + MediaGallery (1) + gallery item (1 conservative) + Footer TextDisplay (1) = 4
   let total = 1;
   for (const child of comp.components) {
     total += 1;
-    if (child.type === 9) {
-      total += child.components.length + 1; // children + required thumbnail accessory
-    } else if (child.type === 12) {
-      // Count gallery items conservatively so we never approach Discord's 40-component cap
+    if (child.type === 12) {
       total += child.items.length;
     }
   }
@@ -969,9 +939,6 @@ export function countComponentChars(comp: V2TopLevelComponent): number {
   let total = 0;
   for (const child of comp.components) {
     if (child.type === 10) total += child.content.length;
-    else if (child.type === 9) {
-      for (const td of child.components) total += td.content.length;
-    }
   }
   return total;
 }
@@ -1499,12 +1466,15 @@ async function buildBonusesSection(article: Article, igta: IGTAData): Promise<Se
   }
 
   const cfg = getStoreConfig('bonuses');
-  const buffer = await renderBonusesInfographic({
-    weeklyChallenge,
-    headlineBonuses,
-    standardBonuses,
-    rewardsAndUnlocks,
-  });
+  const buffer = await renderBonusesInfographic(
+    {
+      weeklyChallenge,
+      headlineBonuses,
+      standardBonuses,
+      rewardsAndUnlocks,
+    },
+    buildHeaderStrip('bonuses', cfg),
+  );
 
   const maxMult = allCards.length > 0 ? allCards[0].multiplierValue : 2;
   const maxMultStr = String(maxMult);
@@ -1517,9 +1487,7 @@ async function buildBonusesSection(article: Article, igta: IGTAData): Promise<Se
     key: 'bonuses',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: '',
     footerText,
-    thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'bonuses.webp',
       buffer,
@@ -1578,7 +1546,7 @@ async function buildDiscountStoreSections(
     });
 
     const cfg = getStoreConfig(slug);
-    const buffer = await renderStoreVehicleGrid(cards);
+    const buffer = await renderStoreVehicleGrid(cards, buildHeaderStrip(slug, cfg));
 
     const pcts = items.filter((i) => !i.isFree).map((i) => i.pct);
     const hasFree = items.some((i) => i.isFree);
@@ -1598,9 +1566,7 @@ async function buildDiscountStoreSections(
       key: slug,
       title: cfg.name,
       color: hexToInt(cfg.color),
-      location: cfg.location,
       footerText: `${countLabel} • ${discSummary}`,
-      thumbnail: await resolveValidThumbnail(cfg.logo_url),
       attachment: {
         filename: `${cfg.slug}.webp`,
         buffer,
@@ -1661,7 +1627,7 @@ async function buildGunVanSection(article: Article, igta: IGTAData): Promise<Sec
   });
 
   const cfg = getStoreConfig('gun_van');
-  const buffer = await renderWeaponGrid(enriched);
+  const buffer = await renderWeaponGrid(enriched, buildHeaderStrip('gun_van', cfg));
 
   const maxPct = Math.max(
     0,
@@ -1680,9 +1646,7 @@ async function buildGunVanSection(article: Article, igta: IGTAData): Promise<Sec
     key: 'gun_van',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: cfg.location,
     footerText: `${merged.length} featured weapon${merged.length === 1 ? '' : 's'} • ${suffix}`,
-    thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'gun_van.webp',
       buffer,
@@ -1745,7 +1709,7 @@ async function buildShowroomSection(
   });
 
   const cfg = getStoreConfig(key);
-  const buffer = await renderStoreVehicleGrid(cards);
+  const buffer = await renderStoreVehicleGrid(cards, buildHeaderStrip(key, cfg));
 
   const footerText =
     onSaleCount > 0
@@ -1756,9 +1720,7 @@ async function buildShowroomSection(
     key,
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: cfg.location,
     footerText,
-    thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: `${cfg.slug}.webp`,
       buffer,
@@ -1817,7 +1779,7 @@ async function buildFreeAndTestSection(
 
   const entries: RawRoleEntry[] = [];
 
-  // 1. Lucky Wheel Podium (PODIUM purple pill + FREE green pill + FREE ~~$Retail~~ + Casino Lucky Wheel)
+  // 1. Lucky Wheel Podium (PODIUM purple pill only — no redundant FREE photo pill; FREE + retail strikethrough in price row)
   for (const lw of igta.luckyWheel ?? []) {
     const parsed = parseLuckyWheelLine(lw);
     if (!parsed.name) continue;
@@ -1827,7 +1789,7 @@ async function buildFreeAndTestSection(
       subtitle: parsed.subtitle,
       roleLabel: 'PODIUM',
       roleTone: 'purple',
-      rightBadges: [{ label: 'FREE', tone: 'claim' }],
+      rightBadges: [],
       bottomNote: 'Casino Lucky Wheel',
       isFreeToWin: true,
       crossCheckDiscount: false,
@@ -1856,7 +1818,7 @@ async function buildFreeAndTestSection(
         subtitle: null,
         roleLabel: 'PRIZE RIDE',
         roleTone: 'blue',
-        rightBadges: [{ label: 'FREE', tone: 'claim' }],
+        rightBadges: [],
         bottomNote: requirement,
         isFreeToWin: true,
         crossCheckDiscount: false,
@@ -1885,7 +1847,7 @@ async function buildFreeAndTestSection(
         roleLabel: 'TEST TRACK',
         roleTone: 'blue',
         rightBadges: [],
-        bottomNote: null,
+        bottomNote: 'LSCM Test Track',
         isFreeToWin: false,
         crossCheckDiscount: true,
       });
@@ -1948,7 +1910,7 @@ async function buildFreeAndTestSection(
   });
 
   const cfg = getStoreConfig('free_test');
-  const buffer = await renderRoleVehicleGrid(cards);
+  const buffer = await renderRoleVehicleGrid(cards, buildHeaderStrip('free_test', cfg));
 
   const footerText =
     freeCount > 0 && combinedFreeValue > 0
@@ -1959,9 +1921,7 @@ async function buildFreeAndTestSection(
     key: 'free_test',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: cfg.location,
     footerText,
-    thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'free_test.webp',
       buffer,
@@ -2029,7 +1989,7 @@ async function buildSalvageYardSection(igta: IGTAData): Promise<SectionEntry | n
   });
 
   const cfg = getStoreConfig('salvage_yard');
-  const buffer = await renderRoleVehicleGrid(cards.map((c) => c.card));
+  const buffer = await renderRoleVehicleGrid(cards.map((c) => c.card), buildHeaderStrip('salvage_yard', cfg));
   const claimableCount = cards.filter((c) => c.claimable).length;
 
   const footerText =
@@ -2041,9 +2001,7 @@ async function buildSalvageYardSection(igta: IGTAData): Promise<SectionEntry | n
     key: 'salvage_yard',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: cfg.location,
     footerText,
-    thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'salvage_yard.webp',
       buffer,
@@ -2132,7 +2090,7 @@ async function buildRotatingTrialsSection(igta: IGTAData): Promise<SectionEntry 
   if (highlights.length === 0 && trials.length === 0) return null;
 
   const cfg = getStoreConfig('rotating_trials');
-  const buffer = await renderRotatingTrialsInfographic({ highlights, trials });
+  const buffer = await renderRotatingTrialsInfographic({ highlights, trials }, buildHeaderStrip('rotating_trials', cfg));
 
   const footerParts: string[] = [];
   if (highlights.length > 0) footerParts.push(`${highlights.length} rotating target${highlights.length === 1 ? '' : 's'}`);
@@ -2142,9 +2100,7 @@ async function buildRotatingTrialsSection(igta: IGTAData): Promise<SectionEntry 
     key: 'rotating_trials',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: '',
     footerText: footerParts.join(' • '),
-    thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'rotating_trials.webp',
       buffer,

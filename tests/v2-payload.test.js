@@ -27,9 +27,7 @@ function makeSyntheticSections(count) {
     key: `store_${idx + 1}`,
     title: `Store Section ${idx + 1}`,
     color: 0xf5b82e,
-    location: idx === 0 ? '' : 'Phone → Internet → Travel and Transport',
     footerText: `${idx + 1} discounted vehicles • 30% off`,
-    thumbnail: { url: `https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/warstock.png` },
     attachment: {
       filename: `store_${idx + 1}.webp`,
       buffer: Buffer.from('RIFFstubWEBP'),
@@ -38,7 +36,7 @@ function makeSyntheticSections(count) {
   }));
 }
 
-test('Components V2 transport: flags=32768, no legacy content/embeds, single-item MediaGallery invariant, and strict caps', () => {
+test('Components V2 transport: flags=32768, 3-component containers, single-item MediaGallery, no locations/thumbnails, strict caps', () => {
   const sections = makeSyntheticSections(12);
   const messages = packSectionsIntoV2Messages(
     sections,
@@ -50,7 +48,7 @@ test('Components V2 transport: flags=32768, no legacy content/embeds, single-ite
     true,
   );
 
-  assert.ok(messages.length >= 2, '12 containers must split across multiple V2 messages to respect 40-component cap');
+  assert.ok(messages.length >= 2, '12 containers must split across multiple V2 messages to respect top-level/nested/attachment caps');
 
   let totalGalleries = 0;
 
@@ -71,7 +69,18 @@ test('Components V2 transport: flags=32768, no legacy content/embeds, single-ite
     assert.ok(msg.attachments.length <= 10, `msg[${idx}] attachments ${msg.attachments.length} > 10`);
     assert.ok(totalChars <= 4000, `msg[${idx}] total chars ${totalChars} > 4000`);
 
-    // 3. STRICT RULE: Every MediaGallery MUST contain EXACTLY ONE item & NO description
+    // 3. Every Container has strictly [MediaGallery (1 item), footer TextDisplay], NO Section (9), NO Thumbnail (11), NO Location
+    for (const c of msg.components) {
+      if (c.type === 17) {
+        assert.equal(c.components.length, 2, 'Container must have strictly [MediaGallery, footer TextDisplay]');
+        assert.equal(c.components[0].type, 12, 'First child of Container must be MediaGallery');
+        assert.equal(c.components[1].type, 10, 'Second child of Container must be footer TextDisplay');
+        assert.match(c.components[1].content, /^-# Store Section \d+ • /, 'Footer must start with -# {Store Name} • ');
+        assert.equal(c.components[1].content.includes('📍'), false, 'Location must not appear');
+      }
+    }
+
+    // 4. STRICT RULE: Every MediaGallery MUST contain EXACTLY ONE item & NO description
     const galleries = collectAllMediaGalleries(msg.components);
     totalGalleries += galleries.length;
     for (const gallery of galleries) {
@@ -83,12 +92,12 @@ test('Components V2 transport: flags=32768, no legacy content/embeds, single-ite
       assert.equal('description' in gallery.items[0], false, 'MediaGallery item must omit description (no ALT badge)');
     }
 
-    // 4. Attachments must omit description/alt-text
+    // 5. Attachments must omit description/alt-text
     for (const att of payload.attachments ?? []) {
       assert.equal('description' in att, false, 'Attachment must omit description (no ALT badge)');
     }
 
-    // 5. Role ping only on Message 1; overflow messages silent
+    // 6. Role ping only on Message 1; overflow messages silent
     if (idx === 0) {
       assert.deepEqual(msg.allowed_mentions, { parse: [], roles: ['1506077760249139336'] });
       assert.equal(msg.components[0].type, 10);
@@ -98,7 +107,7 @@ test('Components V2 transport: flags=32768, no legacy content/embeds, single-ite
       assert.notEqual(msg.components[0].type, 10, 'Overflow messages must not repeat header TextDisplay');
     }
 
-    // 6. ActionRow only on the final message
+    // 7. ActionRow only on the final message
     const hasActionRow = msg.components.some((c) => c.type === 1);
     assert.equal(hasActionRow, idx === messages.length - 1);
   });

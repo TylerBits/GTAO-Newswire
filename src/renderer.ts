@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import {
   createCanvas,
@@ -15,16 +15,20 @@ export const CANVAS_WIDTH = 1200;
 const DPI_SCALE = 2;
 const WEBP_QUALITY = 90;
 
+const HEADER_HEIGHT = 76;
+const HEADER_BG = '#121316';
+const HEADER_HAIRLINE_H = 2;
+
 const PAD_TOP = 18;
 const PAD_SIDE = 20;
 const PAD_BOTTOM = 20;
 const CARD_GAP = 14;
-const CARD_RADIUS = 14;
+const CARD_RADIUS = 12;
 const INNER_WIDTH = CANVAS_WIDTH - PAD_SIDE * 2; // 1160px
 
 const COLOR_BG = '#18191C';
 const COLOR_CARD = '#222429';
-const COLOR_CARD_BORDER = '#343841';
+const COLOR_CARD_BORDER = '#32353B';
 const COLOR_PLACEHOLDER = '#1E2024';
 const COLOR_WEAPON_FRAME = '#2A2D35';
 const COLOR_TEXT_PRIMARY = '#FFFFFF';
@@ -103,6 +107,19 @@ function setFont(ctx: SKRSContext2D, weight: 'regular' | 'semibold' | 'bold', si
 }
 
 // ── Public Data Contracts ─────────────────────────────────────────────────────
+
+export interface HeaderStripSpec {
+  /** Fallback uppercase title when logoSlug is omitted or missing */
+  title: string;
+  /** Store hex color for the crisp 2px bottom hairline */
+  accentColor: string;
+  /** Right-aligned muted category tag (e.g., "WEEKLY DISCOUNTS", "SHOWROOM", "ROBBERIES", "INVENTORY") */
+  categoryTag: string;
+  /** Optional official transparent logo PNG in assets/store_logos/{logoSlug}.png */
+  logoSlug?: string;
+  /** Optional small GTA blip PNG in assets/store_logos/{blipSlug}.png before uppercase title */
+  blipSlug?: string;
+}
 
 export interface BadgeSpec {
   label: string;
@@ -202,7 +219,27 @@ export interface RotatingTrialsInfographicData {
   trials: TrialCardData[];
 }
 
-// ── Image Fetching & Caching ──────────────────────────────────────────────────
+// ── Local Store Logo Loader & Remote Image Fetching ───────────────────────────
+
+const localLogoCache = new Map<string, Image | null>();
+
+async function loadLocalStoreLogo(slug: string | undefined): Promise<Image | null> {
+  if (!slug) return null;
+  if (localLogoCache.has(slug)) return localLogoCache.get(slug) ?? null;
+  const fullPath = join(process.cwd(), 'assets', 'store_logos', `${slug}.png`);
+  if (!existsSync(fullPath)) {
+    localLogoCache.set(slug, null);
+    return null;
+  }
+  try {
+    const img = await loadImage(readFileSync(fullPath));
+    localLogoCache.set(slug, img);
+    return img;
+  } catch {
+    localLogoCache.set(slug, null);
+    return null;
+  }
+}
 
 const IMG_FETCH_TIMEOUT_MS = 9000;
 const IMG_HEADERS = {
@@ -261,6 +298,65 @@ async function prefetchImages(
   return results;
 }
 
+// ── Flat Store Logo Header Strip (76px Logical) ───────────────────────────────
+
+async function drawHeaderStrip(ctx: SKRSContext2D, header: HeaderStripSpec): Promise<void> {
+  // Flat solid #121316 background — NO gradients, NO glows, NO boxes
+  ctx.fillStyle = HEADER_BG;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, HEADER_HEIGHT - HEADER_HAIRLINE_H);
+
+  // Crisp 2px store-colored bottom hairline
+  ctx.fillStyle = header.accentColor || '#F5B82E';
+  ctx.fillRect(0, HEADER_HEIGHT - HEADER_HAIRLINE_H, CANVAS_WIDTH, HEADER_HAIRLINE_H);
+
+  const usableH = HEADER_HEIGHT - HEADER_HAIRLINE_H; // 74px
+  const logoImg = await loadLocalStoreLogo(header.logoSlug);
+
+  if (logoImg && logoImg.width > 0 && logoImg.height > 0) {
+    // Fit transparent GTA store logo with `contain` inside 380x48px left box (24px left pad)
+    const maxW = 380;
+    const maxH = 48;
+    const scale = Math.min(maxW / logoImg.width, maxH / logoImg.height);
+    const drawW = Math.round(logoImg.width * scale);
+    const drawH = Math.round(logoImg.height * scale);
+    const drawX = 24;
+    const drawY = Math.round((usableH - drawH) / 2);
+    ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+  } else {
+    let textX = 24;
+    const blipImg = await loadLocalStoreLogo(header.blipSlug);
+    if (blipImg && blipImg.width > 0 && blipImg.height > 0) {
+      const maxB = 34;
+      const bScale = Math.min(maxB / blipImg.width, maxB / blipImg.height);
+      const bw = Math.round(blipImg.width * bScale);
+      const bh = Math.round(blipImg.height * bScale);
+      ctx.drawImage(blipImg, textX, Math.round((usableH - bh) / 2), bw, bh);
+      textX += bw + 14;
+    }
+
+    setFont(ctx, 'bold', 26);
+    const titleStr = header.title.toUpperCase();
+    const m = ctx.measureText(titleStr);
+    const ascent = m.actualBoundingBoxAscent || 20;
+    const descent = m.actualBoundingBoxDescent || 4;
+    const baselineY = usableH / 2 + (ascent - descent) / 2;
+    ctx.fillStyle = COLOR_TEXT_PRIMARY;
+    ctx.fillText(titleStr, textX, baselineY);
+  }
+
+  // Right side: clean muted Inter-SemiBold 15px #949BA4 category tag (24px right pad)
+  if (header.categoryTag?.trim()) {
+    setFont(ctx, 'semibold', 15);
+    const tag = header.categoryTag.trim().toUpperCase();
+    const m = ctx.measureText(tag);
+    const ascent = m.actualBoundingBoxAscent || 11;
+    const descent = m.actualBoundingBoxDescent || 3;
+    const baselineY = usableH / 2 + (ascent - descent) / 2;
+    ctx.fillStyle = COLOR_TEXT_META;
+    ctx.fillText(tag, CANVAS_WIDTH - 24 - m.width, baselineY);
+  }
+}
+
 // ── Drawing Primitives ────────────────────────────────────────────────────────
 
 function formatDollars(n: number): string {
@@ -316,8 +412,8 @@ function drawCenteredTextInBox(
   color: string,
 ): void {
   const m = ctx.measureText(text);
-  const ascent = m.actualBoundingBoxAscent || 16;
-  const descent = m.actualBoundingBoxDescent || 4;
+  const ascent = m.actualBoundingBoxAscent || 13;
+  const descent = m.actualBoundingBoxDescent || 3;
   const baselineY = boxY + boxH / 2 + (ascent - descent) / 2;
   ctx.fillStyle = color;
   ctx.fillText(text, centerX - m.width / 2, baselineY);
@@ -329,14 +425,14 @@ function drawStrikethroughText(
   x: number,
   baselineY: number,
   color: string,
-  strokeWidth = 2.2,
+  strokeWidth = 1.9,
 ): number {
   const m = ctx.measureText(text);
   ctx.fillStyle = color;
   ctx.fillText(text, x, baselineY);
 
-  const ascent = m.actualBoundingBoxAscent || 15;
-  const descent = m.actualBoundingBoxDescent || 4;
+  const ascent = m.actualBoundingBoxAscent || 13;
+  const descent = m.actualBoundingBoxDescent || 3;
   const midY = baselineY - (ascent - descent) / 2;
   ctx.strokeStyle = color;
   ctx.lineWidth = strokeWidth;
@@ -347,25 +443,29 @@ function drawStrikethroughText(
   return m.width;
 }
 
-function pillHeightForFont(fontSize: number, padV = 7): number {
+function pillHeightForFont(fontSize: number, padV = 5): number {
   return Math.ceil(fontSize * 1.12) + padV * 2;
 }
 
-function measurePillWidth(ctx: SKRSContext2D, label: string, fontSize: number, padH = 14): number {
+function measurePillWidth(ctx: SKRSContext2D, label: string, fontSize: number, padH = 10): number {
   setFont(ctx, 'bold', fontSize);
   return Math.ceil(ctx.measureText(label).width + padH * 2);
 }
 
+/**
+ * Refined floating pills for Components V2 width:
+ * 18–20px Inter-Bold, 10px H / 5px V padding, 6px border radius, 10px corner inset.
+ */
 function drawPill(
   ctx: SKRSContext2D,
   label: string,
   tone: BadgeTone,
   x: number,
   y: number,
-  fontSize = 26,
-  padH = 14,
-  padV = 7,
-  radius = 8,
+  fontSize = 18,
+  padH = 10,
+  padV = 5,
+  radius = 6,
 ): { width: number; height: number } {
   const colors = BADGE_PALETTE[tone] ?? BADGE_PALETTE.neutral;
   setFont(ctx, 'bold', fontSize);
@@ -374,8 +474,8 @@ function drawPill(
   const pillH = pillHeightForFont(fontSize, padV);
 
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-  ctx.shadowBlur = 8;
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.50)';
+  ctx.shadowBlur = 6;
   ctx.shadowOffsetY = 2;
   drawRoundedRectPath(ctx, x, y, pillW, pillH, radius);
   ctx.fillStyle = colors.bg;
@@ -488,7 +588,7 @@ function drawCoverImageFrame(
 
       const grad = ctx.createLinearGradient(x, y + h * 0.65, x, y + h);
       grad.addColorStop(0, 'rgba(24, 25, 28, 0)');
-      grad.addColorStop(1, 'rgba(24, 25, 28, 0.40)');
+      grad.addColorStop(1, 'rgba(24, 25, 28, 0.38)');
       ctx.fillStyle = grad;
       ctx.fillRect(x, y + h * 0.65, w, h * 0.35);
     }
@@ -499,9 +599,9 @@ function drawCoverImageFrame(
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
 
-    setFont(ctx, 'semibold', 20);
+    setFont(ctx, 'semibold', 18);
     const lines = wrapText(ctx, placeholderTitle, w - 40, 2);
-    const lineH = 26;
+    const lineH = 24;
     const startY = y + (h - lines.length * lineH) / 2;
     lines.forEach((line, i) => {
       drawCenteredTextInBox(ctx, line, x + w / 2, startY + i * lineH, lineH, '#687080');
@@ -553,9 +653,9 @@ function drawContainWeaponFrame(
     const drawY = y + (h - drawH) / 2;
     ctx.drawImage(img, drawX, drawY, drawW, drawH);
   } else {
-    setFont(ctx, 'semibold', 19);
+    setFont(ctx, 'semibold', 18);
     const lines = wrapText(ctx, placeholderTitle, w - 36, 2);
-    const lineH = 24;
+    const lineH = 22;
     const startY = y + (h - lines.length * lineH) / 2;
     lines.forEach((line, i) => {
       drawCenteredTextInBox(ctx, line, x + w / 2, startY + i * lineH, lineH, '#7A8294');
@@ -618,7 +718,7 @@ function createHighDpiCanvas(logicalHeight: number): {
   ctx: SKRSContext2D;
 } {
   ensureFontsRegistered();
-  const safeH = Math.max(120, Math.ceil(logicalHeight));
+  const safeH = Math.max(HEADER_HEIGHT + 120, Math.ceil(logicalHeight));
   const canvas = createCanvas(CANVAS_WIDTH * DPI_SCALE, safeH * DPI_SCALE);
   const ctx = canvas.getContext('2d');
   ctx.scale(DPI_SCALE, DPI_SCALE);
@@ -676,9 +776,9 @@ function measurePriceRow(
   setFont(ctx, 'semibold', strikeSize);
   const sW = ctx.measureText(strikeText).width;
 
-  const stacked = pW + 12 + sW > maxWidth;
+  const stacked = pW + 10 + sW > maxWidth;
   const height = stacked
-    ? Math.round(primarySize * 1.15) + 4 + Math.round(strikeSize * 1.18)
+    ? Math.round(primarySize * 1.16) + 4 + Math.round(strikeSize * 1.18)
     : Math.round(primarySize * 1.18);
 
   return { primaryText, primaryColor, strikeText, stacked, height };
@@ -702,10 +802,10 @@ function drawPriceRow(
   const pW = ctx.measureText(layout.primaryText).width;
   setFont(ctx, 'semibold', strikeSize);
   if (layout.stacked) {
-    const sBaseline = topY + Math.round(primarySize * 1.15) + 4 + strikeSize;
-    drawStrikethroughText(ctx, layout.strikeText, x, sBaseline, COLOR_TEXT_STRIKE, 2.2);
+    const sBaseline = topY + Math.round(primarySize * 1.16) + 4 + strikeSize;
+    drawStrikethroughText(ctx, layout.strikeText, x, sBaseline, COLOR_TEXT_STRIKE, 1.9);
   } else {
-    drawStrikethroughText(ctx, layout.strikeText, x + pW + 12, pBaseline - 1, COLOR_TEXT_STRIKE, 2.2);
+    drawStrikethroughText(ctx, layout.strikeText, x + pW + 10, pBaseline - 1, COLOR_TEXT_STRIKE, 1.9);
   }
 }
 
@@ -722,9 +822,12 @@ function formatMetaString(manufacturer?: string | null, vehicleClass?: string | 
   return man || cls;
 }
 
-// ── Archetype 1: Store Vehicle Card Grid (Jumbo Scale) ────────────────────────
+// ── Archetype 1: Store Vehicle Card Grid ──────────────────────────────────────
 
-export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Promise<Buffer> {
+export async function renderStoreVehicleGrid(
+  items: StoreVehicleCardData[],
+  header: HeaderStripSpec,
+): Promise<Buffer> {
   ensureFontsRegistered();
   const grid = computeGrid(items.length);
   const isTwoCol = grid.cols === 2;
@@ -734,13 +837,14 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
   const padYBottom = 14;
   const innerW = grid.cardWidth - padX * 2;
 
-  const metaSize = isTwoCol ? 20 : 18;
-  const titleIdeal = isTwoCol ? 36 : 32;
-  const titleMin = isTwoCol ? 28 : 24;
-  const subSize = isTwoCol ? 20 : 18;
-  const pricePrimarySize = isTwoCol ? 32 : 28;
-  const priceStrikeSize = isTwoCol ? 24 : 22;
-  const pillFont = isTwoCol ? 28 : 26;
+  // Section 3 calibrated typography & pills for Components V2 width
+  const metaSize = isTwoCol ? 16 : 15;
+  const titleIdeal = isTwoCol ? 32 : 28;
+  const titleMin = isTwoCol ? 24 : 21;
+  const subSize = isTwoCol ? 16 : 15;
+  const pricePrimarySize = isTwoCol ? 26 : 24;
+  const priceStrikeSize = isTwoCol ? 20 : 18;
+  const pillFont = isTwoCol ? 20 : 18;
 
   const scratchCtx = createCanvas(10, 10).getContext('2d');
 
@@ -761,10 +865,10 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
     });
 
     let bodyH = padYTop;
-    if (metaText) bodyH += metaSize + 8;
+    if (metaText) bodyH += metaSize + 7;
     bodyH += title.lines.length * title.lineHeight;
-    if (subtitleLine) bodyH += 5 + subSize + 4;
-    if (priceLayout) bodyH += 8 + priceLayout.height;
+    if (subtitleLine) bodyH += 4 + subSize + 4;
+    if (priceLayout) bodyH += 7 + priceLayout.height;
     bodyH += padYBottom;
 
     return { metaText, title, subtitleLine, priceLayout, bodyHeight: bodyH };
@@ -774,6 +878,7 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
     Math.max(...row.map((cell) => imgH + measured[cell.index].bodyHeight)),
   );
   const totalHeight =
+    HEADER_HEIGHT +
     PAD_TOP +
     rowHeights.reduce((a, b) => a + b, 0) +
     Math.max(0, rowHeights.length - 1) * CARD_GAP +
@@ -781,8 +886,9 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
 
   const images = await prefetchImages(items.map((i) => i.imageUrl));
   const { canvas, ctx } = createHighDpiCanvas(totalHeight);
+  await drawHeaderStrip(ctx, header);
 
-  let curY = PAD_TOP;
+  let curY = HEADER_HEIGHT + PAD_TOP;
   for (let r = 0; r < grid.rows.length; r++) {
     const row = grid.rows[r];
     const rowH = rowHeights[r];
@@ -803,12 +909,13 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
         0,
       ]);
 
+      // Refined corner pills: 18–20px Bold, 10px H / 5px V, 6px radius, 10px inset
       if (item.badges && item.badges.length > 0) {
-        let badgeY = curY + 12;
+        let badgeY = curY + 10;
         for (const badge of item.badges.slice(0, 2)) {
-          const pillW = measurePillWidth(ctx, badge.label, pillFont, 14);
-          const res = drawPill(ctx, badge.label, badge.tone, x + w - pillW - 12, badgeY, pillFont, 14, 7, 8);
-          badgeY += res.height + 8;
+          const pillW = measurePillWidth(ctx, badge.label, pillFont, 10);
+          const res = drawPill(ctx, badge.label, badge.tone, x + w - pillW - 10, badgeY, pillFont, 10, 5, 6);
+          badgeY += res.height + 6;
         }
       }
 
@@ -819,7 +926,7 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
         setFont(ctx, 'semibold', metaSize);
         ctx.fillStyle = COLOR_TEXT_META;
         ctx.fillText(truncateText(ctx, m.metaText, innerW), textX, textY + metaSize);
-        textY += metaSize + 8;
+        textY += metaSize + 7;
       }
 
       setFont(ctx, 'bold', m.title.fontSize);
@@ -830,7 +937,7 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
       }
 
       if (m.subtitleLine) {
-        textY += 5;
+        textY += 4;
         setFont(ctx, 'semibold', subSize);
         ctx.fillStyle = COLOR_TEXT_META;
         ctx.fillText(m.subtitleLine, textX, textY + subSize);
@@ -849,23 +956,26 @@ export async function renderStoreVehicleGrid(items: StoreVehicleCardData[]): Pro
   return canvas.encode('webp', WEBP_QUALITY);
 }
 
-// ── Archetype 2: Compact Weapon Card Grid (Gun Van, Jumbo Scale) ──────────────
+// ── Archetype 2: Compact Weapon Card Grid (Gun Van) ───────────────────────────
 
-export async function renderWeaponGrid(items: WeaponCardData[]): Promise<Buffer> {
+export async function renderWeaponGrid(
+  items: WeaponCardData[],
+  header: HeaderStripSpec,
+): Promise<Buffer> {
   ensureFontsRegistered();
   const grid = computeGrid(items.length);
   const isTwoCol = grid.cols === 2;
-  const imgH = Math.round(((grid.cardWidth * 9) / 16) * (isTwoCol ? 0.72 : 0.80));
+  const imgH = Math.round(((grid.cardWidth * 9) / 16) * (isTwoCol ? 0.70 : 0.78));
   const padX = isTwoCol ? 18 : 14;
   const padYTop = 10;
   const padYBottom = 13;
   const innerW = grid.cardWidth - padX * 2;
 
-  const titleIdeal = isTwoCol ? 34 : 32;
-  const titleMin = 24;
-  const pricePrimarySize = isTwoCol ? 30 : 28;
-  const priceStrikeSize = isTwoCol ? 24 : 22;
-  const pillFont = isTwoCol ? 28 : 26;
+  const titleIdeal = isTwoCol ? 30 : 28;
+  const titleMin = 21;
+  const pricePrimarySize = isTwoCol ? 26 : 24;
+  const priceStrikeSize = isTwoCol ? 20 : 18;
+  const pillFont = isTwoCol ? 20 : 18;
 
   const scratchCtx = createCanvas(10, 10).getContext('2d');
 
@@ -878,12 +988,12 @@ export async function renderWeaponGrid(items: WeaponCardData[]): Promise<Buffer>
     });
     let subtitleLine = '';
     if (item.subtitle?.trim()) {
-      setFont(scratchCtx, 'semibold', 18);
+      setFont(scratchCtx, 'semibold', 15);
       subtitleLine = truncateText(scratchCtx, item.subtitle.trim(), innerW);
     }
 
     let bodyH = padYTop + title.lines.length * title.lineHeight;
-    if (subtitleLine) bodyH += 4 + 22;
+    if (subtitleLine) bodyH += 4 + 19;
     if (priceLayout) bodyH += 6 + priceLayout.height;
     bodyH += padYBottom;
 
@@ -894,6 +1004,7 @@ export async function renderWeaponGrid(items: WeaponCardData[]): Promise<Buffer>
     Math.max(...row.map((cell) => imgH + measured[cell.index].bodyHeight)),
   );
   const totalHeight =
+    HEADER_HEIGHT +
     PAD_TOP +
     rowHeights.reduce((a, b) => a + b, 0) +
     Math.max(0, rowHeights.length - 1) * CARD_GAP +
@@ -901,8 +1012,9 @@ export async function renderWeaponGrid(items: WeaponCardData[]): Promise<Buffer>
 
   const images = await prefetchImages(items.map((i) => i.imageUrl));
   const { canvas, ctx } = createHighDpiCanvas(totalHeight);
+  await drawHeaderStrip(ctx, header);
 
-  let curY = PAD_TOP;
+  let curY = HEADER_HEIGHT + PAD_TOP;
   for (let r = 0; r < grid.rows.length; r++) {
     const row = grid.rows[r];
     const rowH = rowHeights[r];
@@ -921,8 +1033,8 @@ export async function renderWeaponGrid(items: WeaponCardData[]): Promise<Buffer>
       if (item.badges && item.badges.length > 0) {
         let badgeY = curY + 10;
         for (const badge of item.badges.slice(0, 2)) {
-          const pillW = measurePillWidth(ctx, badge.label, pillFont, 14);
-          const res = drawPill(ctx, badge.label, badge.tone, x + w - pillW - 10, badgeY, pillFont, 14, 7, 8);
+          const pillW = measurePillWidth(ctx, badge.label, pillFont, 10);
+          const res = drawPill(ctx, badge.label, badge.tone, x + w - pillW - 10, badgeY, pillFont, 10, 5, 6);
           badgeY += res.height + 6;
         }
       }
@@ -939,10 +1051,10 @@ export async function renderWeaponGrid(items: WeaponCardData[]): Promise<Buffer>
 
       if (m.subtitleLine) {
         textY += 4;
-        setFont(ctx, 'semibold', 18);
+        setFont(ctx, 'semibold', 15);
         ctx.fillStyle = COLOR_TEXT_META;
-        ctx.fillText(m.subtitleLine, textX, textY + 18);
-        textY += 22;
+        ctx.fillText(m.subtitleLine, textX, textY + 15);
+        textY += 19;
       }
 
       if (m.priceLayout) {
@@ -983,18 +1095,18 @@ function measureSalvagePricing(
   if (spec.secondaryText) {
     setFont(ctx, 'semibold', secondarySize);
     const sW = ctx.measureText(spec.secondaryText).width;
-    stacked = pW + 14 + sW > maxWidth;
+    stacked = pW + 12 + sW > maxWidth;
   }
 
   let h = stacked
-    ? Math.round(primarySize * 1.15) + 4 + Math.round(secondarySize * 1.18)
+    ? Math.round(primarySize * 1.16) + 4 + Math.round(secondarySize * 1.18)
     : Math.round(primarySize * 1.18);
 
   let worthLine: string | null = null;
   if (spec.worthLine?.trim()) {
     setFont(ctx, 'semibold', worthSize);
     worthLine = truncateText(ctx, spec.worthLine.trim(), maxWidth);
-    h += 6 + worthSize + 4;
+    h += 5 + worthSize + 4;
   }
 
   return {
@@ -1007,7 +1119,10 @@ function measureSalvagePricing(
   };
 }
 
-export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promise<Buffer> {
+export async function renderRoleVehicleGrid(
+  items: RoleVehicleCardData[],
+  header: HeaderStripSpec,
+): Promise<Buffer> {
   ensureFontsRegistered();
   const grid = computeGrid(items.length);
   const isTwoCol = grid.cols === 2;
@@ -1017,15 +1132,16 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
   const padYBottom = 14;
   const innerW = grid.cardWidth - padX * 2;
 
-  const metaSize = isTwoCol ? 20 : 18;
-  const titleIdeal = isTwoCol ? 36 : 32;
-  const titleMin = isTwoCol ? 26 : 24;
-  const subSize = isTwoCol ? 20 : 18;
-  const noteSize = isTwoCol ? 20 : 18;
-  const noteLineH = Math.round(noteSize * 1.28);
-  const pricePrimarySize = isTwoCol ? 30 : 28;
-  const priceStrikeSize = isTwoCol ? 24 : 22;
-  const salvageSecSize = isTwoCol ? 24 : 22;
+  const metaSize = isTwoCol ? 16 : 15;
+  const titleIdeal = isTwoCol ? 32 : 28;
+  const titleMin = isTwoCol ? 24 : 21;
+  const subSize = isTwoCol ? 16 : 15;
+  const noteSize = isTwoCol ? 16 : 15;
+  const noteLineH = Math.round(noteSize * 1.3);
+  const pricePrimarySize = isTwoCol ? 26 : 24;
+  const priceStrikeSize = isTwoCol ? 20 : 18;
+  const salvageSecSize = isTwoCol ? 20 : 18;
+  const pillFont = isTwoCol ? 20 : 18;
 
   const scratchCtx = createCanvas(10, 10).getContext('2d');
 
@@ -1054,25 +1170,27 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
     let noteLines: string[] = [];
     if (item.bottomNote?.trim()) {
       setFont(scratchCtx, 'semibold', noteSize);
-      noteLines = wrapText(scratchCtx, item.bottomNote.trim(), innerW, 2);
+      noteLines = wrapText(scratchCtx, item.bottomNote.trim(), innerW, 1);
     }
 
     let bodyH = padYTop;
-    if (metaText) bodyH += metaSize + 8;
+    if (metaText) bodyH += metaSize + 7;
     bodyH += title.lines.length * title.lineHeight;
-    if (subtitleLine) bodyH += 5 + subSize + 4;
-    if (salvageLayout) bodyH += 8 + salvageLayout.height;
-    else if (priceLayout) bodyH += 8 + priceLayout.height;
-    if (noteLines.length > 0) bodyH += 6 + noteLines.length * noteLineH;
+    if (subtitleLine) bodyH += 4 + subSize + 4;
+    if (salvageLayout) bodyH += 7 + salvageLayout.height;
+    else if (priceLayout) bodyH += 7 + priceLayout.height;
+    if (noteLines.length > 0) bodyH += 5 + noteLines.length * noteLineH;
     bodyH += padYBottom;
 
     return { metaText, title, subtitleLine, salvageLayout, priceLayout, noteLines, bodyHeight: bodyH };
   });
 
-  const rowHeights = grid.rows.map((row) =>
-    Math.max(...row.map((cell) => imgH + measured[cell.index].bodyHeight)),
-  );
+  // Uniform card bottom height across every row in the grid!
+  const uniformRowH = Math.max(...measured.map((m) => imgH + m.bodyHeight));
+  const rowHeights = grid.rows.map(() => uniformRowH);
+
   const totalHeight =
+    HEADER_HEIGHT +
     PAD_TOP +
     rowHeights.reduce((a, b) => a + b, 0) +
     Math.max(0, rowHeights.length - 1) * CARD_GAP +
@@ -1080,8 +1198,9 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
 
   const images = await prefetchImages(items.map((i) => i.imageUrl));
   const { canvas, ctx } = createHighDpiCanvas(totalHeight);
+  await drawHeaderStrip(ctx, header);
 
-  let curY = PAD_TOP;
+  let curY = HEADER_HEIGHT + PAD_TOP;
   for (let r = 0; r < grid.rows.length; r++) {
     const row = grid.rows[r];
     const rowH = rowHeights[r];
@@ -1102,23 +1221,21 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
         0,
       ]);
 
+      // Scaled-down 18–20px corner pills so they never crowd 3x2 vehicle roofs
       const roleLabel = item.roleLabel.toUpperCase();
-      const basePillFont = isTwoCol ? 28 : 26;
       const rightBadges = item.rightBadges?.slice(0, 2) ?? [];
-
-      const leftW = measurePillWidth(ctx, roleLabel, basePillFont, 14);
+      const leftW = measurePillWidth(ctx, roleLabel, pillFont, 10);
       const firstRightW =
-        rightBadges.length > 0 ? measurePillWidth(ctx, rightBadges[0].label, basePillFont, 14) : 0;
+        rightBadges.length > 0 ? measurePillWidth(ctx, rightBadges[0].label, pillFont, 10) : 0;
+      const collides = rightBadges.length > 0 && leftW + firstRightW + 28 > w;
 
-      const collides = rightBadges.length > 0 && leftW + firstRightW + 30 > w;
-
-      const leftRes = drawPill(ctx, roleLabel, item.roleTone, x + 10, curY + 10, basePillFont, 14, 7, 8);
+      const leftRes = drawPill(ctx, roleLabel, item.roleTone, x + 10, curY + 10, pillFont, 10, 5, 6);
 
       if (rightBadges.length > 0) {
-        let badgeY = collides ? curY + 10 + leftRes.height + 8 : curY + 10;
+        let badgeY = collides ? curY + 10 + leftRes.height + 6 : curY + 10;
         for (const badge of rightBadges) {
-          const rPillW = measurePillWidth(ctx, badge.label, basePillFont, 14);
-          const res = drawPill(ctx, badge.label, badge.tone, x + w - rPillW - 10, badgeY, basePillFont, 14, 7, 8);
+          const rPillW = measurePillWidth(ctx, badge.label, pillFont, 10);
+          const res = drawPill(ctx, badge.label, badge.tone, x + w - rPillW - 10, badgeY, pillFont, 10, 5, 6);
           badgeY += res.height + 6;
         }
       }
@@ -1130,7 +1247,7 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
         setFont(ctx, 'semibold', metaSize);
         ctx.fillStyle = COLOR_TEXT_META;
         ctx.fillText(truncateText(ctx, m.metaText, innerW), textX, textY + metaSize);
-        textY += metaSize + 8;
+        textY += metaSize + 7;
       }
 
       setFont(ctx, 'bold', m.title.fontSize);
@@ -1141,7 +1258,7 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
       }
 
       if (m.subtitleLine) {
-        textY += 5;
+        textY += 4;
         setFont(ctx, 'semibold', subSize);
         ctx.fillStyle = COLOR_TEXT_META;
         ctx.fillText(m.subtitleLine, textX, textY + subSize);
@@ -1150,7 +1267,7 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
 
       const bottomBlockH =
         (m.salvageLayout ? m.salvageLayout.height : m.priceLayout ? m.priceLayout.height : 0) +
-        (m.noteLines.length > 0 ? 6 + m.noteLines.length * noteLineH : 0);
+        (m.noteLines.length > 0 ? 5 + m.noteLines.length * noteLineH : 0);
 
       let bottomY = Math.max(textY + 6, curY + rowH - padYBottom - bottomBlockH);
 
@@ -1166,9 +1283,9 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
           setFont(ctx, 'semibold', salvageSecSize);
           ctx.fillStyle = COLOR_SCRAP_GREY;
           if (sl.stacked) {
-            ctx.fillText(sl.secondaryText, textX, bottomY + Math.round(pricePrimarySize * 1.15) + 4 + salvageSecSize);
+            ctx.fillText(sl.secondaryText, textX, bottomY + Math.round(pricePrimarySize * 1.16) + 4 + salvageSecSize);
           } else {
-            ctx.fillText(sl.secondaryText, textX + pW + 14, pBase - 1);
+            ctx.fillText(sl.secondaryText, textX + pW + 12, pBase - 1);
           }
         }
 
@@ -1176,17 +1293,17 @@ export async function renderRoleVehicleGrid(items: RoleVehicleCardData[]): Promi
           const worthTopY =
             bottomY +
             (sl.stacked
-              ? Math.round(pricePrimarySize * 1.15) + 4 + Math.round(salvageSecSize * 1.18)
+              ? Math.round(pricePrimarySize * 1.16) + 4 + Math.round(salvageSecSize * 1.18)
               : Math.round(pricePrimarySize * 1.18)) +
-            6;
+            5;
           setFont(ctx, 'semibold', subSize);
           ctx.fillStyle = COLOR_TEXT_META;
           ctx.fillText(sl.worthLine, textX, worthTopY + subSize);
         }
-        bottomY += sl.height + 6;
+        bottomY += sl.height + 5;
       } else if (m.priceLayout) {
         drawPriceRow(ctx, m.priceLayout, textX, bottomY, pricePrimarySize, priceStrikeSize);
-        bottomY += m.priceLayout.height + 6;
+        bottomY += m.priceLayout.height + 5;
       }
 
       if (m.noteLines.length > 0) {
@@ -1251,7 +1368,7 @@ function drawBonusPhotoCard(
 ): void {
   const tone = multiplierTone(card.multiplierValue);
   const padX = isHero ? 18 : 14;
-  const padBottom = isHero ? 15 : 13;
+  const padBottom = isHero ? 14 : 13;
   const innerW = w - padX * 2;
 
   ctx.save();
@@ -1267,20 +1384,21 @@ function drawBonusPhotoCard(
     drawTintedFallbackBackdrop(ctx, x, y, w, h, tone);
   }
 
-  const scrim = ctx.createLinearGradient(x, y + h * 0.14, x, y + h);
-  scrim.addColorStop(0, 'rgba(14, 15, 19, 0.05)');
-  scrim.addColorStop(0.42, 'rgba(14, 15, 19, 0.72)');
-  scrim.addColorStop(0.72, 'rgba(14, 15, 19, 0.94)');
+  const scrim = ctx.createLinearGradient(x, y + h * 0.16, x, y + h);
+  scrim.addColorStop(0, 'rgba(14, 15, 19, 0.04)');
+  scrim.addColorStop(0.45, 'rgba(14, 15, 19, 0.72)');
+  scrim.addColorStop(0.74, 'rgba(14, 15, 19, 0.94)');
   scrim.addColorStop(1, 'rgba(14, 15, 19, 0.98)');
   ctx.fillStyle = scrim;
   ctx.fillRect(x, y, w, h);
 
-  const pillFont = isHero ? 28 : 26;
-  drawPill(ctx, card.multiplierLabel.toUpperCase(), tone, x + padX, y + 12, pillFont, 14, 7, 8);
+  // Calibrated 18–20px multiplier pill (10px inset)
+  const pillFont = isHero ? 20 : 18;
+  drawPill(ctx, card.multiplierLabel.toUpperCase(), tone, x + 10, y + 10, pillFont, 10, 5, 6);
 
-  const boostSize = isHero ? 30 : 28;
-  const strikeSize = isHero ? 23 : 22;
-  const scopeSize = isHero ? 19 : 18;
+  const boostSize = isHero ? 26 : 24;
+  const strikeSize = isHero ? 20 : 18;
+  const scopeSize = isHero ? 16 : 15;
   const p = card.payout;
 
   let payoutBlockH = 0;
@@ -1305,21 +1423,21 @@ function drawBonusPhotoCard(
     if (payoutSingleLine) {
       payoutBlockH = boostSize + 4;
     } else if (strikeOnLine1) {
-      payoutBlockH = boostSize + 6 + scopeSize + 4;
+      payoutBlockH = boostSize + 5 + scopeSize + 4;
     } else {
-      payoutBlockH = boostSize + 6 + Math.max(strikeSize, scopeSize) + 4;
+      payoutBlockH = boostSize + 5 + Math.max(strikeSize, scopeSize) + 4;
     }
   } else {
     setFont(ctx, 'semibold', scopeSize);
     const lines = wrapText(ctx, p.scopeText, innerW, 2);
-    payoutBlockH = lines.length * (scopeSize + 5);
+    payoutBlockH = lines.length * (scopeSize + 4);
   }
 
-  const titleIdeal = isHero ? 35 : 32;
-  const titleMin = isHero ? 26 : 22;
+  const titleIdeal = isHero ? 32 : 28;
+  const titleMin = isHero ? 24 : 21;
   const titleLayout = layoutAutoShrinkTitle(ctx, card.title, innerW, titleIdeal, titleMin);
   const titleBlockH = titleLayout.lines.length * titleLayout.lineHeight;
-  const gapBetween = 8;
+  const gapBetween = 6;
 
   let curY = y + h - padBottom - payoutBlockH - gapBetween - titleBlockH;
 
@@ -1344,7 +1462,7 @@ function drawBonusPhotoCard(
       if (p.baseText) {
         px += 10;
         setFont(ctx, 'semibold', strikeSize);
-        px += drawStrikethroughText(ctx, p.baseText, px, pBaseY - 1, COLOR_TEXT_STRIKE, 2.2);
+        px += drawStrikethroughText(ctx, p.baseText, px, pBaseY - 1, COLOR_TEXT_STRIKE, 1.9);
       }
       if (p.scopeText) {
         setFont(ctx, 'semibold', scopeSize);
@@ -1352,15 +1470,15 @@ function drawBonusPhotoCard(
         if (payoutSingleLine) {
           ctx.fillText(` • ${p.scopeText}`, px, pBaseY - 1);
         } else {
-          ctx.fillText(truncateText(ctx, p.scopeText, innerW), x + padX, curY + boostSize + 6 + scopeSize);
+          ctx.fillText(truncateText(ctx, p.scopeText, innerW), x + padX, curY + boostSize + 5 + scopeSize);
         }
       }
     } else {
       let lx = x + padX;
-      const l2BaseY = curY + boostSize + 6 + strikeSize;
+      const l2BaseY = curY + boostSize + 5 + strikeSize;
       if (p.baseText) {
         setFont(ctx, 'semibold', strikeSize);
-        lx += drawStrikethroughText(ctx, p.baseText, lx, l2BaseY, COLOR_TEXT_STRIKE, 2.2);
+        lx += drawStrikethroughText(ctx, p.baseText, lx, l2BaseY, COLOR_TEXT_STRIKE, 1.9);
       }
       if (p.scopeText) {
         setFont(ctx, 'semibold', scopeSize);
@@ -1375,7 +1493,7 @@ function drawBonusPhotoCard(
     ctx.fillStyle = COLOR_TEXT_SUB;
     const lines = wrapText(ctx, p.scopeText, innerW, 2);
     lines.forEach((line, li) => {
-      ctx.fillText(line, x + padX, curY + li * (scopeSize + 5) + scopeSize);
+      ctx.fillText(line, x + padX, curY + li * (scopeSize + 4) + scopeSize);
     });
   }
 
@@ -1387,7 +1505,10 @@ function drawBonusPhotoCard(
   ctx.stroke();
 }
 
-export async function renderBonusesInfographic(data: BonusesPhotoData): Promise<Buffer> {
+export async function renderBonusesInfographic(
+  data: BonusesPhotoData,
+  header: HeaderStripSpec,
+): Promise<Buffer> {
   ensureFontsRegistered();
   const scratchCtx = createCanvas(10, 10).getContext('2d');
 
@@ -1402,41 +1523,41 @@ export async function renderBonusesInfographic(data: BonusesPhotoData): Promise<
   let chTitleLines: string[] = [];
   let chSubLine = '';
   let chPillW = 0;
-  const chRewardFont = 28;
+  const chRewardFont = 22;
   if (data.weeklyChallenge && data.weeklyChallenge.title.trim()) {
     if (data.weeklyChallenge.rewardPill) {
-      chPillW = measurePillWidth(scratchCtx, data.weeklyChallenge.rewardPill, chRewardFont, 16);
+      chPillW = measurePillWidth(scratchCtx, data.weeklyChallenge.rewardPill, chRewardFont, 14);
     }
     const textMaxW = INNER_WIDTH - 46 - (chPillW ? chPillW + 24 : 0);
-    setFont(scratchCtx, 'bold', 30);
+    setFont(scratchCtx, 'bold', 28);
     chTitleLines = wrapText(scratchCtx, data.weeklyChallenge.title.trim(), textMaxW, 2);
     if (data.weeklyChallenge.subtext?.trim()) {
-      setFont(scratchCtx, 'semibold', 19);
+      setFont(scratchCtx, 'semibold', 16);
       chSubLine = truncateText(scratchCtx, data.weeklyChallenge.subtext.trim(), textMaxW);
     }
-    const topPillH = pillHeightForFont(24, 6);
+    const topPillH = pillHeightForFont(18, 5);
     challengeH = Math.max(
-      148,
-      16 + topPillH + 12 + chTitleLines.length * 36 + (chSubLine ? 6 + 24 : 0) + 16,
+      132,
+      16 + topPillH + 10 + chTitleLines.length * 33 + (chSubLine ? 5 + 21 : 0) + 16,
     );
   }
 
   const headlineGrid = computeGrid(data.headlineBonuses.length);
-  const heroCardH = headlineGrid.cols === 2 ? 290 : 254;
+  const heroCardH = headlineGrid.cols === 2 ? 270 : 238;
 
   const standardGrid = computeGrid(data.standardBonuses.length);
-  const stdCardH = standardGrid.cols === 2 ? 268 : 244;
+  const stdCardH = standardGrid.cols === 2 ? 250 : 226;
 
   const rewards = (data.rewardsAndUnlocks ?? []).filter(Boolean).slice(0, 5);
   let rewardsH = 0;
   let rewardLines: Array<{ lines: string[]; height: number }> = [];
   if (rewards.length > 0) {
-    setFont(scratchCtx, 'semibold', 19);
+    setFont(scratchCtx, 'semibold', 16);
     rewardLines = rewards.map((r) => {
       const lines = wrapText(scratchCtx, r, INNER_WIDTH - 56, 2);
-      return { lines, height: lines.length * 25 + 6 };
+      return { lines, height: lines.length * 22 + 5 };
     });
-    rewardsH = 16 + pillHeightForFont(22, 6) + 12 + rewardLines.reduce((s, r) => s + r.height, 0) + 14;
+    rewardsH = 14 + pillHeightForFont(18, 5) + 10 + rewardLines.reduce((s, r) => s + r.height, 0) + 14;
   }
 
   const sectionHeights: number[] = [];
@@ -1446,13 +1567,16 @@ export async function renderBonusesInfographic(data: BonusesPhotoData): Promise<
   if (rewardsH > 0) sectionHeights.push(rewardsH);
 
   const totalHeight =
+    HEADER_HEIGHT +
     PAD_TOP +
     sectionHeights.reduce((a, b) => a + b, 0) +
     Math.max(0, sectionHeights.length - 1) * CARD_GAP +
     PAD_BOTTOM;
 
   const { canvas, ctx } = createHighDpiCanvas(totalHeight);
-  let curY = PAD_TOP;
+  await drawHeaderStrip(ctx, header);
+
+  let curY = HEADER_HEIGHT + PAD_TOP;
 
   if (challengeH > 0 && data.weeklyChallenge) {
     const ch = data.weeklyChallenge;
@@ -1479,42 +1603,39 @@ export async function renderBonusesInfographic(data: BonusesPhotoData): Promise<
       ctx.fillStyle = scrim;
       ctx.fillRect(PAD_SIDE, curY, INNER_WIDTH, challengeH);
     } else {
-      const glow = ctx.createLinearGradient(PAD_SIDE, curY, PAD_SIDE + INNER_WIDTH, curY);
-      glow.addColorStop(0, '#262219');
-      glow.addColorStop(1, '#1D1E22');
-      ctx.fillStyle = glow;
+      ctx.fillStyle = '#22201B';
       ctx.fillRect(PAD_SIDE, curY, INNER_WIDTH, challengeH);
     }
 
     ctx.fillStyle = '#F5B82E';
-    ctx.fillRect(PAD_SIDE, curY, 6, challengeH);
+    ctx.fillRect(PAD_SIDE, curY, 5, challengeH);
     ctx.restore();
 
     drawRoundedRectPath(ctx, PAD_SIDE, curY, INNER_WIDTH, challengeH, CARD_RADIUS);
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.strokeStyle = '#C99624';
     ctx.stroke();
 
-    const chPill = drawPill(ctx, 'WEEKLY CHALLENGE', 'gold', PAD_SIDE + 22, curY + 16, 24, 14, 6, 8);
+    const chPill = drawPill(ctx, 'WEEKLY CHALLENGE', 'gold', PAD_SIDE + 20, curY + 15, 18, 10, 5, 6);
 
-    let ty = curY + 16 + chPill.height + 12;
-    setFont(ctx, 'bold', 30);
+    let ty = curY + 15 + chPill.height + 10;
+    setFont(ctx, 'bold', 28);
     ctx.fillStyle = COLOR_TEXT_PRIMARY;
     for (const line of chTitleLines) {
-      ctx.fillText(line, PAD_SIDE + 22, ty + 28);
-      ty += 36;
+      ctx.fillText(line, PAD_SIDE + 20, ty + 26);
+      ty += 33;
     }
     if (chSubLine) {
-      setFont(ctx, 'semibold', 19);
+      setFont(ctx, 'semibold', 16);
       ctx.fillStyle = COLOR_TEXT_SUB;
-      ctx.fillText(chSubLine, PAD_SIDE + 22, ty + 22);
+      ctx.fillText(chSubLine, PAD_SIDE + 20, ty + 18);
     }
 
     if (ch.rewardPill) {
-      const pillH = pillHeightForFont(chRewardFont, 9);
-      const pillX = PAD_SIDE + INNER_WIDTH - chPillW - 22;
+      const pillH = pillHeightForFont(chRewardFont, 7);
+      const pillX = PAD_SIDE + INNER_WIDTH - chPillW - 20;
       const pillY = curY + Math.round((challengeH - pillH) / 2);
-      drawPill(ctx, ch.rewardPill, 'gold', pillX, pillY, chRewardFont, 16, 9, 10);
+      drawPill(ctx, ch.rewardPill, 'gold', pillX, pillY, chRewardFont, 14, 7, 8);
     }
 
     curY += challengeH + CARD_GAP;
@@ -1540,21 +1661,21 @@ export async function renderBonusesInfographic(data: BonusesPhotoData): Promise<
 
   if (rewardsH > 0) {
     drawCardShell(ctx, PAD_SIDE, curY, INNER_WIDTH, rewardsH);
-    const rx = PAD_SIDE + 20;
-    let ry = curY + 16;
-    const pRes = drawPill(ctx, 'REWARDS & UNLOCKS', 'cyan', rx, ry, 22, 13, 6, 8);
-    ry += pRes.height + 12;
+    const rx = PAD_SIDE + 18;
+    let ry = curY + 14;
+    const pRes = drawPill(ctx, 'REWARDS & UNLOCKS', 'cyan', rx, ry, 18, 10, 5, 6);
+    ry += pRes.height + 10;
 
-    setFont(ctx, 'semibold', 19);
+    setFont(ctx, 'semibold', 16);
     for (const item of rewardLines) {
       ctx.fillStyle = '#22D3EE';
       ctx.beginPath();
-      ctx.arc(rx + 6, ry + 13, 4, 0, Math.PI * 2);
+      ctx.arc(rx + 6, ry + 11, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#ECEFF4';
       item.lines.forEach((line, li) => {
-        ctx.fillText(line, rx + 22, ry + li * 25 + 19);
+        ctx.fillText(line, rx + 20, ry + li * 22 + 16);
       });
       ry += item.height;
     }
@@ -1563,10 +1684,11 @@ export async function renderBonusesInfographic(data: BonusesPhotoData): Promise<
   return canvas.encode('webp', WEBP_QUALITY);
 }
 
-// ── Archetype 4B: Rotating Content & Weekly Trials Infographic (Jumbo Scale) ─
+// ── Archetype 4B: Rotating Content & Weekly Trials Infographic ────────────────
 
 export async function renderRotatingTrialsInfographic(
   data: RotatingTrialsInfographicData,
+  header: HeaderStripSpec,
 ): Promise<Buffer> {
   ensureFontsRegistered();
   const scratchCtx = createCanvas(10, 10).getContext('2d');
@@ -1580,20 +1702,20 @@ export async function renderRotatingTrialsInfographic(
       ? Math.floor((INNER_WIDTH - CARD_GAP) / 2)
       : INNER_WIDTH;
 
-  const pillFontTop = 24;
-  const pillHTop = pillHeightForFont(pillFontTop, 6);
+  const pillFontTop = 18;
+  const pillHTop = pillHeightForFont(pillFontTop, 5);
 
   let topBandH = 0;
   if (highlights.length > 0) {
     const heights = highlights.map((hl) => {
       const hasImg = Boolean(hl.imageUrl && images.get(hl.imageUrl));
-      let h = 16 + pillHTop + 14;
+      let h = 16 + pillHTop + 12;
       if (hl.items && hl.items.length > 1) {
-        h += 38 + 10 + hl.items.length * 42 + 14;
+        h += 34 + 10 + hl.items.length * 38 + 14;
       } else {
-        h += 40 + (hl.subtitle ? 8 + 48 : 0) + 18;
+        h += 36 + (hl.subtitle ? 8 + 42 : 0) + 18;
       }
-      return Math.max(hasImg ? 188 : 156, h);
+      return Math.max(hasImg ? 172 : 144, h);
     });
     topBandH = Math.max(...heights);
   }
@@ -1604,29 +1726,30 @@ export async function renderRotatingTrialsInfographic(
       ? Math.floor((INNER_WIDTH - CARD_GAP * 2) / 3)
       : Math.floor((INNER_WIDTH - CARD_GAP) / 2);
 
-  const trialPillH = pillHeightForFont(24, 6);
+  const trialPillH = pillHeightForFont(18, 5);
   const measuredTrials = trials.map((t) => {
     const innerW = trialCardW - 32;
-    const title = layoutAutoShrinkTitle(scratchCtx, t.name, innerW, 30, 22);
+    const title = layoutAutoShrinkTitle(scratchCtx, t.name, innerW, 28, 21);
     let subLine = '';
     if (t.restriction?.trim()) {
-      setFont(scratchCtx, 'semibold', 19);
+      setFont(scratchCtx, 'semibold', 16);
       subLine = truncateText(scratchCtx, t.restriction.trim(), innerW);
     }
     const h =
-      20 +
+      18 +
       trialPillH +
-      14 +
+      12 +
       title.lines.length * title.lineHeight +
-      (subLine ? 8 + 24 : 0) +
-      (t.payoutHint ? 14 + 28 : 0) +
-      18;
+      (subLine ? 6 + 20 : 0) +
+      (t.payoutHint ? 12 + 26 : 0) +
+      16;
     return { title, subLine, h };
   });
 
-  const bottomBandH = trials.length > 0 ? Math.max(182, ...measuredTrials.map((m) => m.h)) : 0;
+  const bottomBandH = trials.length > 0 ? Math.max(166, ...measuredTrials.map((m) => m.h)) : 0;
 
   const totalHeight =
+    HEADER_HEIGHT +
     PAD_TOP +
     topBandH +
     (topBandH > 0 && bottomBandH > 0 ? CARD_GAP : 0) +
@@ -1634,7 +1757,9 @@ export async function renderRotatingTrialsInfographic(
     PAD_BOTTOM;
 
   const { canvas, ctx } = createHighDpiCanvas(totalHeight);
-  let curY = PAD_TOP;
+  await drawHeaderStrip(ctx, header);
+
+  let curY = HEADER_HEIGHT + PAD_TOP;
 
   if (highlights.length > 0) {
     highlights.forEach((hl, i) => {
@@ -1646,26 +1771,26 @@ export async function renderRotatingTrialsInfographic(
       drawRoundedRectPath(ctx, x, curY, hCardW, topBandH, CARD_RADIUS);
       ctx.clip();
       ctx.fillStyle = accentColor;
-      ctx.fillRect(x, curY, 6, topBandH);
+      ctx.fillRect(x, curY, 5, topBandH);
       ctx.restore();
 
       const img = hl.imageUrl ? (images.get(hl.imageUrl) ?? null) : null;
-      const textStartX = x + 20;
-      let textMaxW = hCardW - 40;
+      const textStartX = x + 18;
+      let textMaxW = hCardW - 36;
 
       if (img && (!hl.items || hl.items.length <= 1)) {
-        const thumbH = Math.min(topBandH - 32, 136);
+        const thumbH = Math.min(topBandH - 28, 132);
         const thumbW = Math.round(thumbH * (16 / 9));
         const thumbX = x + hCardW - thumbW - 14;
         const thumbY = curY + Math.round((topBandH - thumbH) / 2);
         drawCoverImageFrame(ctx, img, thumbX, thumbY, thumbW, thumbH, hl.title, [10, 10, 10, 10]);
-        textMaxW = thumbX - textStartX - 16;
+        textMaxW = thumbX - textStartX - 14;
       }
 
-      const tagRes = drawPill(ctx, hl.tag.toUpperCase(), hl.tagTone, textStartX, curY + 16, pillFontTop, 13, 6, 8);
+      const tagRes = drawPill(ctx, hl.tag.toUpperCase(), hl.tagTone, textStartX, curY + 14, pillFontTop, 10, 5, 6);
 
-      let ty = curY + 16 + tagRes.height + 14;
-      const titleLayout = layoutAutoShrinkTitle(scratchCtx, hl.title, textMaxW, 32, 24);
+      let ty = curY + 14 + tagRes.height + 12;
+      const titleLayout = layoutAutoShrinkTitle(scratchCtx, hl.title, textMaxW, 30, 22);
       setFont(ctx, 'bold', titleLayout.fontSize);
       ctx.fillStyle = COLOR_TEXT_PRIMARY;
       for (const line of titleLayout.lines) {
@@ -1676,9 +1801,9 @@ export async function renderRotatingTrialsInfographic(
       if (hl.items && hl.items.length > 1) {
         ty += 8;
         const chipW = textMaxW;
-        const chipH = 36;
+        const chipH = 32;
         for (const target of hl.items) {
-          drawRoundedRectPath(ctx, textStartX, ty, chipW, chipH, 8);
+          drawRoundedRectPath(ctx, textStartX, ty, chipW, chipH, 7);
           ctx.fillStyle = COLOR_CHIP_BG;
           ctx.fill();
           ctx.lineWidth = 1;
@@ -1687,20 +1812,20 @@ export async function renderRotatingTrialsInfographic(
 
           ctx.fillStyle = accentColor;
           ctx.beginPath();
-          ctx.arc(textStartX + 14, ty + chipH / 2, 4, 0, Math.PI * 2);
+          ctx.arc(textStartX + 13, ty + chipH / 2, 3.5, 0, Math.PI * 2);
           ctx.fill();
 
-          setFont(ctx, 'semibold', 19);
+          setFont(ctx, 'semibold', 16);
           ctx.fillStyle = '#F3F4F6';
-          ctx.fillText(truncateText(ctx, target, chipW - 36), textStartX + 28, ty + 24);
+          ctx.fillText(truncateText(ctx, target, chipW - 34), textStartX + 26, ty + 21);
           ty += chipH + 6;
         }
       } else if (hl.subtitle?.trim()) {
-        setFont(ctx, 'semibold', 19);
+        setFont(ctx, 'semibold', 16);
         ctx.fillStyle = COLOR_TEXT_SUB;
         const subLines = wrapText(ctx, hl.subtitle.trim(), textMaxW, 2);
         subLines.forEach((sl, si) => {
-          ctx.fillText(sl, textStartX, ty + 8 + si * 25 + 18);
+          ctx.fillText(sl, textStartX, ty + 8 + si * 22 + 15);
         });
       }
     });
@@ -1722,13 +1847,13 @@ export async function renderRotatingTrialsInfographic(
       drawRoundedRectPath(ctx, x, curY, trialCardW, bottomBandH, CARD_RADIUS);
       ctx.clip();
       ctx.fillStyle = accentColor;
-      ctx.fillRect(x, curY, trialCardW, 5);
+      ctx.fillRect(x, curY, trialCardW, 4);
       ctx.restore();
 
       const tx = x + 16;
-      const pillRes = drawPill(ctx, trial.category.toUpperCase(), trial.tone, tx, curY + 18, 24, 13, 6, 8);
+      const pillRes = drawPill(ctx, trial.category.toUpperCase(), trial.tone, tx, curY + 16, 18, 10, 5, 6);
 
-      let ty = curY + 18 + pillRes.height + 14;
+      let ty = curY + 16 + pillRes.height + 12;
       setFont(ctx, 'bold', m.title.fontSize);
       ctx.fillStyle = COLOR_TEXT_PRIMARY;
       for (const line of m.title.lines) {
@@ -1737,15 +1862,15 @@ export async function renderRotatingTrialsInfographic(
       }
 
       if (m.subLine) {
-        setFont(ctx, 'semibold', 19);
+        setFont(ctx, 'semibold', 16);
         ctx.fillStyle = COLOR_TEXT_SUB;
-        ctx.fillText(m.subLine, tx, ty + 22);
+        ctx.fillText(m.subLine, tx, ty + 18);
       }
 
       if (trial.payoutHint) {
         setFont(ctx, 'bold', 22);
         ctx.fillStyle = COLOR_BOOST_GREEN;
-        ctx.fillText(trial.payoutHint, tx, curY + bottomBandH - 18);
+        ctx.fillText(trial.payoutHint, tx, curY + bottomBandH - 16);
       }
     });
   }
