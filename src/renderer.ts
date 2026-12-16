@@ -8,6 +8,11 @@ import {
   type Image,
   type SKRSContext2D,
 } from '@napi-rs/canvas';
+import {
+  renderTrialMapCrop,
+  type TrialCoordEntry,
+  type TrialKind,
+} from './maps';
 
 // ── Constants & Design Tokens ─────────────────────────────────────────────────
 
@@ -37,8 +42,6 @@ const COLOR_TEXT_SUB = '#C4C9D4';
 const COLOR_TEXT_STRIKE = '#A1A7B3';
 const COLOR_BOOST_GREEN = '#4ADE80';
 const COLOR_SCRAP_GREY = '#D0D5DF';
-const COLOR_CHIP_BG = '#1B1D22';
-const COLOR_CHIP_BORDER = '#2F333D';
 
 // Strict badge contrast pairs: NEVER white text on gold/lime/claim-green/cyan.
 export type BadgeTone =
@@ -64,7 +67,7 @@ const BADGE_PALETTE: Record<BadgeTone, { bg: string; fg: string }> = {
   orange:  { bg: '#EA580C', fg: '#FFFFFF' },
   gold:    { bg: '#F5B82E', fg: '#111214' },
   lime:    { bg: '#76E04A', fg: '#111214' },
-  cyan:    { bg: '#22D3EE', fg: '#111214' },
+  cyan:    { bg: '#06B6D4', fg: '#111214' },
   neutral: { bg: '#343841', fg: '#FFFFFF' },
 };
 
@@ -197,25 +200,37 @@ export interface BonusesPhotoData {
   rewardsAndUnlocks?: string[];
 }
 
-export interface RotatingHighlightItem {
-  tag: string;
-  tagTone: BadgeTone;
+export interface KortzPaintingCardData {
   title: string;
-  subtitle?: string | null;
-  items?: string[];
+  firstSale?: number | null;
+  hardShort?: string | null;
+  repeatShort?: string | null;
+  bonusTag?: string | null;
+  localImagePath?: string | null;
+  imageUrl?: string | null;
+}
+
+export interface FibPriorityCardData {
+  title: string;
+  subtitle: string;
+  priorityPayout?: number | null;
+  basePayout?: number | null;
+  challengesNote?: string | null;
   imageUrl?: string | null;
 }
 
 export interface TrialCardData {
   category: string;
   tone: BadgeTone;
+  trialKind: TrialKind;
   name: string;
-  restriction?: string | null;
+  subtitle?: string | null;
   payoutHint?: string | null;
+  coord?: TrialCoordEntry | null;
 }
 
 export interface RotatingTrialsInfographicData {
-  highlights: RotatingHighlightItem[];
+  fibPriority?: FibPriorityCardData | null;
   trials: TrialCardData[];
 }
 
@@ -1684,7 +1699,202 @@ export async function renderBonusesInfographic(
   return canvas.encode('webp', WEBP_QUALITY);
 }
 
-// ── Archetype 4B: Rotating Content & Weekly Trials Infographic ────────────────
+// ── Archetype 4B: The Kortz Center Heist Primary Targets Infographic ──────────
+
+function computeKortzGrid(count: number): GridSpec {
+  if (count <= 0) return { cols: 1, cardWidth: 377, rows: [] };
+
+  let cols: number;
+  let cardWidth: number;
+  if (count === 1) {
+    cols = 1;
+    cardWidth = 377;
+  } else if (count === 2) {
+    cols = 2;
+    cardWidth = 420;
+  } else if (count === 3) {
+    cols = 3;
+    cardWidth = Math.floor((INNER_WIDTH - CARD_GAP * 2) / 3); // 377px
+  } else {
+    cols = 4;
+    cardWidth = Math.floor((INNER_WIDTH - CARD_GAP * 3) / 4); // 279px
+  }
+
+  const rows: GridCell[][] = [];
+  for (let i = 0; i < count; i += cols) {
+    const sliceLen = Math.min(cols, count - i);
+    const rowTotalW = sliceLen * cardWidth + (sliceLen - 1) * CARD_GAP;
+    const startX = Math.round((CANVAS_WIDTH - rowTotalW) / 2);
+    const rowCells: GridCell[] = [];
+    for (let c = 0; c < sliceLen; c++) {
+      rowCells.push({
+        index: i + c,
+        row: rows.length,
+        x: startX + c * (cardWidth + CARD_GAP),
+        width: cardWidth,
+      });
+    }
+    rows.push(rowCells);
+  }
+
+  return { cols, cardWidth, rows };
+}
+
+async function loadKortzPaintingImage(card: KortzPaintingCardData): Promise<Image | null> {
+  if (card.localImagePath) {
+    const abs = join(process.cwd(), card.localImagePath);
+    if (existsSync(abs)) {
+      try {
+        return await loadImage(readFileSync(abs));
+      } catch {
+        /* fall through to remote URL */
+      }
+    }
+  }
+  if (card.imageUrl) {
+    return await fetchDecodedImage(card.imageUrl);
+  }
+  return null;
+}
+
+export async function renderKortzHeistInfographic(
+  cards: KortzPaintingCardData[],
+  header: HeaderStripSpec,
+): Promise<Buffer> {
+  ensureFontsRegistered();
+  const scratchCtx = createCanvas(10, 10).getContext('2d');
+
+  const grid = computeKortzGrid(cards.length);
+  const loadedImages = await Promise.all(cards.map((c) => loadKortzPaintingImage(c)));
+
+  const isFourCol = grid.cols >= 4;
+  const framePad = 12;
+  const frameW = grid.cardWidth - framePad * 2;
+  // Vertical ~3:4 gallery ratio (compact enough to keep container landscape on desktop/mobile)
+  const frameH = Math.round(frameW * (isFourCol ? 1.24 : 1.18));
+  const titleIdeal = isFourCol ? 21 : 23;
+  const titleMin = isFourCol ? 18 : 20;
+  const priceSize = isFourCol ? 23 : 26;
+  const tierSize = isFourCol ? 15 : 16;
+
+  const measured = cards.map((card) => {
+    const textW = grid.cardWidth - 28;
+    const title = layoutAutoShrinkTitle(scratchCtx, card.title, textW, titleIdeal, titleMin);
+    const hasPrice = typeof card.firstSale === 'number' && card.firstSale > 0;
+    const tierLine =
+      hasPrice && card.hardShort && card.repeatShort
+        ? `Hard ${card.hardShort} • Repeat ${card.repeatShort}`
+        : null;
+
+    const bodyH =
+      14 +
+      title.lines.length * title.lineHeight +
+      (hasPrice ? 8 + Math.round(priceSize * 1.18) : 0) +
+      (tierLine ? 5 + Math.round(tierSize * 1.25) : 0) +
+      16;
+
+    return { title, hasPrice, tierLine, cardH: framePad + frameH + bodyH };
+  });
+
+  const rowHeights = grid.rows.map((row) => Math.max(...row.map((cell) => measured[cell.index].cardH)));
+  const totalHeight =
+    HEADER_HEIGHT +
+    PAD_TOP +
+    rowHeights.reduce((a, b) => a + b, 0) +
+    Math.max(0, rowHeights.length - 1) * CARD_GAP +
+    PAD_BOTTOM;
+
+  const { canvas, ctx } = createHighDpiCanvas(totalHeight);
+  await drawHeaderStrip(ctx, header);
+
+  let curY = HEADER_HEIGHT + PAD_TOP;
+
+  grid.rows.forEach((row, rIdx) => {
+    const rowH = rowHeights[rIdx];
+    for (const cell of row) {
+      const card = cards[cell.index];
+      const m = measured[cell.index];
+      const img = loadedImages[cell.index];
+
+      drawCardShell(ctx, cell.x, curY, cell.width, rowH);
+
+      // Dark #1B1D21 gallery frame with vertical painting fitted via `contain`
+      const fx = cell.x + framePad;
+      const fy = curY + framePad;
+      ctx.save();
+      drawRoundedRectPath(ctx, fx, fy, frameW, frameH, 8);
+      ctx.clip();
+      ctx.fillStyle = '#1B1D21';
+      ctx.fillRect(fx, fy, frameW, frameH);
+
+      if (img && img.width > 0 && img.height > 0) {
+        const innerPad = 10;
+        const availW = frameW - innerPad * 2;
+        const availH = frameH - innerPad * 2;
+        const scale = Math.min(availW / img.width, availH / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        const dx = fx + (frameW - dw) / 2;
+        const dy = fy + (frameH - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        setFont(ctx, 'semibold', 17);
+        const lines = wrapText(ctx, card.title, frameW - 32, 3);
+        const lineH = 22;
+        const startY = fy + (frameH - lines.length * lineH) / 2;
+        lines.forEach((line, li) => {
+          drawCenteredTextInBox(ctx, line, fx + frameW / 2, startY + li * lineH, lineH, '#687080');
+        });
+      }
+      ctx.restore();
+
+      // Subtle inner frame border
+      drawRoundedRectPath(ctx, fx, fy, frameW, frameH, 8);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#2B2E36';
+      ctx.stroke();
+
+      // Optional compact top-right bonus pill (e.g. BONUS)
+      if (card.bonusTag?.trim()) {
+        const tagText = card.bonusTag.trim().toUpperCase();
+        const pw = measurePillWidth(ctx, tagText, 16, 9);
+        drawPill(ctx, tagText, 'gold', fx + frameW - pw - 8, fy + 8, 16, 9, 4, 6);
+      }
+
+      // Text block below frame
+      const tx = cell.x + 14;
+      let ty = fy + frameH + 14;
+
+      setFont(ctx, 'bold', m.title.fontSize);
+      ctx.fillStyle = COLOR_TEXT_PRIMARY;
+      for (const line of m.title.lines) {
+        ctx.fillText(line, tx, ty + m.title.fontSize);
+        ty += m.title.lineHeight;
+      }
+
+      if (m.hasPrice && card.firstSale) {
+        ty += 8;
+        setFont(ctx, 'bold', priceSize);
+        ctx.fillStyle = COLOR_BOOST_GREEN;
+        ctx.fillText(formatDollars(card.firstSale), tx, ty + priceSize);
+        ty += Math.round(priceSize * 1.18);
+
+        if (m.tierLine) {
+          ty += 5;
+          setFont(ctx, 'semibold', tierSize);
+          ctx.fillStyle = COLOR_TEXT_STRIKE;
+          ctx.fillText(truncateText(ctx, m.tierLine, cell.width - 28), tx, ty + tierSize);
+        }
+      }
+    }
+
+    curY += rowH + CARD_GAP;
+  });
+
+  return canvas.encode('webp', WEBP_QUALITY);
+}
+
+// ── Archetype 4C: Rotating Content & Weekly Trials Infographic ────────────────
 
 export async function renderRotatingTrialsInfographic(
   data: RotatingTrialsInfographicData,
@@ -1693,60 +1903,56 @@ export async function renderRotatingTrialsInfographic(
   ensureFontsRegistered();
   const scratchCtx = createCanvas(10, 10).getContext('2d');
 
-  const highlights = data.highlights.slice(0, 2);
+  const fib = data.fibPriority ?? null;
   const trials = data.trials.slice(0, 3);
-  const images = await prefetchImages(highlights.map((h) => h.imageUrl));
 
-  const hCardW =
-    highlights.length === 2
-      ? Math.floor((INNER_WIDTH - CARD_GAP) / 2)
-      : INNER_WIDTH;
-
-  const pillFontTop = 18;
-  const pillHTop = pillHeightForFont(pillFontTop, 5);
-
-  let topBandH = 0;
-  if (highlights.length > 0) {
-    const heights = highlights.map((hl) => {
-      const hasImg = Boolean(hl.imageUrl && images.get(hl.imageUrl));
-      let h = 16 + pillHTop + 12;
-      if (hl.items && hl.items.length > 1) {
-        h += 34 + 10 + hl.items.length * 38 + 14;
-      } else {
-        h += 36 + (hl.subtitle ? 8 + 42 : 0) + 18;
-      }
-      return Math.max(hasImg ? 172 : 144, h);
-    });
-    topBandH = Math.max(...heights);
-  }
-
+  // Prefetch FIB artwork & render real GTA V dark-mode map crops in parallel
   const trialCols = Math.max(1, trials.length);
   const trialCardW =
     trials.length === 3
-      ? Math.floor((INNER_WIDTH - CARD_GAP * 2) / 3)
-      : Math.floor((INNER_WIDTH - CARD_GAP) / 2);
+      ? Math.floor((INNER_WIDTH - CARD_GAP * 2) / 3) // 377px
+      : trials.length === 2
+        ? Math.floor((INNER_WIDTH - CARD_GAP) / 2) // 573px
+        : 573;
 
-  const trialPillH = pillHeightForFont(18, 5);
+  const mapH = Math.round(trialCardW * (9 / 16));
+
+  const [fibImg, trialMaps] = await Promise.all([
+    fib?.imageUrl ? fetchDecodedImage(fib.imageUrl) : Promise.resolve(null),
+    Promise.all(
+      trials.map((t) =>
+        renderTrialMapCrop({
+          trialKind: t.trialKind,
+          coord: t.coord ?? null,
+          width: trialCardW * DPI_SCALE,
+          height: mapH * DPI_SCALE,
+        }),
+      ),
+    ),
+  ]);
+
+  // Measure Top Band (FIB Priority File)
+  const topBandH = fib ? 176 : 0;
+
+  // Measure Bottom Band (Trials & Races 3x1 row)
   const measuredTrials = trials.map((t) => {
-    const innerW = trialCardW - 32;
-    const title = layoutAutoShrinkTitle(scratchCtx, t.name, innerW, 28, 21);
+    const innerW = trialCardW - 28;
+    const title = layoutAutoShrinkTitle(scratchCtx, t.name, innerW, 23, 19);
     let subLine = '';
-    if (t.restriction?.trim()) {
-      setFont(scratchCtx, 'semibold', 16);
-      subLine = truncateText(scratchCtx, t.restriction.trim(), innerW);
+    if (t.subtitle?.trim()) {
+      setFont(scratchCtx, 'semibold', 15);
+      subLine = truncateText(scratchCtx, t.subtitle.trim(), innerW);
     }
-    const h =
-      18 +
-      trialPillH +
-      12 +
+    const footerH =
+      14 +
       title.lines.length * title.lineHeight +
-      (subLine ? 6 + 20 : 0) +
-      (t.payoutHint ? 12 + 26 : 0) +
+      (subLine ? 6 + 19 : 0) +
+      (t.payoutHint ? 10 + 25 : 0) +
       16;
-    return { title, subLine, h };
+    return { title, subLine, cardH: mapH + footerH };
   });
 
-  const bottomBandH = trials.length > 0 ? Math.max(166, ...measuredTrials.map((m) => m.h)) : 0;
+  const bottomBandH = trials.length > 0 ? Math.max(...measuredTrials.map((m) => m.cardH)) : 0;
 
   const totalHeight =
     HEADER_HEIGHT +
@@ -1761,99 +1967,119 @@ export async function renderRotatingTrialsInfographic(
 
   let curY = HEADER_HEIGHT + PAD_TOP;
 
-  if (highlights.length > 0) {
-    highlights.forEach((hl, i) => {
-      const x = PAD_SIDE + i * (hCardW + CARD_GAP);
-      drawCardShell(ctx, x, curY, hCardW, topBandH);
+  // 1. Top Band — FIB Priority File
+  if (fib && topBandH > 0) {
+    drawCardShell(ctx, PAD_SIDE, curY, INNER_WIDTH, topBandH);
 
-      const accentColor = BADGE_PALETTE[hl.tagTone].bg;
-      ctx.save();
-      drawRoundedRectPath(ctx, x, curY, hCardW, topBandH, CARD_RADIUS);
-      ctx.clip();
-      ctx.fillStyle = accentColor;
-      ctx.fillRect(x, curY, 5, topBandH);
-      ctx.restore();
+    // 5px cyan left accent bar clipped to card radius
+    ctx.save();
+    drawRoundedRectPath(ctx, PAD_SIDE, curY, INNER_WIDTH, topBandH, CARD_RADIUS);
+    ctx.clip();
+    ctx.fillStyle = '#06B6D4';
+    ctx.fillRect(PAD_SIDE, curY, 5, topBandH);
+    ctx.restore();
 
-      const img = hl.imageUrl ? (images.get(hl.imageUrl) ?? null) : null;
-      const textStartX = x + 18;
-      let textMaxW = hCardW - 36;
+    // Right column: clean rounded 16:9 preview image
+    const thumbH = topBandH - 28; // 148px
+    const thumbW = Math.round(thumbH * (16 / 9)); // 263px
+    const thumbX = PAD_SIDE + INNER_WIDTH - thumbW - 16;
+    const thumbY = curY + Math.round((topBandH - thumbH) / 2);
+    drawCoverImageFrame(ctx, fibImg, thumbX, thumbY, thumbW, thumbH, fib.title, [10, 10, 10, 10]);
 
-      if (img && (!hl.items || hl.items.length <= 1)) {
-        const thumbH = Math.min(topBandH - 28, 132);
-        const thumbW = Math.round(thumbH * (16 / 9));
-        const thumbX = x + hCardW - thumbW - 14;
-        const thumbY = curY + Math.round((topBandH - thumbH) / 2);
-        drawCoverImageFrame(ctx, img, thumbX, thumbY, thumbW, thumbH, hl.title, [10, 10, 10, 10]);
-        textMaxW = thumbX - textStartX - 14;
+    // Left column: cyan pill, title, subtitle, payout row
+    const leftX = PAD_SIDE + 22;
+    const leftMaxW = thumbX - leftX - 20;
+
+    const pillRes = drawPill(ctx, 'FIB PRIORITY FILE', 'cyan', leftX, curY + 16, 18, 10, 5, 6);
+
+    let ty = curY + 16 + pillRes.height + 12;
+    const titleLayout = layoutAutoShrinkTitle(scratchCtx, fib.title, leftMaxW, 30, 22);
+    setFont(ctx, 'bold', titleLayout.fontSize);
+    ctx.fillStyle = COLOR_TEXT_PRIMARY;
+    for (const line of titleLayout.lines) {
+      ctx.fillText(line, leftX, ty + titleLayout.fontSize);
+      ty += titleLayout.lineHeight;
+    }
+
+    if (fib.subtitle?.trim()) {
+      setFont(ctx, 'semibold', 16);
+      ctx.fillStyle = COLOR_TEXT_META;
+      ctx.fillText(truncateText(ctx, fib.subtitle.trim(), leftMaxW), leftX, ty + 18);
+    }
+
+    // Payout row at bottom of left column
+    if (fib.priorityPayout && fib.priorityPayout > 0) {
+      const payBaselineY = curY + topBandH - 18;
+      let px = leftX;
+
+      setFont(ctx, 'bold', 24);
+      const priorityStr = formatDollars(fib.priorityPayout);
+      ctx.fillStyle = COLOR_BOOST_GREEN;
+      ctx.fillText(priorityStr, px, payBaselineY);
+      px += ctx.measureText(priorityStr).width + 12;
+
+      if (fib.basePayout && fib.basePayout > 0) {
+        setFont(ctx, 'semibold', 18);
+        const strikeW = drawStrikethroughText(
+          ctx,
+          formatDollars(fib.basePayout),
+          px,
+          payBaselineY - 1,
+          COLOR_TEXT_STRIKE,
+          1.9,
+        );
+        px += strikeW + 12;
       }
 
-      const tagRes = drawPill(ctx, hl.tag.toUpperCase(), hl.tagTone, textStartX, curY + 14, pillFontTop, 10, 5, 6);
-
-      let ty = curY + 14 + tagRes.height + 12;
-      const titleLayout = layoutAutoShrinkTitle(scratchCtx, hl.title, textMaxW, 30, 22);
-      setFont(ctx, 'bold', titleLayout.fontSize);
-      ctx.fillStyle = COLOR_TEXT_PRIMARY;
-      for (const line of titleLayout.lines) {
-        ctx.fillText(line, textStartX, ty + titleLayout.fontSize);
-        ty += titleLayout.lineHeight;
-      }
-
-      if (hl.items && hl.items.length > 1) {
-        ty += 8;
-        const chipW = textMaxW;
-        const chipH = 32;
-        for (const target of hl.items) {
-          drawRoundedRectPath(ctx, textStartX, ty, chipW, chipH, 7);
-          ctx.fillStyle = COLOR_CHIP_BG;
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = COLOR_CHIP_BORDER;
-          ctx.stroke();
-
-          ctx.fillStyle = accentColor;
-          ctx.beginPath();
-          ctx.arc(textStartX + 13, ty + chipH / 2, 3.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          setFont(ctx, 'semibold', 16);
-          ctx.fillStyle = '#F3F4F6';
-          ctx.fillText(truncateText(ctx, target, chipW - 34), textStartX + 26, ty + 21);
-          ty += chipH + 6;
-        }
-      } else if (hl.subtitle?.trim()) {
+      if (fib.challengesNote?.trim()) {
         setFont(ctx, 'semibold', 16);
         ctx.fillStyle = COLOR_TEXT_SUB;
-        const subLines = wrapText(ctx, hl.subtitle.trim(), textMaxW, 2);
-        subLines.forEach((sl, si) => {
-          ctx.fillText(sl, textStartX, ty + 8 + si * 22 + 15);
-        });
+        const remaining = leftX + leftMaxW - px;
+        if (remaining > 60) {
+          ctx.fillText(truncateText(ctx, fib.challengesNote.trim(), remaining), px, payBaselineY - 1);
+        }
       }
-    });
+    }
 
     curY += topBandH + CARD_GAP;
   }
 
-  if (trials.length > 0) {
+  // 2. Bottom Band — Trials & Races (3x1 Row) with Real GTA V Dark Map Crops
+  if (trials.length > 0 && bottomBandH > 0) {
     const rowTotalW = trialCols * trialCardW + (trialCols - 1) * CARD_GAP;
     const startX = Math.round((CANVAS_WIDTH - rowTotalW) / 2);
 
     trials.forEach((trial, i) => {
       const m = measuredTrials[i];
+      const mapImg = trialMaps[i];
       const x = startX + i * (trialCardW + CARD_GAP);
+
       drawCardShell(ctx, x, curY, trialCardW, bottomBandH);
 
-      const accentColor = BADGE_PALETTE[trial.tone].bg;
+      // Top 16:9 dark GTA V map crop
       ctx.save();
-      drawRoundedRectPath(ctx, x, curY, trialCardW, bottomBandH, CARD_RADIUS);
+      drawRoundedRectPath(ctx, x, curY, trialCardW, mapH, [CARD_RADIUS, CARD_RADIUS, 0, 0]);
       ctx.clip();
-      ctx.fillStyle = accentColor;
-      ctx.fillRect(x, curY, trialCardW, 4);
+      ctx.fillStyle = '#12151B';
+      ctx.fillRect(x, curY, trialCardW, mapH);
+      if (mapImg && mapImg.width > 0 && mapImg.height > 0) {
+        ctx.drawImage(mapImg, x, curY, trialCardW, mapH);
+      }
+      // Subtle bottom fade into card body
+      const fade = ctx.createLinearGradient(x, curY + mapH - 28, x, curY + mapH);
+      fade.addColorStop(0, 'rgba(34, 36, 41, 0)');
+      fade.addColorStop(1, 'rgba(34, 36, 41, 0.72)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(x, curY + mapH - 28, trialCardW, 28);
       ctx.restore();
 
-      const tx = x + 16;
-      const pillRes = drawPill(ctx, trial.category.toUpperCase(), trial.tone, tx, curY + 16, 18, 10, 5, 6);
+      // Compact top-left pill (18px Bold, high-contrast palette)
+      drawPill(ctx, trial.category.toUpperCase(), trial.tone, x + 10, curY + 10, 18, 10, 5, 6);
 
-      let ty = curY + 16 + pillRes.height + 12;
+      // Card footer below map
+      const tx = x + 14;
+      let ty = curY + mapH + 14;
+
       setFont(ctx, 'bold', m.title.fontSize);
       ctx.fillStyle = COLOR_TEXT_PRIMARY;
       for (const line of m.title.lines) {
@@ -1862,13 +2088,13 @@ export async function renderRotatingTrialsInfographic(
       }
 
       if (m.subLine) {
-        setFont(ctx, 'semibold', 16);
-        ctx.fillStyle = COLOR_TEXT_SUB;
+        setFont(ctx, 'semibold', 15);
+        ctx.fillStyle = COLOR_TEXT_META;
         ctx.fillText(m.subLine, tx, ty + 18);
       }
 
       if (trial.payoutHint) {
-        setFont(ctx, 'bold', 22);
+        setFont(ctx, 'bold', 21);
         ctx.fillStyle = COLOR_BOOST_GREEN;
         ctx.fillText(trial.payoutHint, tx, curY + bottomBandH - 16);
       }

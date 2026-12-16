@@ -1,0 +1,165 @@
+{
+  "la derniere debauche": {
+    "title": "La Dernière Débauche",
+    "base_value": 1925000,
+    "image_path": "assets/kortz_art/la_derniere_debauche.webp",
+    "wiki_image_url": "https://gta.wiki/images/LaDerniereDebauche-GTAOe-PaintingTexture.png?b607c"
+  },
+  "hare oneself think": {
+    "title": "Hare Oneself Think",
+    "base_value": 1218000,
+    "image_path": "assets/kortz_art/hare_oneself_think.webp",
+    "wiki_image_url": "https://gta.wiki/images/TheKortzCenterHeist-GTAOe-July9Newswire-Painting3.jpg?71437"
+  },
+  "the downfall of rome": {
+    "title": "The Downfall of Rome",
+    "base_value": 1220000,
+    "image_path": "assets/kortz_art/the_downfall_of_rome.webp",
+    "wiki_image_url": "https://gta.wiki/images/TheKortzCenterHeist-GTAOe-July9Newswire-Painting2.jpg?efcbc"
+  },
+  "brother brother": {
+    "title": "Brother Brother",
+    "base_value": 1222000,
+    "image_path": "assets/kortz_art/brother_brother.webp",
+    "wiki_image_url": "https://gta.wiki/images/BrotherBrother-GTAOe-PaintingTexture.png?cce78"
+  },
+  "a cast of characters": {
+    "title": "A Cast of Characters",
+    "base_value": 1224000,
+    "image_path": "assets/kortz_art/a_cast_of_characters.webp",
+    "wiki_image_url": "https://gta.wiki/images/TheKortzCenterHeist-GTAOe-July9Newswire-Painting4.jpg?efcbc"
+  },
+  "gone to seed": {
+    "title": "Gone To Seed",
+    "base_value": 1226000,
+    "image_path": "assets/kortz_art/gone_to_seed.webp",
+    "wiki_image_url": "https://gta.wiki/images/GoneToSeed-GTAOe-PaintingTexture.png?b607c"
+  },
+  "true love": {
+    "title": "True Love",
+    "base_value": 1228000,
+    "image_path": "assets/kortz_art/true_love.webp",
+    "wiki_image_url": "https://gta.wiki/images/TrueLove-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "breathless": {
+    "title": "Breathless",
+    "base_value": 1230000,
+    "image_path": "assets/kortz_art/breathless.webp",
+    "wiki_image_url": "https://gta.wiki/images/Breathless-GTAOe-PaintingTexture.png?b607c"
+  },
+  "consumato": {
+    "title": "Consumato",
+    "base_value": 1232000,
+    "image_path": "assets/kortz_art/consumato.webp",
+    "wiki_image_url": "https://gta.wiki/images/Consumato-GTAOe-PaintingTexture.png?b607c"
+  },
+  "i hear voices": {
+    "title": "I Hear Voices",
+    "base_value": 1234000,
+    "image_path": "assets/kortz_art/i_hear_voices.webp",
+    "wiki_image_url": "https://gta.wiki/images/IHearVoices-GTAOe-PaintingTexture.png?b607c"
+  },
+  "winter nowhere in particular": {
+    "title": "Winter, Nowhere in Particular",
+    "base_value": 1236000,
+    "image_path": "assets/kortz_art/winter_nowhere_in_particular.webp",
+    "wiki_image_url": "https://gta.wiki/images/TheKortzCenterHeist-GTAOe-July9Newswire-Painting1.jpg?efcbc"
+  },
+  "the girl with the pearl necklace": {
+    "title": "The Girl With the Pearl Necklace",
+    "base_value": 1238000,
+    "image_path": "assets/kortz_art/the_girl_with_the_pearl_necklace.webp",
+    "wiki_image_url": "https://gta.wiki/images/TheGirlWithThePearlNecklace-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "chat on fruit": {
+    "title": "Chat on Fruit",
+    "base_value": 1240000,
+    "image_path": "assets/kortz_art/chat_on_fruit.webp",
+    "wiki_image_url": "https://gta.wiki/images/ChatOnFruit-GTAOe-PaintingTexture.png?b607c"
+  },
+  "pumpkin": {
+    "title": "Pumpkin",
+    "base_value": 1242000,
+    "image_path": "assets/kortz_art/pumpkin.webp",
+    "wiki_image_url": "https://gta.wiki/images/Pumpkin-GTAOe-PaintingTexture.png?c768a"
+  },
+  "twindifference": {
+    "title": "Twindifference",
+    "base_value": 1244000,
+    "image_path": "assets/kortz_art/twindifference.webp",
+    "wiki_image_url": "https://gta.wiki/images/Twindifference-GTAOe-PaintingTexture.png?b607c"
+  },
+  "stacks study v": {
+    "title": "Stacks Study V",
+    "base_value": 1244000,
+    "image_path": "assets/kortz_art/stacks_study_v.webp",
+    "wiki_image_url": "https://gta.wiki/images/StacksStudyV-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "i fruit": {
+    "title": "I, Fruit",
+    "base_value": 1248000,
+    "image_path": "assets/kortz_art/i_fruit.webp",
+    "wiki_image_url": "https://gta.wiki/images/I%2CFruit-GTAOe-PaintingTexture.png?c768a"
+  },
+  "to beat about the bush": {
+    "title": "To Beat About the Bush",
+    "base_value": 1250000,
+    "image_path": "assets/kortz_art/to_beat_about_the_bush.webp",
+    "wiki_image_url": "https://gta.wiki/images/SummerHeistEventWeek1-GTAOe-ToBeatAboutTheBush.jpg?6eaa9"
+  },
+  "in excess of success": {
+    "title": "In Excess of Success",
+    "base_value": 1252000,
+    "image_path": "assets/kortz_art/in_excess_of_success.webp",
+    "wiki_image_url": "https://gta.wiki/images/InExcessOfSuccess-GTAOe-PaintingTexture.png?b607c"
+  },
+  "juiced": {
+    "title": "Juiced",
+    "base_value": 1254000,
+    "image_path": "assets/kortz_art/juiced.webp",
+    "wiki_image_url": "https://gta.wiki/images/Juiced-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "a winding road home": {
+    "title": "A Winding Road Home",
+    "base_value": 1256000,
+    "image_path": "assets/kortz_art/a_winding_road_home.webp",
+    "wiki_image_url": "https://gta.wiki/images/AWindingRoadHome-GTAOe-PaintingTexture.png?c768a"
+  },
+  "teckels": {
+    "title": "Teckels",
+    "base_value": 1258000,
+    "image_path": "assets/kortz_art/teckels.webp",
+    "wiki_image_url": "https://gta.wiki/images/Teckels-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "trust": {
+    "title": "Trust",
+    "base_value": 1260000,
+    "image_path": "assets/kortz_art/trust.webp",
+    "wiki_image_url": "https://gta.wiki/images/Trust-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "until death": {
+    "title": "Until Death",
+    "base_value": 1262000,
+    "image_path": "assets/kortz_art/until_death.webp",
+    "wiki_image_url": "https://gta.wiki/images/UntilDeath-GTAOe-PaintingTexture.png?b607c"
+  },
+  "what are melons": {
+    "title": "What Are Melons?",
+    "base_value": 1264000,
+    "image_path": "assets/kortz_art/what_are_melons.webp",
+    "wiki_image_url": "https://gta.wiki/images/WhatAreMelons-GTAOe-PaintingTexture.png?7acc2"
+  },
+  "mi o melee": {
+    "title": "Mi O Melee",
+    "base_value": 1268000,
+    "image_path": "assets/kortz_art/mi_o_melee.webp",
+    "wiki_image_url": "https://gta.wiki/images/SummerHeistEventWeek1-GTAOe-MiOMelee.jpg?6eaa9"
+  },
+  "the outcome of endeavour": {
+    "title": "The Outcome of Endeavour",
+    "base_value": 1460000,
+    "bonus_tag": "BONUS",
+    "image_path": "assets/kortz_art/the_outcome_of_endeavour.webp",
+    "wiki_image_url": "https://gta.wiki/images/TheOutcomeOfEndeavour-GTAOe-PaintingTexture.png?7acc2"
+  }
+}

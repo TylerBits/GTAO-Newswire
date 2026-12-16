@@ -83,8 +83,15 @@
     "location": "Your Salvage Yard Planning Computer",
     "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/salvage_yard.png"
   },
+  "kortz_heist": {
+    "name": "Kortz Center Heist",
+    "slug": "kortz_heist",
+    "color": "#F5B82E",
+    "location": "",
+    "logo_url": ""
+  },
   "rotating_trials": {
-    "name": "Rotating Content & Weekly Trials",
+    "name": "Rotating Content & Trials",
     "slug": "rotating_trials",
     "color": "#06B6D4",
     "location": "",

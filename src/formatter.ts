@@ -19,6 +19,7 @@ import {
   renderWeaponGrid,
   renderRoleVehicleGrid,
   renderBonusesInfographic,
+  renderKortzHeistInfographic,
   renderRotatingTrialsInfographic,
   type HeaderStripSpec,
   type BadgeSpec,
@@ -29,9 +30,11 @@ import {
   type SalvagePricingSpec,
   type BonusActivityCardData,
   type BonusPayoutDisplay,
-  type RotatingHighlightItem,
+  type KortzPaintingCardData,
+  type FibPriorityCardData,
   type TrialCardData,
 } from './renderer';
+import { lookupTrialCoord, type TrialKind } from './maps';
 
 // ── Discord Components V2 Types ───────────────────────────────────────────────
 
@@ -204,8 +207,15 @@ const DEFAULT_STORE_CONFIG: StoreConfigMap = {
     location: 'Your Salvage Yard Planning Computer',
     logo_url: '',
   },
+  kortz_heist: {
+    name: 'Kortz Center Heist',
+    slug: 'kortz_heist',
+    color: '#F5B82E',
+    location: '',
+    logo_url: '',
+  },
   rotating_trials: {
-    name: 'Rotating Content & Weekly Trials',
+    name: 'Rotating Content & Trials',
     slug: 'rotating_trials',
     color: '#06B6D4',
     location: '',
@@ -264,7 +274,8 @@ const STORE_HEADER_META: Record<string, { categoryTag: string; logoSlug?: string
   luxury_autos:            { categoryTag: 'SHOWROOM', logoSlug: 'luxury_autos' },
   free_test:               { categoryTag: 'FREE & TEST' },
   salvage_yard:            { categoryTag: 'ROBBERIES', blipSlug: 'salvage_yard_blip' },
-  rotating_trials:         { categoryTag: 'ROTATING & TRIALS' },
+  kortz_heist:             { categoryTag: 'PRIMARY TARGETS • 1ST SALE / HARD +10% / REPEAT 25%' },
+  rotating_trials:         { categoryTag: 'THIS WEEK' },
 };
 
 function buildHeaderStrip(key: string, cfg: StoreConfigEntry): HeaderStripSpec {
@@ -274,9 +285,11 @@ function buildHeaderStrip(key: string, cfg: StoreConfigEntry): HeaderStripSpec {
       ? 'Gun Van'
       : key === 'salvage_yard'
         ? 'Salvage Yard'
-        : key === 'rotating_trials'
-          ? 'Rotating Content & Trials'
-          : cfg.name;
+        : key === 'kortz_heist'
+          ? 'The Kortz Center Heist'
+          : key === 'rotating_trials'
+            ? 'Rotating Content & Trials'
+            : cfg.name;
   return {
     title: titleOverride,
     accentColor: cfg.color,
@@ -2010,66 +2023,237 @@ async function buildSalvageYardSection(igta: IGTAData): Promise<SectionEntry | n
   };
 }
 
+// ── Kortz Center Heist Registry & Payout Math ─────────────────────────────────
+
+interface KortzPaintingEntry {
+  title: string;
+  base_value: number;
+  bonus_tag?: string;
+  image_path?: string | null;
+  wiki_image_url?: string | null;
+}
+
+let kortzRegistryCache: Record<string, KortzPaintingEntry> | null = null;
+
+function loadKortzPaintingsRegistry(): Record<string, KortzPaintingEntry> {
+  if (kortzRegistryCache) return kortzRegistryCache;
+  try {
+    const p = join(process.cwd(), 'assets', 'kortz_paintings.json');
+    if (existsSync(p)) {
+      const raw = JSON.parse(readFileSync(p, 'utf-8')) as Record<string, KortzPaintingEntry>;
+      const normalized: Record<string, KortzPaintingEntry> = {};
+      for (const [k, v] of Object.entries(raw)) {
+        if (k.startsWith('_') || !v || typeof v !== 'object') continue;
+        normalized[normalizeKey(k)] = v;
+        if (v.title) normalized[normalizeKey(v.title)] = v;
+      }
+      kortzRegistryCache = normalized;
+      return kortzRegistryCache;
+    }
+  } catch (err) {
+    console.warn(`  [fmt] WARN: failed to load kortz_paintings.json: ${(err as Error).message}`);
+  }
+  kortzRegistryCache = {};
+  return kortzRegistryCache;
+}
+
+export function abbreviateKortzTier(amount: number): string {
+  const n = Math.round(amount);
+  if (n >= 1_000_000) {
+    const m = (n / 1_000_000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    return `$${m}M`;
+  }
+  if (n >= 1_000) {
+    return `$${Math.round(n / 1_000)}K`;
+  }
+  return `$${n.toLocaleString('en-US')}`;
+}
+
+export function computeKortzPayouts(firstSale: number): {
+  firstSale: number;
+  hardMode: number;
+  repeatSale: number;
+  hardShort: string;
+  repeatShort: string;
+} {
+  const base = Math.round(firstSale);
+  const hardMode = Math.round(base * 1.10);
+  const repeatSale = Math.round(base * 0.25);
+  return {
+    firstSale: base,
+    hardMode,
+    repeatSale,
+    hardShort: abbreviateKortzTier(hardMode),
+    repeatShort: abbreviateKortzTier(repeatSale),
+  };
+}
+
+export function resolveKortzPainting(rawTarget: string): KortzPaintingCardData {
+  // Check for optional weekly payout override in raw text, e.g. "The Outcome of Endeavour ($1,460,000)"
+  let overrideSale: number | null = null;
+  const priceM = rawTarget.match(/(?:GTA)?\$\s*([\d,]+(?:\.\d+)?)\s*([kKmM])?/);
+  if (priceM) {
+    const num = parseFloat(priceM[1].replace(/,/g, ''));
+    const unit = (priceM[2] ?? '').toLowerCase();
+    if (!Number.isNaN(num) && num > 0) {
+      overrideSale = Math.round(unit === 'm' ? num * 1_000_000 : unit === 'k' ? num * 1_000 : num);
+    }
+  }
+
+  const cleanedTitle = rawTarget
+    .replace(/\s*\([^)]*(?:\$|bonus|value)[^)]*\)\s*/gi, ' ')
+    .replace(/\s*[-–—:]\s*(?:GTA)?\$[\d,]+.*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const key = normalizeKey(cleanedTitle);
+  const entry = loadKortzPaintingsRegistry()[key];
+
+  if (!entry) {
+    // Unknown painting: clean dark placeholder & omit dollar figures (never invent values)
+    return {
+      title: cleanedTitle || rawTarget.trim(),
+      firstSale: overrideSale,
+      ...(overrideSale
+        ? (() => {
+            const p = computeKortzPayouts(overrideSale);
+            return { hardShort: p.hardShort, repeatShort: p.repeatShort };
+          })()
+        : { hardShort: null, repeatShort: null }),
+      bonusTag: null,
+      localImagePath: null,
+      imageUrl: null,
+    };
+  }
+
+  const effectiveSale = overrideSale ?? entry.base_value;
+  const payouts = computeKortzPayouts(effectiveSale);
+
+  return {
+    title: entry.title || cleanedTitle,
+    firstSale: payouts.firstSale,
+    hardShort: payouts.hardShort,
+    repeatShort: payouts.repeatShort,
+    bonusTag: entry.bonus_tag ?? null,
+    localImagePath: entry.image_path ?? null,
+    imageUrl: entry.wiki_image_url ?? null,
+  };
+}
+
+export async function buildKortzHeistSection(igta: IGTAData): Promise<SectionEntry | null> {
+  const targets = (igta.heistTargets ?? []).map((t) => t.trim()).filter(Boolean);
+  if (targets.length === 0) return null;
+
+  const cards = targets.map((raw) => resolveKortzPainting(raw));
+  const cfg = getStoreConfig('kortz_heist');
+  const buffer = await renderKortzHeistInfographic(cards, buildHeaderStrip('kortz_heist', cfg));
+
+  const topSale = Math.max(0, ...cards.map((c) => c.firstSale ?? 0));
+  const countLabel = `${cards.length} primary target${cards.length === 1 ? '' : 's'}`;
+  const footerText =
+    topSale > 0
+      ? `${countLabel} • Up to $${topSale.toLocaleString('en-US')} first sale`
+      : countLabel;
+
+  return {
+    key: 'kortz_heist',
+    title: cfg.name,
+    color: hexToInt(cfg.color),
+    footerText,
+    attachment: {
+      filename: 'kortz_heist.webp',
+      buffer,
+      contentType: 'image/webp',
+    },
+  };
+}
+
+// ── FIB Priority File Metadata & Rotating Trials Section ──────────────────────
+
+interface FibFileMeta {
+  basePayout: number;
+  priorityPayout: number;
+  imageUrl: string;
+}
+
+const FIB_FILES_DB: Record<string, FibFileMeta> = {
+  'the brute force file': {
+    basePayout: 158000,
+    priorityPayout: 316000,
+    imageUrl: 'https://gta.wiki/images/TheBruteForceFileWeek-GTAOe-Header.jpg',
+  },
+  'the black box file': {
+    basePayout: 150000,
+    priorityPayout: 300000,
+    imageUrl: 'https://gta.wiki/images/TheBlackBoxFileWeek-GTAOe-Header.jpg',
+  },
+  'the fine art file': {
+    basePayout: 150000,
+    priorityPayout: 300000,
+    imageUrl: 'https://gta.wiki/images/AgentsOfSabotage-GTAOe-TheFineArtFile.jpg',
+  },
+  'the project breakaway file': {
+    basePayout: 150000,
+    priorityPayout: 300000,
+    imageUrl: 'https://gta.wiki/images/AgentsOfSabotage-GTAOe-TheProjectBreakawayFile.jpg',
+  },
+};
+
 function classifyTrial(sub: IGTARaceSubgroup): {
   category: string;
   tone: BadgeTone;
+  trialKind: TrialKind;
   payoutHint: string;
 } {
   const l = sub.label.toLowerCase();
   if (/hsw/.test(l)) {
-    return { category: 'HSW TIME TRIAL', tone: 'purple', payoutHint: 'GTA$250,000 Par Time' };
+    return {
+      category: 'HSW TIME TRIAL',
+      tone: 'purple',
+      trialKind: 'hsw_time_trial',
+      payoutHint: 'GTA$250,000 Par Time',
+    };
   }
   if (/premium\s*race/.test(l)) {
-    return { category: 'PREMIUM RACE', tone: 'gold', payoutHint: 'GTA$100,000 1st Place' };
+    return {
+      category: 'PREMIUM RACE',
+      tone: 'gold',
+      trialKind: 'premium_race',
+      payoutHint: 'GTA$100,000 1st Place',
+    };
   }
-  return { category: 'TIME TRIAL', tone: 'blue', payoutHint: 'GTA$100,000 Par Time' };
+  return {
+    category: 'TIME TRIAL',
+    tone: 'blue',
+    trialKind: 'time_trial',
+    payoutHint: 'GTA$100,000 Par Time',
+  };
 }
 
-async function buildRotatingTrialsSection(igta: IGTAData): Promise<SectionEntry | null> {
-  const highlights: RotatingHighlightItem[] = [];
+export async function buildRotatingTrialsSection(igta: IGTAData): Promise<SectionEntry | null> {
+  let fibPriority: FibPriorityCardData | null = null;
   const trials: TrialCardData[] = [];
 
   if (igta.fibPriority?.length) {
     const fileTitle = igta.fibPriority[0].trim();
-    const wikiInfo = await fetchWikiEntityInfo(fileTitle, null).catch(
-      () => ({ price: null, image: null, manufacturer: null, vehicleClass: null, store: null }) as VehicleInfo,
-    );
-    highlights.push({
-      tag: 'FIB PRIORITY FILE',
-      tagTone: 'cyan',
-      title: fileTitle,
-      subtitle: 'Darnell Inc. Garment Factory • High-Payout File',
-      imageUrl: wikiInfo.image,
-    });
-  }
+    const known = FIB_FILES_DB[normalizeKey(fileTitle)];
+    let imageUrl: string | null = known?.imageUrl ?? null;
 
-  if (igta.heistTargets?.length) {
-    const isMulti = igta.heistTargets.length > 1;
-    const rawHeaderMatch = igta.rawText.match(/###\s+([^\n]*(?:heist|kortz)[^\n]*)/i);
-    const heistTitle = rawHeaderMatch
-      ? rawHeaderMatch[1].replace(/\s*primary\s*targets?\s*$/i, '').trim()
-      : 'Heist Primary Targets';
-
-    if (isMulti) {
-      highlights.push({
-        tag: 'HEIST PRIMARY TARGETS',
-        tagTone: 'gold',
-        title: heistTitle || 'Heist Primary Targets',
-        items: igta.heistTargets,
-      });
-    } else {
-      const targetTitle = igta.heistTargets[0];
-      const wikiInfo = await fetchWikiEntityInfo(targetTitle, null).catch(
+    if (!imageUrl) {
+      const wikiInfo = await fetchWikiEntityInfo(fileTitle, null).catch(
         () => ({ price: null, image: null, manufacturer: null, vehicleClass: null, store: null }) as VehicleInfo,
       );
-      highlights.push({
-        tag: 'HEIST PRIMARY TARGET',
-        tagTone: 'gold',
-        title: targetTitle,
-        subtitle: 'Weekly Featured Heist Target',
-        imageUrl: wikiInfo.image,
-      });
+      imageUrl = wikiInfo.image;
     }
+
+    fibPriority = {
+      title: fileTitle,
+      subtitle: 'Darnell Inc. Garment Factory • Once Per Week',
+      priorityPayout: known?.priorityPayout ?? 300000,
+      basePayout: known?.basePayout ?? 150000,
+      challengesNote: '+$50K Challenges',
+      imageUrl,
+    };
   }
 
   for (const sub of igta.raceSubgroups ?? []) {
@@ -2077,24 +2261,43 @@ async function buildRotatingTrialsSection(igta: IGTAData): Promise<SectionEntry 
     for (const raw of sub.lines) {
       const { name, restrictions } = parseRaceLine(raw);
       if (!name) continue;
+      const coord = lookupTrialCoord(name);
+      const location = coord?.location?.trim() || null;
+
+      let subtitle: string | null = null;
+      if (restrictions && location) {
+        subtitle = `${restrictions} • ${location}`;
+      } else if (location) {
+        subtitle = location;
+      } else if (restrictions) {
+        subtitle = restrictions;
+      }
+
       trials.push({
         category: meta.category,
         tone: meta.tone,
+        trialKind: meta.trialKind,
         name,
-        restriction: restrictions,
+        subtitle,
         payoutHint: meta.payoutHint,
+        coord,
       });
     }
   }
 
-  if (highlights.length === 0 && trials.length === 0) return null;
+  if (!fibPriority && trials.length === 0) return null;
 
   const cfg = getStoreConfig('rotating_trials');
-  const buffer = await renderRotatingTrialsInfographic({ highlights, trials }, buildHeaderStrip('rotating_trials', cfg));
+  const buffer = await renderRotatingTrialsInfographic(
+    { fibPriority, trials },
+    buildHeaderStrip('rotating_trials', cfg),
+  );
 
   const footerParts: string[] = [];
-  if (highlights.length > 0) footerParts.push(`${highlights.length} rotating target${highlights.length === 1 ? '' : 's'}`);
-  if (trials.length > 0) footerParts.push(`${trials.length} weekly race & time trial${trials.length === 1 ? '' : 's'}`);
+  if (fibPriority) footerParts.push('1 FIB Priority File');
+  if (trials.length > 0) {
+    footerParts.push(`${trials.length} weekly trial${trials.length === 1 ? '' : 's'} & race${trials.length === 1 ? '' : 's'}`);
+  }
 
   return {
     key: 'rotating_trials',
@@ -2304,7 +2507,11 @@ export async function formatArticleMessages(
   const salvageSec = await buildSalvageYardSection(effectiveIgta);
   if (salvageSec) sections.push(salvageSec);
 
-  // 8. Rotating Content & Weekly Trials
+  // 8. The Kortz Center Heist Primary Targets (dedicated container)
+  const kortzSec = await buildKortzHeistSection(effectiveIgta);
+  if (kortzSec) sections.push(kortzSec);
+
+  // 9. Rotating Content & Trials (FIB Priority File + Real GTA V Map Trials)
   const rotatingSec = await buildRotatingTrialsSection(effectiveIgta);
   if (rotatingSec) sections.push(rotatingSec);
 

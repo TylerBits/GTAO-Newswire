@@ -4,13 +4,19 @@ const assert = require('node:assert/strict');
 const {
   IS_COMPONENTS_V2_FLAG,
   packSectionsIntoV2Messages,
+  sectionToV2Container,
   countComponentNodes,
   countComponentChars,
   collectAndMergeRawDiscounts,
   resolveActivityPayout,
   abbreviateDollars,
+  computeKortzPayouts,
+  resolveKortzPainting,
+  buildKortzHeistSection,
+  buildRotatingTrialsSection,
 } = require('../dist/formatter.js');
 const { buildWebhookEndpoint, buildV2PayloadObject } = require('../dist/poster.js');
+const { applyDarkMapFilter, worldToMapPixel, lookupTrialCoord } = require('../dist/maps.js');
 
 function collectAllMediaGalleries(components, out = []) {
   for (const comp of components) {
@@ -181,4 +187,111 @@ test('Payout engine handles fixed, range, cap, and variable schemas accurately',
   assert.equal(abbreviateDollars(389000), '$389K');
   assert.equal(abbreviateDollars(311200), '$311.2K');
   assert.equal(abbreviateDollars(2310000), '$2.31M');
+});
+
+test('Kortz Center Heist payout math, registry normalization, and unknown painting fallback', () => {
+  const outcome = computeKortzPayouts(1460000);
+  assert.equal(outcome.firstSale, 1460000);
+  assert.equal(outcome.hardMode, 1606000);
+  assert.equal(outcome.repeatSale, 365000);
+  assert.equal(outcome.hardShort, '$1.61M');
+  assert.equal(outcome.repeatShort, '$365K');
+
+  const mid = computeKortzPayouts(1250000);
+  assert.equal(mid.hardMode, 1375000);
+  assert.equal(mid.repeatSale, 312500);
+  assert.equal(mid.hardShort, '$1.38M');
+  assert.equal(mid.repeatShort, '$313K');
+
+  const resolvedOutcome = resolveKortzPainting('the outcome of endeavour!');
+  assert.equal(resolvedOutcome.title, 'The Outcome of Endeavour');
+  assert.equal(resolvedOutcome.firstSale, 1460000);
+  assert.equal(resolvedOutcome.hardShort, '$1.61M');
+  assert.equal(resolvedOutcome.repeatShort, '$365K');
+  assert.equal(resolvedOutcome.bonusTag, 'BONUS');
+  assert.ok(resolvedOutcome.localImagePath && resolvedOutcome.localImagePath.endsWith('.webp'));
+
+  const resolvedPearl = resolveKortzPainting('The Girl With the Pearl Necklace');
+  assert.equal(resolvedPearl.firstSale, 1238000);
+  assert.equal(resolvedPearl.hardShort, '$1.36M');
+  assert.equal(resolvedPearl.repeatShort, '$310K');
+
+  // Unknown painting: clean placeholder fallback, omits dollar figures
+  const unknown = resolveKortzPainting('Mystery Unreleased Painting');
+  assert.equal(unknown.title, 'Mystery Unreleased Painting');
+  assert.equal(unknown.firstSale, null);
+  assert.equal(unknown.hardShort, null);
+  assert.equal(unknown.repeatShort, null);
+  assert.equal(unknown.localImagePath, null);
+});
+
+test('Real GTA V dark-mode map filter and trial coordinate lookup', () => {
+  // Ocean blue -> dark slate #12151B..#1C222D
+  const pixels = new Uint8ClampedArray([
+    24, 98, 173, 255,   // Ocean
+    20, 20, 20, 255,    // Dark road stroke -> bright grey road
+    215, 195, 149, 255, // Tan desert -> dark terrain
+  ]);
+  applyDarkMapFilter(pixels);
+  assert.ok(pixels[0] <= 28 && pixels[1] <= 34 && pixels[2] <= 45, 'Ocean must darken to deep slate');
+  assert.ok(pixels[4] >= 140 && pixels[5] >= 145 && pixels[6] >= 155, 'Road stroke must become crisp light grey');
+  assert.ok(pixels[8] <= 45 && pixels[9] <= 50 && pixels[10] <= 58, 'Desert tan must darken to charcoal');
+
+  const pt = worldToMapPixel(195, -935, 1375, 1375);
+  assert.ok(pt.px > 500 && pt.px < 800 && pt.py > 850 && pt.py < 1150, 'Downtown LS should project into southern LS');
+
+  const hsw = lookupTrialCoord('Pacific Bluffs to Mount Gordo');
+  assert.ok(hsw && Array.isArray(hsw.start) && Array.isArray(hsw.finish), 'HSW trial must have start & finish');
+  assert.equal(lookupTrialCoord('Nonexistent Unknown Trial XYZ'), null);
+});
+
+test('Split Kortz Heist & Rotating Trials V2 containers render valid 2x WebP and respect 3-component invariant', async () => {
+  const emptyIgta = {
+    bonuses: [],
+    discounts: [],
+    bonusGroups: [],
+    discountGroups: [],
+    rewardGroups: [],
+    freeVehicles: [],
+    extras: [],
+    imageUrls: [],
+    sourceUrl: '',
+    rawText: '',
+  };
+
+  assert.equal(await buildKortzHeistSection(emptyIgta), null, 'Empty Kortz section must be skipped');
+  assert.equal(await buildRotatingTrialsSection(emptyIgta), null, 'Empty Rotating Trials section must be skipped');
+
+  const sampleIgta = {
+    ...emptyIgta,
+    heistTargets: ['Trust', 'Brother Brother', 'The Girl With the Pearl Necklace'],
+    fibPriority: ['The Brute Force File'],
+    raceSubgroups: [
+      { label: 'Premium Race', lines: ['Cutting Coroners (Supers)'] },
+      { label: 'HSW Time Trial', lines: ['Pacific Bluffs to Mount Gordo'] },
+      { label: 'Time Trial', lines: ['Down Chiliad'] },
+    ],
+  };
+
+  const kortzSec = await buildKortzHeistSection(sampleIgta);
+  assert.ok(kortzSec, 'Kortz section must be emitted');
+  assert.equal(kortzSec.attachment.filename, 'kortz_heist.webp');
+  assert.equal(kortzSec.color, 0xf5b82e);
+  assert.equal(kortzSec.attachment.buffer.subarray(0, 4).toString('ascii'), 'RIFF');
+  const kortzContainer = sectionToV2Container(kortzSec);
+  assert.equal(kortzContainer.components.length, 2);
+  assert.equal(countComponentNodes(kortzContainer), 4);
+  assert.equal(kortzContainer.components[0].items.length, 1);
+  assert.equal(kortzContainer.components[1].content, '-# Kortz Center Heist • 3 primary targets • Up to $1,260,000 first sale');
+
+  const rotSec = await buildRotatingTrialsSection(sampleIgta);
+  assert.ok(rotSec, 'Rotating Trials section must be emitted');
+  assert.equal(rotSec.attachment.filename, 'rotating_trials.webp');
+  assert.equal(rotSec.color, 0x06b6d4);
+  assert.equal(rotSec.attachment.buffer.subarray(0, 4).toString('ascii'), 'RIFF');
+  const rotContainer = sectionToV2Container(rotSec);
+  assert.equal(rotContainer.components.length, 2);
+  assert.equal(countComponentNodes(rotContainer), 4);
+  assert.equal(rotContainer.components[0].items.length, 1);
+  assert.equal(rotContainer.components[1].content, '-# Rotating Content & Trials • 1 FIB Priority File • 3 weekly trials & races');
 });
