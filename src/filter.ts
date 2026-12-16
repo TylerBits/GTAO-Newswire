@@ -23,7 +23,7 @@ export function filterGTAOnline(articles: Article[]): Article[] {
   return articles.filter(isGTAOnline);
 }
 
-export function filterRecent(articles: Article[], daysBack = 7): Article[] {
+export function filterRecent(articles: Article[], daysBack = 8): Article[] {
   const cutoff = Date.now() - daysBack * 24 * 60 * 60 * 1000;
   return articles.filter((a) => {
     const ts = new Date(a.publishedAt).getTime();

@@ -1,0 +1,93 @@
+{
+  "bonuses": {
+    "name": "Weekly Bonuses & Challenge",
+    "slug": "bonuses",
+    "color": "#F5B82E",
+    "location": "",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/bonuses.png"
+  },
+  "warstock": {
+    "name": "Warstock Cache & Carry",
+    "slug": "warstock",
+    "color": "#8B9A46",
+    "location": "Phone → Internet → Travel and Transport → Warstock Cache & Carry",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/warstock.png"
+  },
+  "legendary_motorsport": {
+    "name": "Legendary Motorsport",
+    "slug": "legendary_motorsport",
+    "color": "#D92B2B",
+    "location": "Phone → Internet → Travel and Transport → Legendary Motorsport",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/legendary_motorsport.png"
+  },
+  "southern_sa_super_autos": {
+    "name": "Southern San Andreas Super Autos",
+    "slug": "southern_sa_super_autos",
+    "color": "#F5B82E",
+    "location": "Phone → Internet → Travel and Transport → Southern S.A. Super Autos",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/southern_sa_super_autos.png"
+  },
+  "elitas_travel": {
+    "name": "Elitás Travel",
+    "slug": "elitas_travel",
+    "color": "#3B82F6",
+    "location": "Phone → Internet → Travel and Transport → Elitás Travel",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/elitas_travel.png"
+  },
+  "docktease": {
+    "name": "DockTease",
+    "slug": "docktease",
+    "color": "#0EA5E9",
+    "location": "Phone → Internet → Travel and Transport → DockTease",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/docktease.png"
+  },
+  "properties": {
+    "name": "Properties & Upgrades",
+    "slug": "properties",
+    "color": "#A855F7",
+    "location": "Phone → Internet → Money and Services → Maze Bank Foreclosures / Dynasty 8",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/properties.png"
+  },
+  "gun_van": {
+    "name": "Gun Van Inventory & Discounts",
+    "slug": "gun_van",
+    "color": "#76E04A",
+    "location": "Daily Rotating Map Location (check GTAWeb Map)",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/gun_van.png"
+  },
+  "pdm": {
+    "name": "Premium Deluxe Motorsport",
+    "slug": "pdm",
+    "color": "#1E5BC6",
+    "location": "Power St & Adam's Apple Blvd, Pillbox Hill (Simeon's Dealership)",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/pdm.png"
+  },
+  "luxury_autos": {
+    "name": "Luxury Autos",
+    "slug": "luxury_autos",
+    "color": "#C8A951",
+    "location": "Portola Dr, Rockford Hills (across from Record A Studios)",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/luxury_autos.png"
+  },
+  "free_test": {
+    "name": "Free & Test Vehicles",
+    "slug": "free_test",
+    "color": "#A855F7",
+    "location": "The Diamond Casino (East Vinewood) & LS Car Meet (Cypress Flats)",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/free_test.png"
+  },
+  "salvage_yard": {
+    "name": "Salvage Yard Robberies",
+    "slug": "salvage_yard",
+    "color": "#EA580C",
+    "location": "Your Salvage Yard Planning Computer",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/salvage_yard.png"
+  },
+  "rotating_trials": {
+    "name": "Rotating Content & Weekly Trials",
+    "slug": "rotating_trials",
+    "color": "#06B6D4",
+    "location": "",
+    "logo_url": "https://raw.githubusercontent.com/TylerBits/GTAO-Newswire/redesign-visual-layout/assets/thumbnails/rotating_trials.png"
+  }
+}

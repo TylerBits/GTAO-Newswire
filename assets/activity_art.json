@@ -1,0 +1,73 @@
+{
+  "_comment": "Curated 16:9 Rockstar / gta.wiki activity artwork fallbacks for photo-driven Weekly Bonuses cards.",
+  "activities": [
+    {
+      "aliases": ["junk energy skydives", "junk energy skydive", "skydives"],
+      "url": "https://gta.wiki/images/thumb/JunkEnergySkydivesWeek-GTAOe-Header.jpg/600px-JunkEnergySkydivesWeek-GTAOe-Header.jpg"
+    },
+    {
+      "aliases": ["project overthrow", "project overthrow missions"],
+      "url": "https://gta.wiki/images/thumb/ProjectOverthrow-GTAOe-NewswirePromo.jpg/600px-ProjectOverthrow-GTAOe-NewswirePromo.jpg"
+    },
+    {
+      "aliases": ["air freight cargo", "air freight cargo sell missions", "air freight", "smuggler sell missions", "hangar sell missions"],
+      "url": "https://gta.wiki/images/GTA%2B-June-2026-GTAOee-AirFreightCargoBonus.jpg"
+    },
+    {
+      "aliases": ["lsa operations", "lsa operation"],
+      "url": "https://gta.wiki/images/thumb/LSAOperations-GTAOe-NewswirePromo.jpg/600px-LSAOperations-GTAOe-NewswirePromo.jpg"
+    },
+    {
+      "aliases": ["flight school", "flight school lessons", "san andreas flight school"],
+      "url": "https://gta.wiki/images/thumb/SanAndreasFlightSchoolUpdate-GTAO.jpg/600px-SanAndreasFlightSchoolUpdate-GTAO.jpg"
+    },
+    {
+      "aliases": ["stockpile"],
+      "url": "https://gta.wiki/images/thumb/Stockpile-GTAO-Artwork.png/600px-Stockpile-GTAO-Artwork.png"
+    },
+    {
+      "aliases": ["community race series", "community combat series", "community mission series", "community series", "featured series"],
+      "url": "https://gta.wiki/images/CommunitySeriesWeek-GTAOe-Header.jpg"
+    },
+    {
+      "aliases": ["land races", "stunt races", "transform races", "random transform races", "street races", "pursuit races", "drift races", "drag races", "open wheel races"],
+      "url": "https://gta.wiki/images/thumb/Racing-GTAO.jpg/500px-Racing-GTAO.jpg"
+    },
+    {
+      "aliases": ["time trial", "time trials", "hsw time trial", "hsw time trials"],
+      "url": "https://gta.wiki/images/thumb/GTAOnlineBonusesSeptember2021Part3-GTAO-TimeTrialsAdvert.jpg/600px-GTAOnlineBonusesSeptember2021Part3-GTAO-TimeTrialsAdvert.jpg"
+    },
+    {
+      "aliases": ["tow truck service", "tow truck"],
+      "url": "https://gta.wiki/images/thumb/TowTruckServicesWeek-GTAOe-Header.jpg/600px-TowTruckServicesWeek-GTAOe-Header.jpg"
+    },
+    {
+      "aliases": ["salvage yard", "salvage yard daily income", "salvage yard robbery", "salvage yard robbery target sale", "salvage yard robbery sales"],
+      "url": "https://gta.wiki/images/thumb/SalvageYardRobberies-GTAOe-NewswirePromo.jpg/600px-SalvageYardRobberies-GTAOe-NewswirePromo.jpg"
+    },
+    {
+      "aliases": ["nightclub", "nightclub daily income", "nightclub management missions", "nightclub goods"],
+      "url": "https://gta.wiki/images/thumb/Nightclubs-GTAO-HeaderOverview.png/600px-Nightclubs-GTAO-HeaderOverview.png"
+    },
+    {
+      "aliases": ["bunker", "bunker sell missions", "gunrunning sell missions"],
+      "url": "https://gta.wiki/images/thumb/Gunrunning-GTAO-OfficialScreen-Bunker.jpg/600px-Gunrunning-GTAO-OfficialScreen-Bunker.jpg"
+    },
+    {
+      "aliases": ["acid lab", "acid lab sell missions"],
+      "url": "https://gta.wiki/images/LosSantosDrugWars-GTAOe-December13Newswire-AcidLab.jpg"
+    },
+    {
+      "aliases": ["payphone hits", "payphone hit"],
+      "url": "https://gta.wiki/images/thumb/PayphoneHits-GTAOe.jpg/600px-PayphoneHits-GTAOe.jpg"
+    },
+    {
+      "aliases": ["deadline", "deadline duet"],
+      "url": "https://gta.wiki/images/thumb/Deadline-GTAO-PromoImage.png/600px-Deadline-GTAO-PromoImage.png"
+    },
+    {
+      "aliases": ["terrorbyte client jobs", "client jobs"],
+      "url": "https://gta.wiki/images/thumb/NightclubBonusesWeekMay2026-GTAOe-TerrorbyteClientJobsBonus.jpg/600px-NightclubBonusesWeekMay2026-GTAOe-TerrorbyteClientJobsBonus.jpg"
+    }
+  ]
+}

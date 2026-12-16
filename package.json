@@ -6,9 +6,11 @@
   "scripts": {
     "build": "tsc",
     "start": "ts-node src/index.ts",
-    "lint": "eslint src/**/*.ts"
+    "lint": "eslint src/**/*.ts",
+    "register-commands": "ts-node scripts/register-commands.ts"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "agent-twitter-client": "^0.0.18",
     "axios": "^1.16.1",
     "cheerio": "^1.2.0",
