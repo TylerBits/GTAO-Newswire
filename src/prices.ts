@@ -668,6 +668,97 @@ export async function fetchWikiEntityInfo(name: string, wikiUrl?: string | null)
   return info;
 }
 
+export interface SalvageYardLookupEntry {
+  sellValue: number;
+  scrapValue: number;
+  isClaimable?: boolean;
+}
+
+const SALVAGE_VALUES_PATH = join(process.cwd(), 'assets', 'salvage_values.json');
+let salvageTableCache: Map<string, SalvageYardLookupEntry> | null = null;
+
+function loadFallbackSalvageValues(): Map<string, SalvageYardLookupEntry> {
+  const out = new Map<string, SalvageYardLookupEntry>();
+  try {
+    if (existsSync(SALVAGE_VALUES_PATH)) {
+      const parsed = JSON.parse(readFileSync(SALVAGE_VALUES_PATH, 'utf-8')) as {
+        vehicles?: Record<string, number>;
+      };
+      for (const [k, v] of Object.entries(parsed.vehicles ?? {})) {
+        if (typeof v === 'number' && v > 0) {
+          out.set(normalizeKey(k), { sellValue: v, scrapValue: Math.round(v * 0.8) });
+        }
+      }
+    }
+  } catch {
+    /* ignore fallback read failure */
+  }
+  return out;
+}
+
+/**
+ * Fetches the live Salvage_Yard_Robberies table from gta.wiki to resolve the
+ * current week's exact Yusuf Max Sell Values (and * claimable flag on top 3 rows),
+ * falling back to `assets/salvage_values.json` for any vehicles not yet listed.
+ */
+export async function fetchSalvageYardValues(): Promise<Map<string, SalvageYardLookupEntry>> {
+  if (salvageTableCache) return salvageTableCache;
+  const map = loadFallbackSalvageValues();
+
+  try {
+    const url = `${WIKI_API}?action=parse&page=Salvage_Yard_Robberies&prop=text&format=json&redirects=1`;
+    const res = await timedGet(url);
+    if (res) {
+      const json = (await res.json()) as { parse?: { text?: { '*'?: string } } };
+      const html = json?.parse?.text?.['*'] ?? '';
+      if (html) {
+        const $ = cheerio.load(html);
+        const liveSeen = new Set<string>();
+        let liveRowCount = 0;
+
+        $('table tr').each((_, tr) => {
+          const cells = $(tr)
+            .find('td')
+            .map((__, td) => $(td).text().replace(/\s+/g, ' ').trim())
+            .get();
+          if (cells.length < 4) return;
+          const priceIdx = cells.findIndex((c) => /^\$[0-9]{3},[0-9]{3}$/.test(c));
+          if (priceIdx < 2) return;
+          const sellVal = parseInt(cells[priceIdx].replace(/[^0-9]/g, ''), 10);
+          if (sellVal < 150_000 || sellVal > 600_000) return;
+
+          const rawVehCell = (cells[priceIdx - 2] ?? '').trim();
+          const hasStar = rawVehCell.endsWith('*');
+          const rawVeh = rawVehCell.replace(/\*+$/, '').trim();
+          if (!rawVeh || /\d{4}/.test(rawVeh) || /wheeler dealer|second hand/i.test(rawVeh)) return;
+
+          const key = normalizeKey(rawVeh);
+          if (!key || liveSeen.has(key)) return;
+          liveSeen.add(key);
+
+          // Top 3 rows of the table represent the current week's active targets
+          const entry: SalvageYardLookupEntry = {
+            sellValue: sellVal,
+            scrapValue: Math.round(sellVal * 0.8),
+            ...(liveRowCount < 3 ? { isClaimable: hasStar } : {}),
+          };
+          map.set(key, entry);
+          const modelKey = normalizeKey(splitManufacturerAndModel(rawVeh).model);
+          if (modelKey && !liveSeen.has(modelKey)) {
+            map.set(modelKey, entry);
+          }
+          liveRowCount++;
+        });
+      }
+    }
+  } catch {
+    /* keep fallback table */
+  }
+
+  salvageTableCache = map;
+  return map;
+}
+
 export async function fetchVehiclePrice(vehicleName: string): Promise<number | null> {
   return (await fetchVehicleInfo(vehicleName)).price;
 }

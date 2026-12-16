@@ -4,6 +4,7 @@ import type { Article, ArticleSection } from './fetcher';
 import {
   fetchVehicleInfo,
   fetchWikiEntityInfo,
+  fetchSalvageYardValues,
   normalizeKey,
   splitManufacturerAndModel,
   stripLeadingManufacturer,
@@ -24,35 +25,41 @@ import {
   type StoreVehicleCardData,
   type WeaponCardData,
   type RoleVehicleCardData,
+  type SalvagePricingSpec,
   type BonusActivityCardData,
   type BonusPayoutDisplay,
   type RotatingHighlightItem,
   type TrialCardData,
 } from './renderer';
 
-// ── Discord Payload Types ─────────────────────────────────────────────────────
+// ── Discord Components V2 Types ───────────────────────────────────────────────
 
-export interface DiscordEmbedField {
-  name: string;
-  value: string;
-  inline?: boolean;
+export const IS_COMPONENTS_V2_FLAG = 1 << 15; // 32768
+
+export interface V2TextDisplay {
+  type: 10;
+  content: string;
 }
 
-export interface DiscordEmbed {
-  title?: string;
-  description?: string;
-  url?: string;
-  color?: number;
-  thumbnail?: { url: string };
-  image?: { url: string };
-  footer?: { text: string; icon_url?: string };
-  fields?: DiscordEmbedField[];
+export interface V2Thumbnail {
+  type: 11;
+  media: { url: string };
 }
 
-export interface DiscordAttachment {
-  filename: string;
-  buffer: Buffer;
-  contentType: string;
+export interface V2Section {
+  type: 9;
+  components: V2TextDisplay[];
+  accessory: V2Thumbnail;
+}
+
+export interface V2MediaGalleryItem {
+  media: { url: string };
+}
+
+export interface V2MediaGallery {
+  type: 12;
+  /** STRICT INVARIANT: Always EXACTLY ONE item (never multi-image mosaic galleries!) */
+  items: [V2MediaGalleryItem];
 }
 
 export interface DiscordLinkButton {
@@ -68,21 +75,35 @@ export interface DiscordActionRow {
   components: DiscordLinkButton[];
 }
 
-export interface DiscordMessagePayload {
-  content: string;
-  allowed_mentions?: { parse: string[]; roles?: string[] };
-  embeds: DiscordEmbed[];
-  attachments: DiscordAttachment[];
-  components?: DiscordActionRow[];
+export type V2ContainerChild = V2TextDisplay | V2Section | V2MediaGallery;
+
+export interface V2Container {
+  type: 17;
+  accent_color?: number;
+  components: V2ContainerChild[];
 }
 
-// ── Discord Limits & Constants ────────────────────────────────────────────────
+export type V2TopLevelComponent = V2TextDisplay | V2Container | DiscordActionRow;
 
-const MAX_EMBEDS_PER_MSG = 10;
+export interface DiscordAttachment {
+  filename: string;
+  buffer: Buffer;
+  contentType: string;
+}
+
+export interface DiscordMessagePayload {
+  flags: number;
+  components: V2TopLevelComponent[];
+  allowed_mentions: { parse: string[]; roles?: string[] };
+  attachments: DiscordAttachment[];
+}
+
+// ── Discord Components V2 Hard Limits ─────────────────────────────────────────
+
+const MAX_NESTED_COMPONENTS_PER_MSG = 40;
+const MAX_TOP_LEVEL_COMPONENTS_PER_MSG = 10;
 const MAX_ATTACHMENTS_PER_MSG = 10;
-const MAX_EMBED_CHARS_HARD = 6000;
-const MAX_DESC_CHARS = 4096;
-const MAX_CONTENT_CHARS = 2000;
+const MAX_TEXT_CHARS_PER_MSG = 4000;
 
 const GTAWEB_MAP_URL = 'https://gtaweb.eu/gtao-map/ls/0';
 const GTA_PLUS_URL = 'https://www.rockstargames.com/gtaonline/gtaplus';
@@ -256,13 +277,13 @@ async function resolveValidThumbnail(rawUrl: string | undefined): Promise<{ url:
     let res = await fetch(trimmed, {
       method: 'HEAD',
       signal: ctrl.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GTAOWeeklyBot/2.1)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GTAOWeeklyBot/3.0)' },
     });
     if (res.status === 405) {
       res = await fetch(trimmed, {
         method: 'GET',
         signal: ctrl.signal,
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GTAOWeeklyBot/2.1)' },
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GTAOWeeklyBot/3.0)' },
       });
     }
     clearTimeout(timer);
@@ -328,13 +349,11 @@ function matchByAlias<T extends { aliases: string[] }>(activityName: string, lis
   const needle = normalizeKey(activityName);
   if (!needle) return null;
 
-  // Pass 1: exact normalized alias match
   for (const item of list) {
     for (const a of item.aliases) {
       if (normalizeKey(a) === needle) return item;
     }
   }
-  // Pass 2: longest substring containment (e.g. "all air freight cargo sell missions" → "air freight cargo")
   let best: { item: T; score: number } | null = null;
   for (const item of list) {
     for (const a of item.aliases) {
@@ -349,10 +368,6 @@ function matchByAlias<T extends { aliases: string[] }>(activityName: string, lis
   return best?.item ?? null;
 }
 
-/**
- * Auto-abbreviates large dollar values so payout rows stay crisp on 3-col cards:
- *   $600,000 → $600K | $2,550,000 → $2.55M | $5,100,000 → $5.1M | $12,000 → $12K
- */
 export function abbreviateDollars(amount: number): string {
   const n = Math.round(amount);
   if (n >= 1_000_000) {
@@ -368,9 +383,17 @@ export function abbreviateDollars(amount: number): string {
   return `$${n.toLocaleString('en-US')}`;
 }
 
-export function resolveActivityPayout(activityName: string, multiplier: number): BonusPayoutDisplay {
+function formatFullDollars(amount: number): string {
+  return `$${Math.round(amount).toLocaleString('en-US')}`;
+}
+
+export function resolveActivityPayout(
+  activityName: string,
+  multiplier: number,
+  preferFullFixed = false,
+): BonusPayoutDisplay {
   const entry = matchByAlias(activityName, loadPayoutsDb());
-  const multStr = Number.isInteger(multiplier) ? `${multiplier}X` : `${multiplier}X`;
+  const multStr = `${multiplier}X`;
 
   if (!entry || entry.type === 'variable') {
     const scope = entry?.type === 'variable' ? entry.scope : 'Varies by lobby & rank';
@@ -387,8 +410,8 @@ export function resolveActivityPayout(activityName: string, multiplier: number):
     const orig = entry.base + flat;
     const boosted = entry.base * multiplier + flat;
     return {
-      boostedText: abbreviateDollars(boosted),
-      baseText: abbreviateDollars(orig),
+      boostedText: preferFullFixed ? formatFullDollars(boosted) : abbreviateDollars(boosted),
+      baseText: preferFullFixed ? formatFullDollars(orig) : abbreviateDollars(orig),
       scopeText: entry.scope,
     };
   }
@@ -406,7 +429,6 @@ export function resolveActivityPayout(activityName: string, multiplier: number):
     };
   }
 
-  // cap
   const origCap = entry.max + flat;
   const boostCap = entry.max * multiplier + flat;
   return {
@@ -416,14 +438,7 @@ export function resolveActivityPayout(activityName: string, multiplier: number):
   };
 }
 
-/**
- * 3-Tier Activity Artwork Resolver:
- *  1. Scraped Rockstar Newswire section artwork matching activity tokens
- *  2. Curated `assets/activity_art.json` alias map
- *  3. null (renderer draws a clean multiplier-tinted diagonal gradient)
- */
 function resolveActivityArtwork(activityName: string, sections: ArticleSection[]): string | null {
-  // Tier 1: Rockstar Newswire section image matching strong activity words
   const tokens = normalizeKey(activityName)
     .split(/\s+/)
     .filter((t) => t.length >= 4 && !['missions', 'series', 'sell', 'daily', 'income', 'bonus', 'bonuses', 'lessons'].includes(t));
@@ -438,15 +453,13 @@ function resolveActivityArtwork(activityName: string, sections: ArticleSection[]
     }
   }
 
-  // Tier 2: Curated `assets/activity_art.json`
   const curated = matchByAlias(activityName, loadActivityArtDb());
   if (curated?.url) return curated.url;
 
-  // Tier 3: Fallback gradient handled in renderer.ts
   return null;
 }
 
-// ── Static Maps & Pools (Preserved from existing codebase) ────────────────────
+// ── Static Maps & Pools ───────────────────────────────────────────────────────
 
 const FALLBACK_ITEM_MAP: Record<string, string> = {
   'tire smoke': 'https://gta.wiki/w/Tire_Smoke',
@@ -455,47 +468,27 @@ const FALLBACK_ITEM_MAP: Record<string, string> = {
   'racing suits': 'https://gta.wiki/w/Racing_Outfits',
   horn: 'https://gta.wiki/w/Horns',
   horns: 'https://gta.wiki/w/Horns',
-  'horn customization': 'https://gta.wiki/w/Horns',
   "benny's upgrades": 'https://gta.wiki/w/Benny%27s_Original_Motor_Works',
-  "benny's original motor works": 'https://gta.wiki/w/Benny%27s_Original_Motor_Works',
   'hsw upgrades': 'https://gta.wiki/w/Hao%27s_Special_Works',
-  "hao's special works": 'https://gta.wiki/w/Hao%27s_Special_Works',
-  'turbo tuning': 'https://gta.wiki/w/Turbo_Tuning',
-  turbo: 'https://gta.wiki/w/Turbo',
-  'ls car meet membership': 'https://gta.wiki/w/LS_Car_Meet',
-  'ls car meet': 'https://gta.wiki/w/LS_Car_Meet',
-  'eclipse blvd garage': 'https://gta.wiki/w/Eclipse_Blvd_Garage',
   'salvage yard': 'https://gta.wiki/w/Salvage_Yard',
-  'salvage yard property': 'https://gta.wiki/w/Salvage_Yard',
-  'salvage yard properties': 'https://gta.wiki/w/Salvage_Yard',
-  'salvage yard upgrades': 'https://gta.wiki/w/Salvage_Yard',
   'auto shop': 'https://gta.wiki/w/Auto_Shop',
-  'auto shop properties': 'https://gta.wiki/w/Auto_Shop',
-  'auto shop upgrades': 'https://gta.wiki/w/Auto_Shop',
   garage: 'https://gta.wiki/w/Garages',
-  garages: 'https://gta.wiki/w/Garages',
   agency: 'https://gta.wiki/w/Agency',
   arcade: 'https://gta.wiki/w/Arcade',
   nightclub: 'https://gta.wiki/w/Nightclub',
-  'nightclub properties': 'https://gta.wiki/w/Nightclubs',
   bunker: 'https://gta.wiki/w/Bunker',
   'mc clubhouse': 'https://gta.wiki/w/Clubhouse',
   kosatka: 'https://gta.wiki/w/Kosatka',
   facility: 'https://gta.wiki/w/Facility',
   hangar: 'https://gta.wiki/w/Hangar',
   apartment: 'https://gta.wiki/w/Apartments',
-  apartments: 'https://gta.wiki/w/Apartments',
   'hands on car wash': 'https://gta.wiki/w/Hands_On_Car_Wash',
   'higgins helitours': 'https://gta.wiki/w/Higgins_Helitours',
   'smoke on the water': 'https://gta.wiki/w/Smoke_on_the_Water',
-  'smoke on the water dispensary': 'https://gta.wiki/w/Smoke_on_the_Water',
   'garment factory': 'https://gta.wiki/w/Darnell_Bros_Garment_Factory',
   'bail office': 'https://gta.wiki/w/Bail_Enforcement_Office',
-  vinewood: 'https://gta.wiki/w/Vinewood_Club_Garage',
-  'vinewood club garage': 'https://gta.wiki/w/Vinewood_Club_Garage',
 };
 
-// Standard GTA Online base prices for weapons, melee & throwables when wiki infobox omits/mismatches.
 const GUN_VAN_FALLBACK_PRICES: Record<string, number> = {
   'combat shotgun': 295000,
   railgun: 730000,
@@ -646,7 +639,6 @@ const GUN_VAN_WEAPON_POOL: string[] = Array.from(new Set([
   'Bat',
 ])).sort((a, b) => b.length - a.length);
 
-// Standalone properties (excludes standalone vehicle upgrades like "Avenger Upgrades and Modifications")
 const STANDALONE_PROPERTY_RE =
   /propert(?:y|ies)|car wash|helitours|dispensary|nightclub|bunker|hangar|arcade|agency|facility|clubhouse|salvage yard|auto shop|bail office|garment factory|executive office|warehouse|apartment|penthouse|garage|garages|meth|cocaine|counterfeit|weed farm|document forgery|acid lab/i;
 
@@ -788,9 +780,6 @@ function computeEventTiming(
   return { dateRange, endUnix: Math.floor(endDateUTC.getTime() / 1000) };
 }
 
-/**
- * Returns 1–2 complete sentences — NEVER truncates mid-sentence with ellipsis.
- */
 function buildThemeSummary(article: Article, igta: IGTAData | null): string {
   let raw = igta?.summary?.trim() || '';
   if (!raw && article.sections?.[0]?.text) {
@@ -812,7 +801,6 @@ function buildThemeSummary(article: Article, igta: IGTAData | null): string {
     const two = `${sentences[0]} ${sentences[1]}`;
     if (two.length <= 360) return two;
   }
-  // Always return a complete sentence (never chop mid-sentence!)
   const first = sentences[0];
   return /[.!?]$/.test(first) ? first : `${first}.`;
 }
@@ -822,17 +810,14 @@ let cachedAutoRoleId: string | null | undefined;
 async function resolveDiscordRoleId(): Promise<string | null> {
   if (process.env.DISABLE_PING === 'true') return null;
 
-  // 1. Explicit numeric DISCORD_PING_ROLE_ID
   const explicitId = (process.env.DISCORD_PING_ROLE_ID ?? '').trim();
   if (/^\d{15,22}$/.test(explicitId)) return explicitId;
 
-  // 2. Explicit DISCORD_PING_MENTION if formatted as <@&ROLE_ID> or numeric snowflake
   const mentionEnv = (process.env.DISCORD_PING_MENTION ?? '').trim();
   if (/^\d{15,22}$/.test(mentionEnv)) return mentionEnv;
   const tagM = mentionEnv.match(/^<@&(\d{15,22})>$/);
   if (tagM) return tagM[1];
 
-  // 3. Auto-resolve real role ID via DISCORD_BOT_TOKEN + DISCORD_WEBHOOK_URL guild lookup
   if (cachedAutoRoleId !== undefined) return cachedAutoRoleId;
   const botToken = process.env.DISCORD_BOT_TOKEN;
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
@@ -885,7 +870,7 @@ async function resolveDiscordRoleId(): Promise<string | null> {
 async function buildPingHeader(
   article: Article,
   igta: IGTAData | null,
-): Promise<{ content: string; allowed_mentions: { parse: string[]; roles?: string[] } }> {
+): Promise<{ text: string; allowed_mentions: { parse: string[]; roles?: string[] } }> {
   const { dateRange, endUnix } = computeEventTiming(article.publishedAt, igta);
   const summary = buildThemeSummary(article, igta);
   const roleId = await resolveDiscordRoleId();
@@ -902,14 +887,14 @@ async function buildPingHeader(
   if (summary) lines.push(`> ${summary}`);
 
   return {
-    content: lines.join('\n').slice(0, MAX_CONTENT_CHARS),
+    text: lines.join('\n'),
     allowed_mentions: allowedMentions,
   };
 }
 
-// ── Section Builder Internal Model ────────────────────────────────────────────
+// ── Section Builder Internal Model & V2 Container Conversion ──────────────────
 
-interface SectionEntry {
+export interface SectionEntry {
   key: string;
   title: string;
   color: number;
@@ -919,33 +904,76 @@ interface SectionEntry {
   attachment: DiscordAttachment;
 }
 
-function calcEmbedChars(embed: DiscordEmbed): number {
-  let total = 0;
-  if (embed.title) total += embed.title.length;
-  if (embed.description) total += embed.description.length;
-  if (embed.footer?.text) total += embed.footer.text.length;
-  for (const f of embed.fields ?? []) {
-    total += f.name.length + f.value.length;
+/**
+ * Builds 1 dedicated Discord Components V2 `Container` (type: 17) per active section:
+ *   1. Top Section (type: 9) with TextDisplay (### Store Name + optional 📍 Location) + Thumbnail (type: 11),
+ *      or plain TextDisplay if thumbnail is omitted.
+ *   2. Single-item MediaGallery (type: 12) referencing `attachment://{slug}.webp` (STRICT 1 item, no description).
+ *   3. Compact muted footer TextDisplay (`-# ...`).
+ */
+export function sectionToV2Container(sec: SectionEntry): V2Container {
+  const headerLines = [`### ${sec.title}`];
+  if (sec.location.trim()) {
+    headerLines.push(`📍 **Location:** ${sec.location.trim()}`);
+  }
+  const headerText: V2TextDisplay = { type: 10, content: headerLines.join('\n') };
+
+  const topBlock: V2Section | V2TextDisplay = sec.thumbnail
+    ? {
+        type: 9,
+        components: [headerText],
+        accessory: { type: 11, media: { url: sec.thumbnail.url } },
+      }
+    : headerText;
+
+  // STRICT RULE: MediaGallery MUST contain EXACTLY ONE item and NO description/alt-text
+  const gallery: V2MediaGallery = {
+    type: 12,
+    items: [{ media: { url: `attachment://${sec.attachment.filename}` } }],
+  };
+
+  const footer: V2TextDisplay = {
+    type: 10,
+    content: `-# ${sec.footerText}`,
+  };
+
+  return {
+    type: 17,
+    accent_color: sec.color,
+    components: [topBlock, gallery, footer],
+  };
+}
+
+export function countComponentNodes(comp: V2TopLevelComponent): number {
+  if (comp.type === 10) return 1;
+  if (comp.type === 1) return 1 + comp.components.length;
+  // Container (type: 17)
+  let total = 1;
+  for (const child of comp.components) {
+    total += 1;
+    if (child.type === 9) {
+      total += child.components.length + 1; // children + required thumbnail accessory
+    } else if (child.type === 12) {
+      // Count gallery items conservatively so we never approach Discord's 40-component cap
+      total += child.items.length;
+    }
   }
   return total;
 }
 
-function sectionToEmbed(sec: SectionEntry): DiscordEmbed {
-  const embed: DiscordEmbed = {
-    title: sec.title.slice(0, 256),
-    color: sec.color,
-    image: { url: `attachment://${sec.attachment.filename}` },
-    footer: { text: sec.footerText.slice(0, 2048) },
-  };
-  // Only include concise 📍 Location on dealerships, showrooms, Gun Van, Free & Test, and Salvage Yard.
-  // Never emit per-embed wiki link bars or redundant `author` headers.
-  if (sec.location.trim()) {
-    embed.description = `📍 **Location:** ${sec.location.trim()}`.slice(0, MAX_DESC_CHARS);
+export function countComponentChars(comp: V2TopLevelComponent): number {
+  if (comp.type === 10) return comp.content.length;
+  if (comp.type === 1) {
+    return comp.components.reduce((sum, b) => sum + b.label.length, 0);
   }
-  if (sec.thumbnail) {
-    embed.thumbnail = sec.thumbnail;
+  let total = 0;
+  for (const child of comp.components) {
+    if (child.type === 10) total += child.content.length;
+    else if (child.type === 9) {
+      for (const td of child.components) total += td.content.length;
+    }
   }
-  return embed;
+  return total;
 }
 
 // ── Section Parsing Helpers ───────────────────────────────────────────────────
@@ -971,7 +999,6 @@ function parseWeeklyChallenge(
     rewardPill = val.toUpperCase().startsWith('GTA$') ? val.toUpperCase() : `GTA${val}`;
   }
 
-  // Split concise bold objective from trailing "to earn..." subtext when possible
   const toEarnM = cleaned.match(/^(.+?)\s+to\s+(?:earn|receive|unlock|get)\s+(.+?)\.?$/i);
   let title = cleaned;
   let subtext: string | null = null;
@@ -984,7 +1011,7 @@ function parseWeeklyChallenge(
   return { title, subtext, rewardPill, imageUrl };
 }
 
-// ── Gun Van Parsing (Dual Standard + GTA+ Badges & Fallback Prices) ──────────
+// ── Gun Van Parsing ───────────────────────────────────────────────────────────
 
 interface ParsedGunVanWeapon {
   name: string;
@@ -1159,26 +1186,36 @@ function splitShowrooms(freeVehicles: string[]): { pdm: string[]; luxury: string
 }
 
 interface ParsedSalvageTarget {
-  robberyName: string;
+  robberyPill: string;
   vehicleRawName: string;
   vehicleClass: string | null;
   subtitle: string | null;
   claimable: boolean;
+  explicitSellValue: number | null;
 }
 
 function parseSalvageLine(line: string): ParsedSalvageTarget {
   const cleaned = line.replace(/^[-•*]\s+/, '').trim();
   const claimable = /\(claimable\)|[—–-]\s*claimable\b|\bclaimable\b/i.test(cleaned);
 
-  let robberyName = 'SALVAGE ROBBERY';
+  // Extract explicit Yusuf sell value if present inline (e.g. "$389,000")
+  const sellM = cleaned.match(/\$\s*([0-9]{3},[0-9]{3})/);
+  const explicitSellValue = sellM ? parseInt(sellM[1].replace(/,/g, ''), 10) : null;
+
+  // Compact robbery pill: "The Gangbanger Robbery" → "GANGBANGER", "The Cargo Ship Robbery" → "CARGO SHIP"
+  let robberyPill = 'ROBBERY';
   let rest = cleaned;
-  const robM = cleaned.match(/^(?:The\s+)?([A-Za-z\s]+?Robbery)\s*[:–—-]\s*(.+)$/i);
+  const robM = cleaned.match(/^(?:The\s+)?([A-Za-z\s]+?)\s*Robbery\s*[:–—-]\s*(.+)$/i);
   if (robM) {
-    robberyName = robM[1].trim().toUpperCase();
+    robberyPill = robM[1].trim().toUpperCase();
     rest = robM[2].trim();
   }
 
-  rest = rest.replace(/\s*\(claimable\)\s*/gi, ' ').replace(/\s*[–—-]\s*claimable\b.*$/i, '').trim();
+  rest = rest
+    .replace(/\s*\(claimable\)\s*/gi, ' ')
+    .replace(/\s*[–—-]\s*claimable\b.*$/i, '')
+    .replace(/\s*\(\$\s*[0-9,]+\)\s*/g, ' ')
+    .trim();
 
   let subtitle: string | null = null;
   const withM = rest.match(/\s+with\s+(.+)$/i);
@@ -1191,7 +1228,25 @@ function parseSalvageLine(line: string): ParsedSalvageTarget {
   const vehicleClass = clsM ? clsM[1].trim() : null;
   const vehicleRawName = clsM ? rest.slice(0, rest.length - clsM[0].length).trim() : rest.trim();
 
-  return { robberyName, vehicleRawName, vehicleClass, subtitle, claimable };
+  return { robberyPill, vehicleRawName, vehicleClass, subtitle, claimable, explicitSellValue };
+}
+
+function shortenPrizeRequirement(raw: string): string {
+  const wordToNum: Record<string, string> = {
+    one: '1', two: '2', three: '3', four: '4', five: '5',
+  };
+  let s = raw
+    .replace(/\b(one|two|three|four|five)\b/gi, (m) => wordToNum[m.toLowerCase()] ?? m)
+    .replace(/\bLS Car Meet Series\b/gi, 'LSCM Series')
+    .replace(/\bLS Car Meet\b/gi, 'LSCM')
+    .replace(/^Finish\s+in\s+the\s+top\s+/i, 'Top ')
+    .replace(/^Place\s+Top\s+/i, 'Top ')
+    .replace(/\s+for\s+(\d+)\s+days?\s+in\s+a\s+row/i, ' ($1 days straight)')
+    .replace(/\s+races?\b/i, '')
+    .replace(/\.+$/, '')
+    .trim();
+  if (s.length > 36) s = s.replace(/\s+in\s+the\s+/i, ' in ');
+  return s;
 }
 
 function parseRaceLine(line: string): { name: string; restrictions: string | null } {
@@ -1224,13 +1279,7 @@ interface EnrichedDiscountItem {
 
 type ActiveDiscountLookup = Map<string, { pct: number; isFree: boolean }>;
 
-/**
- * Deduplicates discounts AND merges vehicle upgrade entries (both inline
- * "Mammoth Avenger including Upgrades and Modifications" and sibling lines like
- * "Avenger Upgrades and Modifications") into their parent vehicle card so no
- * phantom Properties & Upgrades card is created.
- */
-function collectAndMergeRawDiscounts(igta: IGTAData): RawDiscountEntry[] {
+export function collectAndMergeRawDiscounts(igta: IGTAData): RawDiscountEntry[] {
   const effective: IGTADiscount[] =
     igta.discountGroups.length > 0
       ? igta.discountGroups.flatMap((g) => g.items)
@@ -1264,7 +1313,6 @@ function collectAndMergeRawDiscounts(igta: IGTAData): RawDiscountEntry[] {
   const allEntries = Array.from(dedup.values());
   const upgradeOnlyIndices = new Set<number>();
 
-  // Identify standalone "<Vehicle> Upgrades and Modifications" entries and merge into parent vehicle
   for (let i = 0; i < allEntries.length; i++) {
     const entry = allEntries[i];
     if (STANDALONE_PROPERTY_RE.test(entry.raw)) continue;
@@ -1302,9 +1350,8 @@ async function enrichDiscountItem(entry: RawDiscountEntry): Promise<EnrichedDisc
   const isMiscNonVehicle = NON_VEHICLE_MISC_RE.test(raw);
   const isUnmatchedUpgrade = !isStandaloneProperty && VEHICLE_UPGRADE_LINE_RE.test(name);
 
-  if (isUnmatchedUpgrade || isMiscNonVehicle) {
-    // Only keep genuine standalone properties in Properties & Upgrades; drop orphan upgrade stubs
-    if (!isStandaloneProperty) return null;
+  if ((isUnmatchedUpgrade || isMiscNonVehicle) && !isStandaloneProperty) {
+    return null;
   }
 
   if (isStandaloneProperty) {
@@ -1419,12 +1466,13 @@ async function buildBonusesSection(article: Article, igta: IGTAData): Promise<Se
     const existing = dedup.get(key);
     if (existing && existing.multiplierValue >= val) continue;
 
+    const isHero = val >= 3;
     dedup.set(key, {
       title: act,
       multiplierLabel: multLabel,
       multiplierValue: val,
       imageUrl: resolveActivityArtwork(act, sections),
-      payout: resolveActivityPayout(act, val || 2),
+      payout: resolveActivityPayout(act, val || 2, isHero),
     });
   }
 
@@ -1459,7 +1507,7 @@ async function buildBonusesSection(article: Article, igta: IGTAData): Promise<Se
   });
 
   const maxMult = allCards.length > 0 ? allCards[0].multiplierValue : 2;
-  const maxMultStr = Number.isInteger(maxMult) ? String(maxMult) : String(maxMult);
+  const maxMultStr = String(maxMult);
   const footerText =
     allCards.length > 0
       ? `${allCards.length} active bonus${allCards.length === 1 ? '' : 'es'} • Up to ${maxMultStr}X GTA$ & RP • Payouts exclude public lobby bonuses`
@@ -1469,7 +1517,7 @@ async function buildBonusesSection(article: Article, igta: IGTAData): Promise<Se
     key: 'bonuses',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: '', // No filler location on Weekly Bonuses & Challenge
+    location: '',
     footerText,
     thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
@@ -1513,7 +1561,7 @@ async function buildDiscountStoreSections(
 
     const cards: StoreVehicleCardData[] = items.map((item) => {
       const badges: BadgeSpec[] = item.isFree
-        ? [{ label: 'FREE', tone: 'lime' }]
+        ? [{ label: 'FREE', tone: 'claim' }]
         : [{ label: `${item.pct}% OFF`, tone: 'red' }];
 
       return {
@@ -1586,7 +1634,7 @@ async function buildGunVanSection(article: Article, igta: IGTAData): Promise<Sec
           : null;
 
     const badges: BadgeSpec[] = [];
-    if (w.standardFree) badges.push({ label: 'FREE', tone: 'lime' });
+    if (w.standardFree) badges.push({ label: 'FREE', tone: 'claim' });
     else if (w.standardPct !== null) badges.push({ label: `${w.standardPct}% OFF`, tone: 'red' });
 
     if (w.gtaPlusFree) badges.push({ label: 'GTA+ FREE', tone: 'purple' });
@@ -1662,7 +1710,6 @@ async function buildShowroomSection(
     const manufacturer = info.manufacturer ?? split.manufacturer;
     const displayTitle = stripLeadingManufacturer(parsed.name, manufacturer);
 
-    // Cross-reference against active weekly discounts!
     const disc = lookupActiveDiscount(parsed.name, discountLookup);
     const badges: BadgeSpec[] = [];
     let salePrice = info.price;
@@ -1674,7 +1721,7 @@ async function buildShowroomSection(
       if (disc.isFree) {
         isFree = true;
         salePrice = 0;
-        badges.push({ label: 'FREE', tone: 'lime' });
+        badges.push({ label: 'FREE', tone: 'claim' });
       } else {
         badges.push({ label: `${disc.pct}% OFF`, tone: 'red' });
         if (info.price !== null) {
@@ -1732,7 +1779,7 @@ function extractPrizeRideVehicleAndRequirement(line: string): {
     return {
       vehicleName: parsed.name,
       vehicleClass: parsed.vehicleClass,
-      requirement: toWinM[1].trim(),
+      requirement: shortenPrizeRequirement(toWinM[1].trim()),
     };
   }
   const colonM = cleaned.match(/^([^:–—-]+?)\s*[:–—-]\s*(.+)$/);
@@ -1741,14 +1788,14 @@ function extractPrizeRideVehicleAndRequirement(line: string): {
     return {
       vehicleName: parsed.name,
       vehicleClass: parsed.vehicleClass,
-      requirement: colonM[2].trim(),
+      requirement: shortenPrizeRequirement(colonM[2].trim()),
     };
   }
   const parsed = parseVehicleLine(cleaned);
   return {
     vehicleName: parsed.name,
     vehicleClass: parsed.vehicleClass,
-    requirement: 'LS Car Meet Prize Ride Challenge',
+    requirement: 'LSCM Prize Ride Challenge',
   };
 }
 
@@ -1764,11 +1811,13 @@ async function buildFreeAndTestSection(
     roleTone: BadgeTone;
     rightBadges: BadgeSpec[];
     bottomNote: string | null;
+    isFreeToWin: boolean;
     crossCheckDiscount: boolean;
   }
 
   const entries: RawRoleEntry[] = [];
 
+  // 1. Lucky Wheel Podium (PODIUM purple pill + FREE green pill + FREE ~~$Retail~~ + Casino Lucky Wheel)
   for (const lw of igta.luckyWheel ?? []) {
     const parsed = parseLuckyWheelLine(lw);
     if (!parsed.name) continue;
@@ -1777,9 +1826,10 @@ async function buildFreeAndTestSection(
       vehicleClass: parsed.vehicleClass,
       subtitle: parsed.subtitle,
       roleLabel: 'PODIUM',
-      roleTone: 'gold',
-      rightBadges: [{ label: 'FREE', tone: 'lime' }],
-      bottomNote: 'Spin the Lucky Wheel at The Diamond Casino',
+      roleTone: 'purple',
+      rightBadges: [{ label: 'FREE', tone: 'claim' }],
+      bottomNote: 'Casino Lucky Wheel',
+      isFreeToWin: true,
       crossCheckDiscount: false,
     });
   }
@@ -1805,9 +1855,10 @@ async function buildFreeAndTestSection(
         vehicleClass,
         subtitle: null,
         roleLabel: 'PRIZE RIDE',
-        roleTone: 'purple',
-        rightBadges: [{ label: 'FREE', tone: 'lime' }],
+        roleTone: 'blue',
+        rightBadges: [{ label: 'FREE', tone: 'claim' }],
         bottomNote: requirement,
+        isFreeToWin: true,
         crossCheckDiscount: false,
       });
     } else if (cm.role === 'hsw') {
@@ -1816,11 +1867,12 @@ async function buildFreeAndTestSection(
       entries.push({
         vehicleName: parsed.name,
         vehicleClass: parsed.vehicleClass,
-        subtitle: parsed.subtitle ?? 'HSW Premium Test Ride',
-        roleLabel: 'HSW',
+        subtitle: parsed.subtitle,
+        roleLabel: 'HSW TEST RIDE',
         roleTone: 'cyan',
         rightBadges: [],
         bottomNote: 'PS5, Xbox Series X|S & PC Enhanced',
+        isFreeToWin: false,
         crossCheckDiscount: true,
       });
     } else {
@@ -1834,12 +1886,16 @@ async function buildFreeAndTestSection(
         roleTone: 'blue',
         rightBadges: [],
         bottomNote: null,
+        isFreeToWin: false,
         crossCheckDiscount: true,
       });
     }
   }
 
   if (entries.length === 0) return null;
+
+  let freeCount = 0;
+  let combinedFreeValue = 0;
 
   const cards = await mapWithConcurrency(entries, 5, async (e) => {
     const info = await fetchVehicleInfo(e.vehicleName).catch(
@@ -1851,15 +1907,19 @@ async function buildFreeAndTestSection(
 
     const rightBadges = [...e.rightBadges];
     let salePrice = info.price;
-    let isFree = false;
+    let isFree = e.isFreeToWin;
 
-    if (e.crossCheckDiscount) {
+    if (e.isFreeToWin) {
+      freeCount++;
+      if (info.price && info.price > 0) combinedFreeValue += info.price;
+      salePrice = 0;
+    } else if (e.crossCheckDiscount) {
       const disc = lookupActiveDiscount(e.vehicleName, discountLookup);
       if (disc) {
         if (disc.isFree) {
           isFree = true;
           salePrice = 0;
-          rightBadges.push({ label: 'FREE', tone: 'lime' });
+          rightBadges.push({ label: 'FREE', tone: 'claim' });
         } else {
           rightBadges.push({ label: `${disc.pct}% OFF`, tone: 'red' });
           if (info.price !== null) {
@@ -1878,10 +1938,10 @@ async function buildFreeAndTestSection(
       subtitle: e.subtitle,
       imageUrl: info.image,
       rightBadges,
-      bottomNote: e.bottomNote,
       originalPrice: info.price,
       salePrice,
       isFree,
+      bottomNote: e.bottomNote,
     };
 
     return card;
@@ -1890,12 +1950,17 @@ async function buildFreeAndTestSection(
   const cfg = getStoreConfig('free_test');
   const buffer = await renderRoleVehicleGrid(cards);
 
+  const footerText =
+    freeCount > 0 && combinedFreeValue > 0
+      ? `${cards.length} featured vehicle${cards.length === 1 ? '' : 's'} • ${freeCount} free to win (${abbreviateDollars(combinedFreeValue)} value)`
+      : `${cards.length} featured vehicle${cards.length === 1 ? '' : 's'} • Casino Podium, Prize Ride & LS Car Meet`;
+
   return {
     key: 'free_test',
     title: cfg.name,
     color: hexToInt(cfg.color),
     location: cfg.location,
-    footerText: `${cards.length} featured vehicle${cards.length === 1 ? '' : 's'} • Casino Podium, Prize Ride & LS Car Meet`,
+    footerText,
     thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'free_test.webp',
@@ -1910,9 +1975,8 @@ async function buildSalvageYardSection(igta: IGTAData): Promise<SectionEntry | n
   const lines = igta.salvageYard.split('\n').map((l) => l.trim()).filter(Boolean);
   if (lines.length === 0) return null;
 
-  const bonusM = igta.salvageYard.match(/(\d+(?:\.\d+)?)\s*[xX×]\s*(?:GTA\$|payout|payouts|cash|reward)/i);
-  const bonusMult = bonusM ? bonusM[1] : null;
   const parsedTargets = lines.map(parseSalvageLine);
+  const salvageTable = await fetchSalvageYardValues();
 
   const cards = await mapWithConcurrency(parsedTargets, 5, async (t) => {
     const info = await fetchVehicleInfo(t.vehicleRawName).catch(
@@ -1922,39 +1986,63 @@ async function buildSalvageYardSection(igta: IGTAData): Promise<SectionEntry | n
     const manufacturer = info.manufacturer ?? split.manufacturer;
     const displayTitle = stripLeadingManufacturer(t.vehicleRawName, manufacturer);
 
+    const lookupEntry =
+      salvageTable.get(normalizeKey(t.vehicleRawName)) ??
+      salvageTable.get(normalizeKey(split.model));
+
+    const isClaimable = t.claimable || lookupEntry?.isClaimable === true;
+    const sellValue = t.explicitSellValue ?? lookupEntry?.sellValue ?? null;
+    const scrapValue = sellValue !== null ? Math.round(sellValue * 0.8) : null;
+
+    let salvagePricing: SalvagePricingSpec | null = null;
+    if (sellValue !== null && scrapValue !== null) {
+      salvagePricing = {
+        primaryText: `Sell ${abbreviateDollars(sellValue)}`,
+        primaryGreen: isClaimable,
+        secondaryText: `Scrap ${abbreviateDollars(scrapValue)}`,
+        worthLine: isClaimable && info.price ? `Worth ${abbreviateDollars(info.price)}` : null,
+      };
+    } else if (info.price !== null) {
+      // Honest retail fallback when Yusuf sell value is genuinely unavailable on release day
+      salvagePricing = {
+        primaryText: `Retail ${abbreviateDollars(info.price)}`,
+        primaryGreen: false,
+        secondaryText: null,
+        worthLine: null,
+      };
+    }
+
     const card: RoleVehicleCardData = {
       name: displayTitle,
-      roleLabel: t.robberyName,
+      roleLabel: t.robberyPill,
       roleTone: 'orange',
       manufacturer,
       vehicleClass: t.vehicleClass ?? info.vehicleClass,
       subtitle: t.subtitle,
       imageUrl: info.image,
-      rightBadges: t.claimable ? [{ label: 'CLAIMABLE', tone: 'green' }] : [],
-      bottomNote: t.claimable
-        ? 'Claimable ($20,000 • $10,000 w/ Document Forgery)'
-        : bonusMult
-          ? `${bonusMult}X Salvage & Sale Payout Active`
-          : 'Sell or Salvage Target',
-      originalPrice: info.price,
+      rightBadges: isClaimable ? [{ label: 'CLAIMABLE • $20K', tone: 'claim' }] : [],
+      salvagePricing,
+      bottomNote: null,
     };
 
-    return { claimable: t.claimable, card };
+    return { claimable: isClaimable, card };
   });
 
   const cfg = getStoreConfig('salvage_yard');
   const buffer = await renderRoleVehicleGrid(cards.map((c) => c.card));
   const claimableCount = cards.filter((c) => c.claimable).length;
 
+  const footerText =
+    claimableCount > 0
+      ? `${cards.length} robbery target${cards.length === 1 ? '' : 's'} • ${claimableCount} claimable ($10K w/ Doc Forgery)`
+      : `${cards.length} robbery target${cards.length === 1 ? '' : 's'} • 0 claimable this week`;
+
   return {
     key: 'salvage_yard',
     title: cfg.name,
     color: hexToInt(cfg.color),
     location: cfg.location,
-    footerText:
-      claimableCount > 0
-        ? `${cards.length} robbery targets • ${claimableCount} claimable vehicle${claimableCount === 1 ? '' : 's'}`
-        : `${cards.length} robbery targets • Weekly Salvage Yard rotation`,
+    footerText,
     thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
       filename: 'salvage_yard.webp',
@@ -2054,7 +2142,7 @@ async function buildRotatingTrialsSection(igta: IGTAData): Promise<SectionEntry 
     key: 'rotating_trials',
     title: cfg.name,
     color: hexToInt(cfg.color),
-    location: '', // No filler location on Rotating Content & Weekly Trials
+    location: '',
     footerText: footerParts.join(' • '),
     thumbnail: await resolveValidThumbnail(cfg.logo_url),
     attachment: {
@@ -2096,68 +2184,114 @@ function buildSharedActionRow(articleUrl: string, hasGtaPlus: boolean): DiscordA
   return { type: 1, components: buttons };
 }
 
-// ── 10-Embed / 10-Attachment / 6,000-Char Enforcement & Overflow Packer ──────
+// ── Dynamic Silent-Chained V2 Chunker ─────────────────────────────────────────
 
-export function packSectionsIntoMessages(
+/**
+ * Packs V2 Containers across silent-chained messages strictly enforcing ALL
+ * Discord Components V2 per-message caps:
+ *   - max 40 total nested components
+ *   - max 10 top-level components
+ *   - max 10 file attachments
+ *   - max 4,000 total text characters
+ */
+export function packSectionsIntoV2Messages(
   sections: SectionEntry[],
-  pingHeader: { content: string; allowed_mentions: { parse: string[]; roles?: string[] } },
+  pingHeader: { text: string; allowed_mentions: { parse: string[]; roles?: string[] } },
   articleUrl: string,
   hasGtaPlus: boolean,
 ): DiscordMessagePayload[] {
+  const headerTd: V2TextDisplay = { type: 10, content: pingHeader.text };
+  const actionRow = buildSharedActionRow(articleUrl, hasGtaPlus);
+  const actionRowNodes = countComponentNodes(actionRow);
+  const actionRowChars = countComponentChars(actionRow);
+
   if (sections.length === 0) {
     return [
       {
-        content: pingHeader.content,
+        flags: IS_COMPONENTS_V2_FLAG,
+        components: [headerTd, actionRow],
         allowed_mentions: pingHeader.allowed_mentions,
-        embeds: [],
         attachments: [],
-        components: [buildSharedActionRow(articleUrl, hasGtaPlus)],
       },
     ];
   }
 
-  const batches: SectionEntry[][] = [];
-  let current: SectionEntry[] = [];
-  let currentChars = 0;
+  interface MutableMessage {
+    components: V2TopLevelComponent[];
+    attachments: DiscordAttachment[];
+    nestedCount: number;
+    charCount: number;
+    isFirst: boolean;
+  }
+
+  const messages: MutableMessage[] = [
+    {
+      components: [headerTd],
+      attachments: [],
+      nestedCount: countComponentNodes(headerTd),
+      charCount: countComponentChars(headerTd),
+      isFirst: true,
+    },
+  ];
 
   for (const sec of sections) {
-    const embed = sectionToEmbed(sec);
-    const chars = calcEmbedChars(embed);
+    const container = sectionToV2Container(sec);
+    const cNodes = countComponentNodes(container);
+    const cChars = countComponentChars(container);
+    const cur = messages[messages.length - 1];
 
-    if (
-      current.length > 0 &&
-      (current.length >= MAX_EMBEDS_PER_MSG ||
-        current.length >= MAX_ATTACHMENTS_PER_MSG ||
-        currentChars + chars > MAX_EMBED_CHARS_HARD)
-    ) {
-      batches.push(current);
-      current = [];
-      currentChars = 0;
+    const wouldExceed =
+      cur.components.length + 1 > MAX_TOP_LEVEL_COMPONENTS_PER_MSG ||
+      cur.attachments.length + 1 > MAX_ATTACHMENTS_PER_MSG ||
+      cur.nestedCount + cNodes > MAX_NESTED_COMPONENTS_PER_MSG ||
+      cur.charCount + cChars > MAX_TEXT_CHARS_PER_MSG;
+
+    if (wouldExceed && cur.attachments.length > 0) {
+      messages.push({
+        components: [container],
+        attachments: [sec.attachment],
+        nestedCount: cNodes,
+        charCount: cChars,
+        isFirst: false,
+      });
+    } else {
+      cur.components.push(container);
+      cur.attachments.push(sec.attachment);
+      cur.nestedCount += cNodes;
+      cur.charCount += cChars;
     }
-
-    current.push(sec);
-    currentChars += chars;
   }
-  if (current.length > 0) batches.push(current);
 
-  const actionRow = buildSharedActionRow(articleUrl, hasGtaPlus);
+  // Append shared ActionRow to the final message; if it would breach any cap, push silent footer message
+  const last = messages[messages.length - 1];
+  const rowFits =
+    last.components.length + 1 <= MAX_TOP_LEVEL_COMPONENTS_PER_MSG &&
+    last.nestedCount + actionRowNodes <= MAX_NESTED_COMPONENTS_PER_MSG &&
+    last.charCount + actionRowChars <= MAX_TEXT_CHARS_PER_MSG;
 
-  return batches.map((batch, batchIdx) => {
-    const isFirst = batchIdx === 0;
-    const isLast = batchIdx === batches.length - 1;
-    const embeds = batch.map(sectionToEmbed);
-    const totalChars = embeds.reduce((s, e) => s + calcEmbedChars(e), 0);
+  if (rowFits) {
+    last.components.push(actionRow);
+    last.nestedCount += actionRowNodes;
+    last.charCount += actionRowChars;
+  } else {
+    messages.push({
+      components: [actionRow],
+      attachments: [],
+      nestedCount: actionRowNodes,
+      charCount: actionRowChars,
+      isFirst: false,
+    });
+  }
 
+  return messages.map((m, idx) => {
     console.log(
-      `    msg[${batchIdx + 1}/${batches.length}]: ${embeds.length} embed(s), ${batch.length} attachment(s), ${totalChars} embed chars${isFirst ? ' [primary]' : ' [silent overflow]'}`,
+      `    v2 msg[${idx + 1}/${messages.length}]: ${m.components.length} top-level, ${m.nestedCount}/40 nested, ${m.attachments.length} file(s), ${m.charCount}/4000 chars${m.isFirst ? ' [primary]' : ' [silent chain]'}`,
     );
-
     return {
-      content: isFirst ? pingHeader.content : '',
-      allowed_mentions: isFirst ? pingHeader.allowed_mentions : { parse: [] },
-      embeds,
-      attachments: batch.map((s) => s.attachment),
-      ...(isLast ? { components: [actionRow] } : {}),
+      flags: IS_COMPONENTS_V2_FLAG,
+      components: m.components,
+      allowed_mentions: m.isFirst ? pingHeader.allowed_mentions : { parse: [] },
+      attachments: m.attachments,
     };
   });
 }
@@ -2181,16 +2315,16 @@ export async function formatArticleMessages(
     rawText: '',
   };
 
-  console.log(`  [fmt] Building single-post visual layout for "${cleanTitle(article.title) || article.title}"...`);
+  console.log(`  [fmt] Building Components V2 layout for "${cleanTitle(article.title) || article.title}"...`);
 
   const showrooms = splitShowrooms(effectiveIgta.freeVehicles);
   const sections: SectionEntry[] = [];
 
-  // 1. Weekly Bonuses & Challenge (photo-driven + payout engine)
+  // 1. Weekly Bonuses & Challenge
   const bonusesSec = await buildBonusesSection(article, effectiveIgta);
   if (bonusesSec) sections.push(bonusesSec);
 
-  // 2. Active Discount Stores (with vehicle upgrade merging + cross-ref lookup)
+  // 2. Active Discount Stores (upgrade merging + cross-ref lookup)
   const { sections: discountSecs, discountLookup } = await buildDiscountStoreSections(effectiveIgta);
   sections.push(...discountSecs);
 
@@ -2198,19 +2332,19 @@ export async function formatArticleMessages(
   const gunVanSec = await buildGunVanSection(article, effectiveIgta);
   if (gunVanSec) sections.push(gunVanSec);
 
-  // 4. Premium Deluxe Motorsport (cross-referenced against weekly discounts)
+  // 4. Premium Deluxe Motorsport (discount cross-referenced)
   const pdmSec = await buildShowroomSection('pdm', showrooms.pdm, discountLookup);
   if (pdmSec) sections.push(pdmSec);
 
-  // 5. Luxury Autos (cross-referenced against weekly discounts)
+  // 5. Luxury Autos (discount cross-referenced)
   const luxurySec = await buildShowroomSection('luxury_autos', showrooms.luxury, discountLookup);
   if (luxurySec) sections.push(luxurySec);
 
-  // 6. Free & Test Vehicles (Podium, Prize Ride, HSW, Test Track — Test Track cross-referenced)
+  // 6. Free & Test Vehicles (Podium, Prize Ride, HSW, Test Track)
   const freeTestSec = await buildFreeAndTestSection(effectiveIgta, discountLookup);
   if (freeTestSec) sections.push(freeTestSec);
 
-  // 7. Salvage Yard Robberies
+  // 7. Salvage Yard Robberies (Yusuf Sell, 80% Scrap, Claimable)
   const salvageSec = await buildSalvageYardSection(effectiveIgta);
   if (salvageSec) sections.push(salvageSec);
 
@@ -2224,10 +2358,10 @@ export async function formatArticleMessages(
   );
 
   const pingHeader = await buildPingHeader(article, igta ?? null);
-  const messages = packSectionsIntoMessages(sections, pingHeader, article.url, hasGtaPlus);
+  const messages = packSectionsIntoV2Messages(sections, pingHeader, article.url, hasGtaPlus);
 
   console.log(
-    `  [fmt] Ready: ${sections.length} active section(s) → ${messages.length} Discord message(s)`,
+    `  [fmt] Ready (Components V2): ${sections.length} active section(s) → ${messages.length} Discord message(s)`,
   );
   return messages;
 }

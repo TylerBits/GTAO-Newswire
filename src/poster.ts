@@ -1,4 +1,4 @@
-import type { DiscordMessagePayload } from './formatter';
+import { IS_COMPONENTS_V2_FLAG, type DiscordMessagePayload } from './formatter';
 
 const RATE_LIMIT_MS = 1500;
 const MAX_RETRIES = 3;
@@ -7,12 +7,31 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function buildWebhookEndpoint(webhookUrl: string): string {
+export function buildWebhookEndpoint(webhookUrl: string): string {
   const parsed = new URL(webhookUrl);
   parsed.searchParams.set('wait', 'true');
-  // Required for Discord Webhooks so Link Button ActionRows aren't silently dropped
+  // Required for Discord Webhooks so Components V2 & Link Buttons are accepted
   parsed.searchParams.set('with_components', 'true');
   return parsed.toString();
+}
+
+export function buildV2PayloadObject(message: DiscordMessagePayload): Record<string, unknown> {
+  // STRICT Components V2 rule: omit legacy `content` and `embeds` completely!
+  const payloadObj: Record<string, unknown> = {
+    flags: message.flags ?? IS_COMPONENTS_V2_FLAG,
+    components: message.components,
+    allowed_mentions: message.allowed_mentions,
+  };
+
+  if (message.attachments.length > 0) {
+    // Omit `description` / alt-text so Discord never draws a black bottom-left ALT pill over card prices
+    payloadObj.attachments = message.attachments.map((att, idx) => ({
+      id: idx,
+      filename: att.filename,
+    }));
+  }
+
+  return payloadObj;
 }
 
 async function sendDiscordMessage(
@@ -24,29 +43,10 @@ async function sendDiscordMessage(
   const totalBytes = message.attachments.reduce((s, a) => s + a.buffer.length, 0);
 
   console.log(
-    `  POST ${maskedUrl} (${message.embeds.length} embed(s), ${message.attachments.length} file(s), ${(totalBytes / 1024).toFixed(1)} KB)`,
+    `  POST ${maskedUrl} (V2: ${message.components.length} top-level, ${message.attachments.length} file(s), ${(totalBytes / 1024).toFixed(1)} KB)`,
   );
 
-  const payloadObj: Record<string, unknown> = {
-    content: message.content,
-    embeds: message.embeds,
-  };
-  if (message.allowed_mentions) {
-    payloadObj.allowed_mentions = message.allowed_mentions;
-  }
-  if (message.components && message.components.length > 0) {
-    payloadObj.components = message.components;
-  }
-  if (message.attachments.length > 0) {
-    // Intentionally omit `description` / alt-text so Discord does not overlay its
-    // black bottom-left `ALT` badge on top of card prices and titles.
-    payloadObj.attachments = message.attachments.map((att, idx) => ({
-      id: idx,
-      filename: att.filename,
-    }));
-  }
-
-  const payloadJson = JSON.stringify(payloadObj);
+  const payloadJson = JSON.stringify(buildV2PayloadObject(message));
 
   for (let attempt = 1; attempt <= MAX_RETRIES + 1; attempt++) {
     let response: Response;
@@ -113,7 +113,7 @@ export async function postAllArticles(
   for (const { title, url, messages } of articleMessages) {
     for (let m = 0; m < messages.length; m++) {
       const msg = messages[m];
-      if (!msg.content && msg.embeds.length === 0 && msg.attachments.length === 0) continue;
+      if (msg.components.length === 0 && msg.attachments.length === 0) continue;
       if (postCount > 0) await sleep(RATE_LIMIT_MS);
       await sendDiscordMessage(webhookUrl, msg);
       postCount++;
@@ -122,7 +122,7 @@ export async function postAllArticles(
       onArticlePosted(url);
     }
     console.log(
-      `  Posted: ${title} (${messages.length} message${messages.length > 1 ? 's' : ''})`,
+      `  Posted: ${title} (${messages.length} V2 message${messages.length > 1 ? 's' : ''})`,
     );
   }
 }
