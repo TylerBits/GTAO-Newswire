@@ -1,0 +1,187 @@
+{
+  "_comment": "Curated GTA Online weekly bonus payout definitions. Supports fixed, range, cap, and variable schemas, plus optional flatBonus (unmultiplied side bonus).",
+  "activities": [
+    {
+      "aliases": ["junk energy skydives", "junk energy skydive", "skydives"],
+      "type": "fixed",
+      "base": 150000,
+      "scope": "10 Gold / Day"
+    },
+    {
+      "aliases": ["project overthrow", "project overthrow missions"],
+      "type": "range",
+      "min": 12000,
+      "max": 24000,
+      "approx": true,
+      "scope": "Per Mission"
+    },
+    {
+      "aliases": ["air freight cargo", "air freight cargo sell missions", "air freight", "smuggler sell missions", "hangar sell missions"],
+      "type": "cap",
+      "max": 2550000,
+      "scope": "50 Crates (Solo)"
+    },
+    {
+      "aliases": ["lsa operations", "lsa operation"],
+      "type": "range",
+      "min": 60000,
+      "max": 85000,
+      "scope": "With Bonus"
+    },
+    {
+      "aliases": ["flight school", "flight school lessons", "san andreas flight school"],
+      "type": "cap",
+      "max": 235000,
+      "scope": "1st-Time Gold"
+    },
+    {
+      "aliases": ["stockpile"],
+      "type": "variable",
+      "scope": "Varies by lobby & rounds"
+    },
+    {
+      "aliases": ["community race series", "community combat series", "community mission series", "community series", "featured series"],
+      "type": "variable",
+      "scope": "Varies by lobby & rank"
+    },
+    {
+      "aliases": ["land races", "stunt races", "open wheel races", "transform races", "random transform races", "drift races", "drag races", "hotring circuit races", "street races", "pursuit races"],
+      "type": "variable",
+      "scope": "Varies by lobby & rank"
+    },
+    {
+      "aliases": ["deadline", "deadline duet", "sumo", "motor wars", "hunting pack", "overtime rumble", "adversary mode"],
+      "type": "variable",
+      "scope": "Varies by lobby & rounds"
+    },
+    {
+      "aliases": ["hsw time trial", "hsw time trials"],
+      "type": "fixed",
+      "base": 250000,
+      "scope": "Par Time"
+    },
+    {
+      "aliases": ["time trial", "time trials", "rc bandito time trial", "junk energy time trial"],
+      "type": "fixed",
+      "base": 100000,
+      "scope": "Par Time"
+    },
+    {
+      "aliases": ["simeon contact missions", "simeon repo work", "premium deluxe repo work"],
+      "type": "range",
+      "min": 15000,
+      "max": 28000,
+      "approx": true,
+      "scope": "Per Mission"
+    },
+    {
+      "aliases": ["lamar contact missions", "gerald contact missions", "madrazo contact missions", "contact missions"],
+      "type": "range",
+      "min": 14000,
+      "max": 26000,
+      "approx": true,
+      "scope": "Per Mission"
+    },
+    {
+      "aliases": ["tow truck service", "tow truck"],
+      "type": "range",
+      "min": 30000,
+      "max": 40000,
+      "scope": "Per Vehicle"
+    },
+    {
+      "aliases": ["salvage yard daily income"],
+      "type": "cap",
+      "max": 24000,
+      "scope": "Per In-Game Day"
+    },
+    {
+      "aliases": ["salvage yard robbery", "salvage yard robbery target sale", "salvage yard robbery sales"],
+      "type": "range",
+      "min": 250000,
+      "max": 400000,
+      "scope": "Per Robbery"
+    },
+    {
+      "aliases": ["payphone hits", "payphone hit"],
+      "type": "fixed",
+      "base": 45000,
+      "scope": "With Bonus"
+    },
+    {
+      "aliases": ["madrazo hits", "madrazo hit"],
+      "type": "fixed",
+      "base": 30000,
+      "scope": "With Bonus"
+    },
+    {
+      "aliases": ["terrorbyte client jobs", "client jobs"],
+      "type": "range",
+      "min": 30000,
+      "max": 35000,
+      "scope": "Per Job"
+    },
+    {
+      "aliases": ["nightclub daily income"],
+      "type": "cap",
+      "max": 50000,
+      "scope": "Per In-Game Day"
+    },
+    {
+      "aliases": ["nightclub management missions", "nightclub management"],
+      "type": "fixed",
+      "base": 10000,
+      "scope": "Per Mission"
+    },
+    {
+      "aliases": ["auto shop robbery finales", "auto shop contracts", "auto shop client jobs"],
+      "type": "range",
+      "min": 170000,
+      "max": 300000,
+      "scope": "Per Finale"
+    },
+    {
+      "aliases": ["security contracts", "agency security contracts"],
+      "type": "range",
+      "min": 31000,
+      "max": 70000,
+      "scope": "Per Contract"
+    },
+    {
+      "aliases": ["bunker sell missions", "gunrunning sell missions"],
+      "type": "cap",
+      "max": 1050000,
+      "scope": "Full Stock (LS)"
+    },
+    {
+      "aliases": ["acid lab sell missions", "acid lab"],
+      "type": "cap",
+      "max": 351840,
+      "scope": "Full Batch (Solo)"
+    },
+    {
+      "aliases": ["money fronts money laundering missions", "money laundering missions"],
+      "type": "range",
+      "min": 35000,
+      "max": 50000,
+      "scope": "Per Mission"
+    },
+    {
+      "aliases": ["mr. faber work", "mr faber work"],
+      "type": "range",
+      "min": 25000,
+      "max": 45000,
+      "scope": "Per Job"
+    },
+    {
+      "aliases": ["freemode challenges and events", "freemode events", "freemode challenges"],
+      "type": "variable",
+      "scope": "Varies by event & rank"
+    },
+    {
+      "aliases": ["business battles"],
+      "type": "variable",
+      "scope": "Varies by cargo & lobby"
+    }
+  ]
+}

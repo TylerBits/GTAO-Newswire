@@ -9,6 +9,7 @@
     "test": "node --require ts-node/register --test src/sources.test.ts"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "cheerio": "^1.2.0",
     "dotenv": "^16.4.5",
     "playwright": "^1.44.0"

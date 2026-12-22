@@ -1,4 +1,4 @@
-import type { Container } from './format';
+import type { DiscordMessagePayload } from './formatter';
 
 function webhook(base: string, path: string): string {
   const url = new URL(base);
@@ -8,24 +8,40 @@ function webhook(base: string, path: string): string {
   return url.toString();
 }
 
-async function send(method: string, url: string, body: unknown): Promise<{ id: string }> {
-  const res = await fetch(url, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  // Never log the URL: it contains the webhook token.
-  if (!res.ok) throw new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 500)}`);
-  return (await res.json()) as { id: string };
+async function send(method: string, url: string, body: unknown, files: DiscordMessagePayload['attachments'] = []): Promise<{ id: string }> {
+  for (let attempt = 1; ; attempt++) {
+    let init: RequestInit = { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    if (files.length) {
+      const form = new FormData();
+      form.append('payload_json', JSON.stringify(body));
+      files.forEach((f, i) => form.append(`files[${i}]`, new Blob([new Uint8Array(f.buffer)], { type: f.contentType }), f.filename));
+      init = { method, body: form };
+    }
+    const res = await fetch(url, init);
+    if (res.status === 429 && attempt < 4) {
+      const { retry_after = 2 } = (await res.json().catch(() => ({}))) as { retry_after?: number };
+      await new Promise((r) => setTimeout(r, retry_after * 1000 + 250));
+      continue;
+    }
+    // Never log the URL: it contains the webhook token.
+    if (!res.ok) throw new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 500)}`);
+    return res.status === 204 ? { id: '' } : ((await res.json()) as { id: string });
+  }
 }
 
 /** Posts a new message, or edits `messageId`. Returns the message id. */
-export async function postMessage(base: string, components: Container[], messageId?: string): Promise<string> {
-  const body = { flags: 32768, components, allowed_mentions: { parse: [] } };
+export async function postMessage(base: string, message: DiscordMessagePayload, messageId?: string): Promise<string> {
+  const { flags, components, allowed_mentions, attachments } = message;
+  // `attachments` also drops the previous files when a message is edited.
+  const body = { flags, components, allowed_mentions, attachments: attachments.map((a, id) => ({ id, filename: a.filename })) };
   const res = messageId
-    ? await send('PATCH', webhook(base, `/messages/${messageId}`), body)
-    : await send('POST', webhook(base, ''), body);
+    ? await send('PATCH', webhook(base, `/messages/${messageId}`), body, attachments)
+    : await send('POST', webhook(base, ''), body, attachments);
   return res.id;
+}
+
+export async function deleteMessage(base: string, messageId: string): Promise<void> {
+  await send('DELETE', webhook(base, `/messages/${messageId}`), undefined);
 }
 
 /** Plain-text warning to the private alert channel. Never breaks the run. */

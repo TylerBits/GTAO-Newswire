@@ -1,0 +1,299 @@
+{
+  "_comment": "GTA V world [x, y] coordinates for weekly Premium Races, HSW Time Trials, and Time Trials. Keys are normalized via normalizeKey().",
+  "cutting coroners": {
+    "name": "Cutting Coroners",
+    "type": "premium_race",
+    "start": [195, -935],
+    "location": "Downtown Los Santos"
+  },
+  "downtown underground": {
+    "name": "Downtown Underground",
+    "type": "premium_race",
+    "start": [210, -860],
+    "location": "Downtown Los Santos"
+  },
+  "a sign of things to come": {
+    "name": "A Sign of Things to Come",
+    "type": "premium_race",
+    "start": [720, 1200],
+    "location": "Vinewood Hills"
+  },
+  "arms race": {
+    "name": "Arms Race",
+    "type": "premium_race",
+    "start": [-2220, 3160],
+    "location": "Fort Zancudo"
+  },
+  "art to art": {
+    "name": "Art to Art",
+    "type": "premium_race",
+    "start": [-1680, -1080],
+    "location": "Del Perro Pier"
+  },
+  "business trip": {
+    "name": "Business Trip",
+    "type": "premium_race",
+    "start": [-1038, -2738],
+    "location": "Los Santos International Airport"
+  },
+  "congestion charge": {
+    "name": "Congestion Charge",
+    "type": "premium_race",
+    "start": [-280, -960],
+    "location": "Pillbox Hill"
+  },
+  "criminal records": {
+    "name": "Criminal Records",
+    "type": "premium_race",
+    "start": [1855, 2586],
+    "location": "Bolingbroke Penitentiary"
+  },
+  "crossing paths": {
+    "name": "Crossing Paths",
+    "type": "premium_race",
+    "start": [-740, -1330],
+    "location": "La Puerta"
+  },
+  "eight figure bonus": {
+    "name": "Eight Figure Bonus",
+    "type": "premium_race",
+    "start": [-1150, -2900],
+    "location": "LSIA Runway"
+  },
+  "muscle in": {
+    "name": "Muscle In",
+    "type": "premium_race",
+    "start": [840, -1030],
+    "location": "La Mesa"
+  },
+  "senora freeway": {
+    "name": "Senora Freeway",
+    "type": "premium_race",
+    "start": [2640, 3260],
+    "location": "Grand Senora Desert"
+  },
+  "taking off": {
+    "name": "Taking Off",
+    "type": "premium_race",
+    "start": [-1340, -2960],
+    "location": "LSIA"
+  },
+  "wifi": {
+    "name": "Wi-Fi",
+    "type": "premium_race",
+    "start": [740, 1280],
+    "location": "Vinewood Sign"
+  },
+  "pacific bluffs to mount gordo": {
+    "name": "Pacific Bluffs to Mount Gordo",
+    "type": "hsw_time_trial",
+    "start": [-2268, 265],
+    "finish": [3310, 5176],
+    "location": "Start: Pacific Bluffs • Coastal Hwy"
+  },
+  "del perro beach to murrieta heights": {
+    "name": "Del Perro Beach to Murrieta Heights",
+    "type": "hsw_time_trial",
+    "start": [-1742, -1095],
+    "finish": [1322, -1550],
+    "location": "Start: Del Perro Beach"
+  },
+  "east vinewood to vespucci beach": {
+    "name": "East Vinewood to Vespucci Beach",
+    "type": "hsw_time_trial",
+    "start": [925, 195],
+    "finish": [-1365, -1480],
+    "location": "Start: East Vinewood"
+  },
+  "north chumash to palomino highlands": {
+    "name": "North Chumash to Palomino Highlands",
+    "type": "hsw_time_trial",
+    "start": [-2570, 2320],
+    "finish": [2540, -1450],
+    "location": "Start: North Chumash"
+  },
+  "ron alternates to elysian island": {
+    "name": "RON Alternates to Elysian Island",
+    "type": "hsw_time_trial",
+    "start": [2130, 1935],
+    "finish": [-305, -2690],
+    "location": "Start: RON Alternates Wind Farm"
+  },
+  "sandy shores to la puerta": {
+    "name": "Sandy Shores to La Puerta",
+    "type": "hsw_time_trial",
+    "start": [1960, 3745],
+    "finish": [-825, -1355],
+    "location": "Start: Sandy Shores"
+  },
+  "textile city to stab city": {
+    "name": "Textile City to Stab City",
+    "type": "hsw_time_trial",
+    "start": [425, -780],
+    "finish": [68, 3720],
+    "location": "Start: Textile City"
+  },
+  "terminal to chiliad mountain state wilderness": {
+    "name": "Terminal to Chiliad Mountain State Wilderness",
+    "type": "hsw_time_trial",
+    "start": [1175, -3105],
+    "finish": [-1560, 4950],
+    "location": "Start: Terminal"
+  },
+  "down chiliad": {
+    "name": "Down Chiliad",
+    "type": "time_trial",
+    "start": [495, 5588],
+    "location": "Start: Mount Chiliad Summit"
+  },
+  "up chiliad": {
+    "name": "Up Chiliad",
+    "type": "time_trial",
+    "start": [-1585, 5175],
+    "location": "Start: Mount Chiliad Trailhead"
+  },
+  "calafia way": {
+    "name": "Calafia Way",
+    "type": "time_trial",
+    "start": [-440, 4050],
+    "location": "Start: Cassidy Creek"
+  },
+  "coast to coast": {
+    "name": "Coast to Coast",
+    "type": "time_trial",
+    "start": [2835, -670],
+    "location": "Start: Palomino Highlands"
+  },
+  "cypress flats": {
+    "name": "Cypress Flats",
+    "type": "time_trial",
+    "start": [845, -2345],
+    "location": "Start: Cypress Flats"
+  },
+  "del perro pier": {
+    "name": "Del Perro Pier",
+    "type": "time_trial",
+    "start": [-1680, -1085],
+    "location": "Start: Del Perro Pier"
+  },
+  "el burro heights": {
+    "name": "El Burro Heights",
+    "type": "time_trial",
+    "start": [1680, -1550],
+    "location": "Start: El Burro Heights"
+  },
+  "end to end": {
+    "name": "End to End",
+    "type": "time_trial",
+    "start": [-1060, -2565],
+    "location": "Start: LSIA"
+  },
+  "fort zancudo": {
+    "name": "Fort Zancudo",
+    "type": "time_trial",
+    "start": [-1590, 2790],
+    "location": "Start: Fort Zancudo"
+  },
+  "galileo park": {
+    "name": "Galileo Park",
+    "type": "time_trial",
+    "start": [-430, 1140],
+    "location": "Start: Galileo Observatory"
+  },
+  "great ocean highway": {
+    "name": "Great Ocean Highway",
+    "type": "time_trial",
+    "start": [-2965, 485],
+    "location": "Start: Great Ocean Highway"
+  },
+  "grove street": {
+    "name": "Grove Street",
+    "type": "time_trial",
+    "start": [110, -1940],
+    "location": "Start: Grove Street"
+  },
+  "lsia": {
+    "name": "LSIA",
+    "type": "time_trial",
+    "start": [-1038, -2738],
+    "location": "Start: LSIA"
+  },
+  "lsia ii": {
+    "name": "LSIA II",
+    "type": "time_trial",
+    "start": [-1038, -2738],
+    "location": "Start: LSIA"
+  },
+  "maze bank arena": {
+    "name": "Maze Bank Arena",
+    "type": "time_trial",
+    "start": [-250, -2030],
+    "location": "Start: Maze Bank Arena"
+  },
+  "mount gordo": {
+    "name": "Mount Gordo",
+    "type": "time_trial",
+    "start": [3310, 5176],
+    "location": "Start: Mount Gordo"
+  },
+  "observatory": {
+    "name": "Observatory",
+    "type": "time_trial",
+    "start": [-425, 1125],
+    "location": "Start: Galileo Observatory"
+  },
+  "power station": {
+    "name": "Power Station",
+    "type": "time_trial",
+    "start": [2745, 1465],
+    "location": "Start: Palmer-Taylor Power Station"
+  },
+  "raton canyon": {
+    "name": "Raton Canyon",
+    "type": "time_trial",
+    "start": [-1150, 4445],
+    "location": "Start: Raton Canyon"
+  },
+  "route 68": {
+    "name": "Route 68",
+    "type": "time_trial",
+    "start": [1165, 2675],
+    "location": "Start: Route 68"
+  },
+  "sawmill": {
+    "name": "Sawmill",
+    "type": "time_trial",
+    "start": [-555, 5325],
+    "location": "Start: Paleto Forest Sawmill"
+  },
+  "storm drain": {
+    "name": "Storm Drain",
+    "type": "time_trial",
+    "start": [995, -565],
+    "location": "Start: Los Santos Storm Drain"
+  },
+  "tongva valley": {
+    "name": "Tongva Valley",
+    "type": "time_trial",
+    "start": [-1560, 2070],
+    "location": "Start: Tongva Valley"
+  },
+  "up n atom": {
+    "name": "Up-n-Atom",
+    "type": "time_trial",
+    "start": [1590, 6450],
+    "location": "Start: Paleto Bay"
+  },
+  "vinewood bowl": {
+    "name": "Vinewood Bowl",
+    "type": "time_trial",
+    "start": [685, 575],
+    "location": "Start: Vinewood Bowl"
+  },
+  "vinewood hills": {
+    "name": "Vinewood Hills",
+    "type": "time_trial",
+    "start": [315, 760],
+    "location": "Start: Vinewood Hills"
+  }
+}

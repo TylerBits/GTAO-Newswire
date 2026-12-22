@@ -12,8 +12,10 @@ GitHub Actions job that posts the GTA Online weekly update to Discord (Component
    a weekly salvage multiplier in the bonuses is applied to them.
    Car shop cards: price and removed flag from the sources (GTA Boss marks removed cars).
 4. `prices.ts`: gta.wiki links, car pictures, class, missing prices.
-5. `format.ts`: a container per section and one card per discounted car (picture, class, red original
-   and green sale price), split across messages. `poster.ts`: POST, or PATCH to complete earlier ones.
+5. `adapter.ts` maps the weekly data for `formatter.ts` + `renderer.ts`: one rendered image card per
+   section (assets in `assets/`). `poster.ts`: POST, or PATCH earlier messages (leftovers deleted).
+   The sources have no time trials or Kortz targets, so those cards stay hidden until one does.
+   `DRY_RUN=true` writes the images to `dry-run/`.
 
 Runs hourly until Friday 12:00 UTC. Before that it waits for both article and data; after, it posts
 what it has (no banner, or banner + "list not available") and alerts.

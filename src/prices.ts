@@ -1,19 +1,36 @@
-import { existsSync, readFileSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
 import * as cheerio from 'cheerio';
 
 const LINKS_PATH = join(process.cwd(), 'data', 'vehicle-links.json');
 const WIKI_BASE = 'https://gta.wiki/w/';
 const WIKI_API = 'https://gta.wiki/api.php';
-const FETCH_TIMEOUT_MS = 8000;
+const FETCH_TIMEOUT_MS = 10000;
+
+export type StoreSlug =
+  | 'warstock'
+  | 'legendary_motorsport'
+  | 'southern_sa_super_autos'
+  | 'elitas_travel'
+  | 'docktease'
+  | 'properties';
+
+export interface VehicleInfo {
+  price: number | null;
+  image: string | null;
+  manufacturer: string | null;
+  vehicleClass: string | null;
+  store: StoreSlug | null;
+  wikiUrl?: string;
+}
 
 // ── Manufacturer / model helpers ──────────────────────────────────────────────
 
-// Fold accented characters to ASCII — sources may omit/vary diacritics.
+// Fold accented characters to ASCII — iGTA may omit/vary diacritics.
 function deAccent(s: string): string {
   return s
-    .replace(/[öÖ]/g, 'o').replace(/[üÜ]/g, 'u').replace(/[äÄ]/g, 'a')
-    .replace(/[éÉèÈêÊ]/g, 'e').replace(/[íÍìÌîÎ]/g, 'i').replace(/[ñÑ]/g, 'n');
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '');
 }
 
 // Canonical cache key: lowercase, NFD-stripped accents, non-alphanumeric → spaces.
@@ -26,31 +43,88 @@ export function normalizeKey(name: string): string {
     .trim();
 }
 
-const MANUFACTURERS = new Set([
-  'Truffade', 'Vysser', 'Classique', 'Principe', 'LCC', 'Shitzu', 'Hijak', 'Bravado', 'Nagasaki', 'Överflöd', 'Pipistrello', 'Canis', 'Grotti', 'Lampadati',
-  'Dewbauchee', 'Western', 'Karin', 'Declasse', 'Coil', 'Übermacht', 'HVY', 'Pegassi',
-  'Vapid', 'Emperor', 'Enus', 'Benefactor', 'Invetero', 'Progen', 'Pfister', 'Ocelot',
-  'Annis', 'Dinka', 'Maibatsu', 'Vulcar', 'Gallivanter', 'Maxwell', 'Imponte', 'Weeny',
-  'RUNE', 'Zirconium', 'Fathom', 'Obey', 'Bollokan', 'Cheval', 'Willard', 'Albany',
-  'Schyster', 'Buckingham', 'Mammoth', 'Jobuilt', 'Brute', 'MTL', 'Stanley', 'Dock',
-]);
+const MANUFACTURERS = [
+  'Albany', 'Annis', 'Benefactor', 'BF', 'Bollokan', 'Bravado', 'Brute',
+  'Buckingham', 'Canis', 'Chariot', 'Cheval', 'Classique', 'Coil', 'Declasse',
+  'Dewbauchee', 'Dinka', 'Dundreary', 'Emperor', 'Enus', 'Fathom', 'Gallivanter',
+  'Grotti', 'Hijak', 'HVY', 'Imponte', 'Invetero', 'JoBuilt', 'Jobuilt', 'Karin',
+  'Kraken', 'Lampadati', 'LCC', 'Maibatsu', 'Mammoth', 'Maxwell', 'MTL',
+  'Nagasaki', 'Obey', 'Ocelot', 'Överflöd', 'Overflod', 'Pegassi', 'Penaud',
+  'Pfister', 'Principe', 'Progen', 'RUNE', 'Schyster', 'Shitzu', 'Speedophile',
+  'Stanley', 'Toundra', 'Truffade', 'Übermacht', 'Ubermacht', 'Vapid', 'Vulcar',
+  'Vysser', 'Weeny', 'Western', 'Willard', 'Zirconium',
+];
 
-// Deaccented version of MANUFACTURERS for case-insensitive diacritic-tolerant matching.
-const MANUFACTURERS_DA = new Set([...MANUFACTURERS].map(deAccent));
+const MANUFACTURER_BY_NORM = new Map<string, string>();
+for (const m of MANUFACTURERS) {
+  const norm = normalizeKey(m);
+  if (!MANUFACTURER_BY_NORM.has(norm)) {
+    MANUFACTURER_BY_NORM.set(norm, m);
+  }
+}
+
+export function splitManufacturerAndModel(fullName: string): { manufacturer: string | null; model: string } {
+  const cleaned = fullName.replace(/\s*\([^)]+\)\s*/g, '').replace(/\*\*/g, '').trim();
+  const parts = cleaned.split(/\s+/);
+  if (parts.length >= 2) {
+    // Check multi-word prefixes like "Western Company" or "Western Motorcycle Company"
+    const threeWord = parts.length >= 4 ? normalizeKey(parts.slice(0, 3).join(' ')) : '';
+    if (threeWord === 'western motorcycle company') {
+      return { manufacturer: 'Western Motorcycle Company', model: parts.slice(3).join(' ') || cleaned };
+    }
+    const twoWord = normalizeKey(`${parts[0]} ${parts[1]}`);
+    if (twoWord === 'western company') {
+      return { manufacturer: 'Western Company', model: parts.slice(2).join(' ') || cleaned };
+    }
+    const oneWord = normalizeKey(parts[0]);
+    const matched = MANUFACTURER_BY_NORM.get(oneWord);
+    if (matched) {
+      return { manufacturer: matched, model: parts.slice(1).join(' ') };
+    }
+  }
+  return { manufacturer: null, model: cleaned };
+}
+
+/**
+ * Strips duplicate leading manufacturer from a card title when the meta row
+ * already displays the manufacturer (e.g., "Mammoth Avenger" → "Avenger",
+ * "Western Rat Bike" with manufacturer "Western Motorcycle Company" → "Rat Bike").
+ */
+export function stripLeadingManufacturer(title: string, manufacturer: string | null | undefined): string {
+  const trimmed = title.trim();
+  if (!manufacturer || !trimmed) return trimmed;
+
+  const { model } = splitManufacturerAndModel(trimmed);
+  if (model && model !== trimmed) {
+    const manNorm = normalizeKey(manufacturer);
+    const firstWordNorm = normalizeKey(trimmed.split(/\s+/)[0]);
+    if (manNorm === firstWordNorm || manNorm.startsWith(`${firstWordNorm} `)) {
+      return model;
+    }
+  }
+
+  // Exact prefix match against manufacturer string (accent-insensitive)
+  const normMan = normalizeKey(manufacturer);
+  const words = trimmed.split(/\s+/);
+  for (let take = Math.min(3, words.length - 1); take >= 1; take--) {
+    const prefixNorm = normalizeKey(words.slice(0, take).join(' '));
+    if (prefixNorm && (prefixNorm === normMan || normMan.startsWith(`${prefixNorm} `))) {
+      const rest = words.slice(take).join(' ').trim();
+      if (rest) return rest;
+    }
+  }
+
+  return trimmed;
+}
 
 export function extractModelName(fullName: string): string {
-  let name = fullName.replace(/\s*\([^)]+\)\s*/g, '').replace(/\*\*/g, '').trim();
-  const firstWord = name.split(' ')[0];
-  const isManufacturer = MANUFACTURERS.has(firstWord) || MANUFACTURERS_DA.has(deAccent(firstWord));
-  if (isManufacturer && name.length > firstWord.length) {
-    name = name.slice(firstWord.length).trim();
-  }
-  return name.replace(/\s+/g, '_');
+  const { model } = splitManufacturerAndModel(fullName);
+  return model.replace(/\s+/g, '_');
 }
 
 // ── Vehicle link cache ────────────────────────────────────────────────────────
 
-interface VehicleLink {
+export interface VehicleLink {
   name: string;
   url: string;
   image?: string;
@@ -65,17 +139,30 @@ const SKIP_HREF_RE = /[:#]|\/w(?:iki)?\/(Category|Template|File|Special|Help|Tal
 
 let vehicleLinksCache: VehicleLinkFile | null = null;
 
+function toCanonicalWikiUrl(rawUrl: string): string {
+  return rawUrl.replace('https://gta.wiki/wiki/', WIKI_BASE);
+}
+
 function loadVehicleLinks(): VehicleLinkFile {
   if (vehicleLinksCache) return vehicleLinksCache;
   try {
     if (existsSync(LINKS_PATH)) {
-      vehicleLinksCache = JSON.parse(readFileSync(LINKS_PATH, 'utf-8')) as VehicleLinkFile;
+      const parsed = JSON.parse(readFileSync(LINKS_PATH, 'utf-8')) as VehicleLinkFile;
+      // Normalize any legacy /wiki/ URLs to /w/
+      for (const link of Object.values(parsed.vehicles ?? {})) {
+        link.url = toCanonicalWikiUrl(link.url);
+      }
+      vehicleLinksCache = parsed;
       return vehicleLinksCache;
     }
   } catch {
     /* fall through to empty cache */
   }
   return { _builtAt: '', vehicles: {} };
+}
+
+export function getAllVehicleLinks(): Record<string, VehicleLink> {
+  return loadVehicleLinks().vehicles;
 }
 
 export function lookupVehicleLink(vehicleName: string): VehicleLink | null {
@@ -87,9 +174,7 @@ export function lookupVehicleLink(vehicleName: string): VehicleLink | null {
   ].filter(Boolean);
 
   for (const needle of needles) {
-    // Direct lookup (cache keys already normalized after rebuild).
     if (links.vehicles[needle]) return links.vehicles[needle];
-    // Normalize each stored key — handles caches built before normalization.
     for (const [key, link] of Object.entries(links.vehicles)) {
       if (normalizeKey(key) === needle) return link;
     }
@@ -99,13 +184,15 @@ export function lookupVehicleLink(vehicleName: string): VehicleLink | null {
 }
 
 const VEHICLE_CLASSES = new Set([
-  'Sports', 'Super', 'Muscle', 'SUV', 'Off-Road', 'Motorcycle', 'Sedan', 'Coupe',
-  'Emergency', 'Military', 'Service', 'Compact', 'Commercial', 'Van', 'Utility',
-  'Sports Classic', 'Boat', 'Boats', 'Helicopter', 'Helicopters', 'Plane', 'Planes',
-  'Cycles', 'Open Wheel', 'Industrial',
+  'Sports', 'Super', 'Muscle', 'SUV', 'SUVs', 'Off-Road', 'Motorcycle', 'Motorcycles',
+  'Sedan', 'Sedans', 'Coupe', 'Coupes', 'Emergency', 'Military', 'Service',
+  'Compact', 'Compacts', 'Commercial', 'Van', 'Vans', 'Utility',
+  'Sports Classic', 'Sports Classics', 'Boat', 'Boats', 'Helicopter', 'Helicopters',
+  'Plane', 'Planes', 'Cycles', 'Open Wheel', 'Industrial',
 ]);
 
 export async function buildVehicleLinkCache(): Promise<void> {
+  console.log('  [links] fetching Vehicles_in_GTA_Online HTML...');
   const url = `${WIKI_API}?action=parse&page=Vehicles_in_GTA_Online&prop=text&format=json&redirects=1`;
   const res = await timedGet(url);
   if (!res) { console.log('  [links] fetch failed, skipping'); return; }
@@ -114,13 +201,13 @@ export async function buildVehicleLinkCache(): Promise<void> {
   const html = json?.parse?.text?.['*'] ?? '';
   if (!html) { console.log('  [links] empty HTML'); return; }
 
-  // Find the "Vehicles by class" section by its heading id; fall back to full page.
   const sectionIdx = html.search(/id="Vehicles_by_class"/);
   let sectionHtml: string;
   if (sectionIdx >= 0) {
     const rest = html.slice(sectionIdx + 10);
     const endIdx = rest.search(/<h2[\s>]/i);
     sectionHtml = endIdx >= 0 ? html.slice(sectionIdx, sectionIdx + 10 + endIdx) : html.slice(sectionIdx);
+    console.log(`  [links] "Vehicles by class" section found (${sectionHtml.length} chars)`);
   } else {
     sectionHtml = html;
     console.log('  [links] "Vehicles by class" NOT FOUND — scanning full page');
@@ -137,7 +224,7 @@ export async function buildVehicleLinkCache(): Promise<void> {
 
     // Direct text only — excludes nested <small> DLC badge elements.
     const text = $(el).clone().children().remove().end().text().trim();
-    if (text.length < 3) return;
+    if (text.length < 2) return;
     if (!/^[A-Z0-9]/.test(text)) return;
     if (VEHICLE_CLASSES.has(text)) return;
     if (/^(GTA|Grand Theft Auto|Vehicles in|List of|Navigation|The |Contents)/i.test(text)) return;
@@ -152,12 +239,15 @@ export async function buildVehicleLinkCache(): Promise<void> {
   });
 
   const total = Object.keys(vehicles).length;
+  console.log(`  [links] html-scan: added=${added} total=${total}`);
 
   vehicleLinksCache = { _builtAt: new Date().toISOString(), vehicles };
   try {
+    mkdirSync(dirname(LINKS_PATH), { recursive: true });
     writeFileSync(LINKS_PATH, JSON.stringify(vehicleLinksCache, null, 2));
     console.log(`  [links] built cache: ${total} entries`);
   } catch (err) {
+    console.log(`  [links] write failed: ${(err as Error).message}`);
   }
 }
 
@@ -165,24 +255,181 @@ export async function buildVehicleLinkCache(): Promise<void> {
 
 export function vehicleWikiUrl(vehicleName: string): string {
   const link = lookupVehicleLink(vehicleName);
-  if (link) return link.url;
+  if (link) return toCanonicalWikiUrl(link.url);
   return `${WIKI_BASE}${encodeURI(extractModelName(vehicleName))}`;
 }
 
-// ── Price patterns (ordered most-specific → least-specific) ──────────────────
+// ── Store classification ──────────────────────────────────────────────────────
+
+export function detectStoreFromText(text: string): StoreSlug | null {
+  const norm = deAccent(text).toLowerCase();
+  if (/warstock\s*cache|warstock|arena\s*war/.test(norm)) return 'warstock';
+  if (/legendary\s*motorsport/.test(norm)) return 'legendary_motorsport';
+  if (/southern\s*san\s*andreas|southern\s*s\.?a\.?|benny'?s\s*original|pedal\s*and\s*metal/.test(norm)) {
+    return 'southern_sa_super_autos';
+  }
+  if (/elitas\s*travel/.test(norm)) return 'elitas_travel';
+  if (/docktease|dock\s*tease/.test(norm)) return 'docktease';
+  if (/maze\s*bank\s*foreclosures|dynasty\s*8|lenny\s*avery|open\s*road|executive\s*office/.test(norm)) {
+    return 'properties';
+  }
+  return null;
+}
+
+export function inferStoreFallback(
+  vehicleClass: string | null,
+  price: number | null,
+  name: string,
+): StoreSlug {
+  const cls = (vehicleClass ?? '').toLowerCase();
+  const n = name.toLowerCase();
+  if (cls.includes('boat') || /seashark|dinghy|longfin|tug|yacht|marquis|speeder|squalo|toro|tropic|jetmax|suntrap/.test(n)) {
+    return 'docktease';
+  }
+  if (cls.includes('military') || /weaponized|armored|insurgent|oppressor|deluxo|toreador|vigilante|scramjet|khanjali|apc|half-track|chernobog|stromberg|ruiner 2000|avenger|kosatka|terrorbyte|moc|mobile operations|phantom wedge|ramp buggy|hydra|lazer|raiju|alkonost|b-11|molotok|pyro|rogue|starling|tula|hunter|akula|savage|valkyrie|buzzard|sparrow|cargobob|iron mule|titan|bombushka|volatol|police|cruiser|interceptor|riot|park ranger|gauntlet interceptor|dominator fx interceptor|impaler lx cruiser|impaler sz cruiser|greenwood cruiser|dorado cruiser|buffalo stx pursuit|coquette d10 pursuit|terminus patrol|caracara pursuit|outreach faction/.test(n)) {
+    return 'warstock';
+  }
+  if (cls.includes('plane') || cls.includes('helicopter') || /besra|dodo|duster|howard|luxor|mallard|mammatus|miljet|nimbus|seabreeze|shamal|velum|vestra|volatus|swift|supervolito|frogger|maverick|havok|conada|sea sparrow|alpha-z1|cuban 800|microlight|nakota|streamliner/.test(n)) {
+    return 'elitas_travel';
+  }
+  if (cls.includes('super') || cls.includes('open wheel') || (price !== null && price >= 1_000_000 && !cls.includes('utility') && !cls.includes('van') && !cls.includes('commercial'))) {
+    return 'legendary_motorsport';
+  }
+  return 'southern_sa_super_autos';
+}
+
+// ── Infobox & Price parsing ───────────────────────────────────────────────────
 
 const PRICE_PATTERNS: Array<{ re: RegExp; strip: (s: string) => string; label: string; purchaseSpecific?: boolean }> = [
   { label: 'infobox-price', purchaseSpecific: true, re: /infobox-row-label">Price<\/div>\s*<div[^>]*infobox-row-value[^>]*>.*?([0-9,]+)/is, strip: (s) => s.replace(/,/g, '') },
-  { label: 'en-available', purchaseSpecific: true, re: /Available for purchase from [^\n]* for \$([0-9,]+)/i,   strip: (s) => s.replace(/,/g, '') },
-  { label: 'en-purchased',  purchaseSpecific: true, re: /can be purchased from [^\n]*\$([0-9,]+)/i,              strip: (s) => s.replace(/,/g, '') },
-  { label: 'en-for',        purchaseSpecific: true, re: /purchased for[^$\n]*\$([0-9,]+)/i,                      strip: (s) => s.replace(/,/g, '') },
-  { label: 'space-$prefix', re: /\$([0-9]{1,3}(?:[   ][0-9]{3})+)/u,          strip: (s) => s.replace(/[   ]/g, '') },
-  { label: 'dot-$prefix',   re: /\$([0-9]{1,3}(?:\.[0-9]{3})+)(?:[^,\d]|$)/,           strip: (s) => s.replace(/\./g, '') },
-  { label: 'space-$suffix', re: /([0-9]{1,3}(?:[   ][0-9]{3})+)\s*\$/u,       strip: (s) => s.replace(/[   ]/g, '') },
-  { label: 'comma-$prefix', re: /\$([0-9]{1,3}(?:,[0-9]{3})+)/,                        strip: (s) => s.replace(/,/g, '') },
+  { label: 'en-available', purchaseSpecific: true, re: /Available for purchase from [^\n]* for \$([0-9,]+)/i, strip: (s) => s.replace(/,/g, '') },
+  { label: 'en-purchased', purchaseSpecific: true, re: /can be purchased from [^\n]*\$([0-9,]+)/i, strip: (s) => s.replace(/,/g, '') },
+  { label: 'en-for', purchaseSpecific: true, re: /purchased for[^$\n]*\$([0-9,]+)/i, strip: (s) => s.replace(/,/g, '') },
+  { label: 'space-$prefix', re: /\$([0-9]{1,3}(?:[\s\u00A0\u202F][0-9]{3})+)/u, strip: (s) => s.replace(/[\s\u00A0\u202F]/g, '') },
+  { label: 'dot-$prefix', re: /\$([0-9]{1,3}(?:\.[0-9]{3})+)(?:[^,\d]|$)/, strip: (s) => s.replace(/\./g, '') },
+  { label: 'space-$suffix', re: /([0-9]{1,3}(?:[\s\u00A0\u202F][0-9]{3})+)\s*\$/u, strip: (s) => s.replace(/[\s\u00A0\u202F]/g, '') },
+  { label: 'comma-$prefix', re: /\$([0-9]{1,3}(?:,[0-9]{3})+)/, strip: (s) => s.replace(/,/g, '') },
 ];
 
-function matchPrice(text: string, source: string): number | null {
+function cleanInfoboxText(raw: string): string {
+  // Remove bracketed citation numbers like [1] and parenthetical game tags like (GTA Online), (GTA VI)
+  let s = raw
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\(\s*(?:GTA\s*(?:Online|V|VI|IV|III|SA|VC|LCS|VCS|EFLC)|EV|E&E|DLC|Enhanced|Legacy|Story Mode|single player|formerly|previously)[^)]*\)/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // If multiple values remain (e.g. GTA Online then GTA VI after stripping), keep the first segment before secondary game markers
+  s = s.replace(/\s*\(\s*\)\s*/g, ' ').trim();
+  return s;
+}
+
+interface ParsedInfobox {
+  price: number | null;
+  manufacturer: string | null;
+  vehicleClass: string | null;
+  store: StoreSlug | null;
+}
+
+function parseInfobox(html: string): ParsedInfobox {
+  const $ = cheerio.load(html);
+  const rows = new Map<string, string>();
+
+  $('.infobox-row, .pi-item').each((_, el) => {
+    const label = $(el).find('.infobox-row-label, .pi-data-label').first().text().trim().toLowerCase();
+    const valEl = $(el).find('.infobox-row-value, .pi-data-value').first();
+    if (!label || valEl.length === 0) return;
+    if (!rows.has(label)) {
+      rows.set(label, valEl.text().replace(/\s+/g, ' ').trim());
+    }
+  });
+
+  // Also fallback regex scan if infobox rows are flat siblings (gta.wiki uses flat divs inside .infobox-data)
+  if (rows.size === 0) {
+    const rowRe = /infobox-row-label[^>]*>([\s\S]*?)<\/div>\s*<div[^>]*infobox-row-value[^>]*>([\s\S]*?)<\/div>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = rowRe.exec(html)) !== null) {
+      const label = m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      const val = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (label && val && !rows.has(label)) rows.set(label, val);
+    }
+  }
+
+  let price: number | null = null;
+  let store: StoreSlug | null = null;
+
+  const priceRow = rows.get('price') ?? rows.get('cost') ?? rows.get('buy price') ?? '';
+  if (priceRow) {
+    // Prefer GTA Online price if multiple prices are listed; ignore GTA VI prices
+    const segments = priceRow.split(/(?=\$)/);
+    let bestPrice: number | null = null;
+    for (const seg of segments) {
+      if (/GTA\s*VI\b/i.test(seg) && !/GTA\s*Online/i.test(seg)) continue;
+      const pm = seg.match(/\$\s*([0-9]{1,3}(?:[,.\s\u00A0\u202F][0-9]{3})+|[0-9]{2,9})/);
+      if (pm) {
+        const parsed = parseInt(pm[1].replace(/[,.\s\u00A0\u202F]/g, ''), 10);
+        if (parsed >= 50 && parsed < 100_000_000) {
+          if (/GTA\s*Online/i.test(seg)) {
+            bestPrice = parsed;
+            const s = detectStoreFromText(seg);
+            if (s) store = s;
+            break;
+          }
+          if (bestPrice === null) {
+            bestPrice = parsed;
+            const s = detectStoreFromText(seg);
+            if (s) store = s;
+          }
+        }
+      }
+    }
+    price = bestPrice;
+    if (!store) store = detectStoreFromText(priceRow);
+  }
+
+  // Check explicit seller/availability rows or first 6000 chars of article HTML for store name
+  if (!store) {
+    const availRow = rows.get('available from') ?? rows.get('seller') ?? rows.get('website') ?? rows.get('trade price') ?? '';
+    store = detectStoreFromText(availRow);
+  }
+  if (!store) {
+    const introSlice = html.slice(0, 8000).replace(/<[^>]+>/g, ' ');
+    store = detectStoreFromText(introSlice);
+  }
+
+  let manufacturer: string | null = null;
+  const rawMan = rows.get('manufacturer') ?? rows.get('make') ?? '';
+  if (rawMan) {
+    // If "Vom Feuer (GTA Online) Armurie De Belgique (GTA VI)", take the GTA Online entry or first entry
+    const gtaoM = rawMan.match(/([A-Za-zÀ-ÖØ-öø-ÿ0-9 &'./-]+?)\s*\([^)]*GTA\s*Online[^)]*\)/i);
+    const candidate = cleanInfoboxText(gtaoM ? gtaoM[1] : rawMan.split(/\(\s*GTA\s*VI/i)[0]);
+    if (candidate && candidate.length <= 36 && !/^none|unknown|n\/a$/i.test(candidate)) {
+      manufacturer = candidate;
+    }
+  }
+
+  let vehicleClass: string | null = null;
+  const rawCls = rows.get('class') ?? rows.get('vehicle class') ?? rows.get('category') ?? '';
+  if (rawCls) {
+    const gtaoC = rawCls.match(/([A-Za-z0-9 &/-]+?)\s*\([^)]*GTA\s*Online[^)]*\)/i);
+    let candidate = cleanInfoboxText(gtaoC ? gtaoC[1] : rawCls.split(/\(\s*GTA\s*VI/i)[0]);
+    // Trim trailing secondary classes if multiple concatenated
+    candidate = candidate.split(/[,;]/)[0].trim();
+    if (candidate && candidate.length <= 32 && !/^none|unknown|n\/a$/i.test(candidate)) {
+      vehicleClass = candidate;
+    }
+  }
+
+  return { price, manufacturer, vehicleClass, store };
+}
+
+function matchPrice(text: string, source: string, infoboxPrice: number | null): number | null {
+  if (infoboxPrice !== null) {
+    if (process.env.DEBUG === '1') {
+      console.log(`    [prices] ${source} infobox → $${infoboxPrice.toLocaleString('en-US')}`);
+    }
+    return infoboxPrice;
+  }
+
   const purchasePrices: number[] = [];
   const allPrices: number[] = [];
 
@@ -193,128 +440,166 @@ function matchPrice(text: string, source: string): number | null {
     while ((m = globalRe.exec(text)) !== null) {
       const price = parseInt(strip(m[1]), 10);
       if (price > 1_000 && price < 100_000_000) {
-        const tag = purchaseSpecific ? ' [purchase]' : ' [generic]';
+        if (process.env.DEBUG === '1') {
+          const tag = purchaseSpecific ? ' [purchase]' : ' [generic]';
+          console.log(`    [prices] ${source} "${label}"${tag} → $${price.toLocaleString('en-US')}`);
+        }
         allPrices.push(price);
         if (purchaseSpecific) purchasePrices.push(price);
       }
     }
   }
 
-  if (allPrices.length === 0) {
-    return null;
-  }
-
-  if (purchasePrices.length > 0) {
-    const max = Math.max(...purchasePrices);
-    return max;
-  }
-
-  const max = Math.max(...allPrices);
-  return max;
+  if (allPrices.length === 0) return null;
+  // Prefer the first purchase-specific price (base vehicle price) over arbitrary Math.max
+  if (purchasePrices.length > 0) return purchasePrices[0];
+  return allPrices[0];
 }
 
 // ── Image extraction ──────────────────────────────────────────────────────────
 
-function extractInfoboxImage(html: string): string | null {
-  // Strategy 1: infobox-image class → first <img> inside it.
-  const infoboxRe = /class="[^"]*infobox-image[^"]*"[\s\S]{0,600}?<img([^>]+)>/i;
-  const infoboxM = infoboxRe.exec(html);
+function resolveWikiImgUrl(raw: string): string | null {
+  if (!raw) return null;
+  if (raw.startsWith('//')) return `https:${raw}`;
+  if (raw.startsWith('http')) return raw;
+  if (raw.startsWith('/')) return `https://gta.wiki${raw}`;
+  return null;
+}
 
-  const imgAttrs = infoboxM?.[1] ?? null;
-
-  // Strategy 2: fallback — first <img> whose src contains CDN path patterns.
-  let fallbackAttrs: string | null = null;
-  if (!imgAttrs) {
-    const fallbackRe = /<img([^>]+(?:src|data-src)="[^"]*(?:revision\/latest|\/images\/)[^"]*")[^>]*>/i;
-    const fallbackM = fallbackRe.exec(html);
-    fallbackAttrs = fallbackM?.[1] ?? null;
-  }
-
-  const attrs = imgAttrs ?? fallbackAttrs;
-  if (!attrs) return null;
-
+function bestUrlFromAttrs(attrs: string): string | null {
+  const srcset = /\bsrcset="([^"]+)"/.exec(attrs)?.[1];
   const dataSrc = /\bdata-src="([^"]+)"/.exec(attrs)?.[1];
   const src = /\bsrc="([^"]+)"/.exec(attrs)?.[1];
-  const srcset = /\bsrcset="([^"]+)"/.exec(attrs)?.[1];
 
-  const chosen = dataSrc ?? src ?? srcset?.split(/[\s,]+/)[0];
-  if (!chosen) return null;
-  let result: string;
-  if (chosen.startsWith('//')) result = `https:${chosen}`;
-  else if (chosen.startsWith('http')) result = chosen;
-  else if (chosen.startsWith('/')) result = `https://gta.wiki${chosen}`;
-  else return null;
-  return result;
+  // Prefer the highest-res 2x thumbnail from srcset (typically 600px on gta.wiki) for crisp 2x DPI cards.
+  if (srcset) {
+    const entries = srcset
+      .split(',')
+      .map((e) => e.trim().split(/\s+/)[0])
+      .filter(Boolean);
+    const best = entries[entries.length - 1];
+    const resolved = resolveWikiImgUrl(best);
+    if (resolved) return resolved;
+  }
+
+  const chosen = dataSrc ?? src;
+  return chosen ? resolveWikiImgUrl(chosen) : null;
+}
+
+function extractInfoboxImage(html: string): string | null {
+  // Strategy 1: prefer GTA Online image inside infobox if multiple tabs exist (e.g. GTA VI + GTAO)
+  const infoboxImages = [...html.matchAll(/class="[^"]*infobox-image[^"]*"[\s\S]{0,1200}?<img([^>]+)>/gi)];
+  for (const m of infoboxImages) {
+    if (/GTAO|GTAOe|GTAOee|GTAV/i.test(m[1]) && !/GTAVI/i.test(m[1])) {
+      const url = bestUrlFromAttrs(m[1]);
+      if (url) return url;
+    }
+  }
+  if (infoboxImages.length > 0) {
+    const url = bestUrlFromAttrs(infoboxImages[0][1]);
+    if (url) return url;
+  }
+
+  // Strategy 2: fallback — first <img> whose src contains CDN path patterns (skip tiny wiki icons).
+  const fallbackRe = /<img([^>]+(?:src|data-src)="[^"]*(?:revision\/latest|\/images\/)[^"]*")[^>]*>/gi;
+  let fm: RegExpExecArray | null;
+  while ((fm = fallbackRe.exec(html)) !== null) {
+    const attrs = fm[1];
+    if (/Wiki\.png|Wikipedia-logo|45px-|20px-|Icon/i.test(attrs)) continue;
+    const url = bestUrlFromAttrs(attrs);
+    if (url) return url;
+  }
+
+  return null;
 }
 
 // ── API helpers ───────────────────────────────────────────────────────────────
 
 const WIKI_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  'Accept': 'application/json',
+  Accept: 'application/json',
 };
 
 async function timedGet(url: string): Promise<Response | null> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
+    if (process.env.DEBUG === '1') console.log(`    [prices] GET ${url}`);
     const res = await fetch(url, { signal: ctrl.signal, headers: WIKI_HEADERS });
     clearTimeout(t);
-    if (res.status === 403) {
-      await new Promise((r) => setTimeout(r, 2000));
+    if (res.status === 403 || res.status === 429) {
+      await new Promise((r) => setTimeout(r, 1500));
       return null;
     }
     return res.ok ? res : null;
   } catch (err) {
     clearTimeout(t);
-    console.log(`    [prices] → CATCH: ${(err as Error).message}`);
+    if (process.env.DEBUG === '1') console.log(`    [prices] → CATCH: ${(err as Error).message}`);
     return null;
   }
 }
 
-// "Sports_Classics" -> "Sports Classic"; "Sports" stays.
-function extractClass(html: string): string | undefined {
-  const name = html.match(/Category:([A-Za-z_-]+?)_class"/)?.[1].replace(/_/g, ' ');
-  return name && (name === 'Sports' ? name : name.replace(/s$/, ''));
-}
-
-async function tryParseApi(slug: string): Promise<{ price: number | null; image: string | null; cls?: string }> {
+async function tryParseApi(slug: string): Promise<VehicleInfo> {
   const url = `${WIKI_API}?action=parse&page=${encodeURIComponent(slug)}&prop=text&format=json&redirects=1`;
   const res = await timedGet(url);
-  if (!res) return { price: null, image: null };
+  if (!res) return { price: null, image: null, manufacturer: null, vehicleClass: null, store: null };
   const json = await res.json() as { parse?: { text?: { '*'?: string } } };
   const html = json?.parse?.text?.['*'] ?? '';
+  if (!html) return { price: null, image: null, manufacturer: null, vehicleClass: null, store: null };
+
+  const infobox = parseInfobox(html);
+  const price = matchPrice(html, `parse["${slug}"]`, infobox.price);
+  const image = extractInfoboxImage(html);
   return {
-    price: html ? matchPrice(html, `parse["${slug}"]`) : null,
-    image: html ? extractInfoboxImage(html) : null,
-    cls: extractClass(html),
+    price,
+    image,
+    manufacturer: infobox.manufacturer,
+    vehicleClass: infobox.vehicleClass,
+    store: infobox.store,
+    wikiUrl: `${WIKI_BASE}${slug}`,
   };
 }
 
-// gta.wiki names convertible variants with a lowercase parenthetical suffix, e.g.
-// "Rapid_GT_(cabrio)". If a model slug returns empty HTML and the vehicle name
-// contains "cabrio", retry with that suffix. Expand this list if future
-// roadster/spyder/targa variants fail similarly.
 const CONVERTIBLE_SUFFIXES: Array<{ match: RegExp; suffix: string }> = [
   { match: /cabrio/i, suffix: '_(cabrio)' },
 ];
 
+// In-memory memoization across a single run to avoid redundant gta.wiki requests.
+const infoMemo = new Map<string, VehicleInfo>();
+
 // ── Main exports ─────────────────────────────────────────────────────────────
 
-export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: number | null; image: string | null; cls?: string }> {
+const sourcePrices = new Map<string, number>();
+
+export function setSourcePrices(prices: Record<string, number>): void {
+  for (const [name, price] of Object.entries(prices)) sourcePrices.set(normalizeKey(name), price);
+}
+
+export async function fetchVehicleInfo(vehicleName: string): Promise<VehicleInfo> {
+  const info = await fetchWikiVehicle(vehicleName);
+  return { ...info, price: sourcePrices.get(normalizeKey(vehicleName)) ?? info.price };
+}
+
+async function fetchWikiVehicle(vehicleName: string): Promise<VehicleInfo> {
+  const memoKey = `veh:${normalizeKey(vehicleName)}`;
+  const cached = infoMemo.get(memoKey);
+  if (cached) return cached;
 
   const link = lookupVehicleLink(vehicleName);
-
   const slug = link
-    ? decodeURIComponent(link.url.replace(WIKI_BASE, ''))
+    ? decodeURIComponent(toCanonicalWikiUrl(link.url).replace(WIKI_BASE, ''))
     : extractModelName(vehicleName);
 
-  if (!slug) return { price: null, image: null };
+  if (!slug) {
+    const empty: VehicleInfo = { price: null, image: null, manufacturer: null, vehicleClass: null, store: null };
+    infoMemo.set(memoKey, empty);
+    return empty;
+  }
 
-  let { price, image, cls } = await tryParseApi(slug);
+  let info = await tryParseApi(slug);
   let usedSlug = slug;
 
-  if (price === null) {
+  if (info.price === null && info.image === null) {
     const fallbacks: string[] = [];
 
     for (const { match, suffix } of CONVERTIBLE_SUFFIXES) {
@@ -332,24 +617,68 @@ export async function fetchVehicleInfo(vehicleName: string): Promise<{ price: nu
     for (const fallbackSlug of fallbacks) {
       if (!fallbackSlug || fallbackSlug === slug) continue;
       const fb = await tryParseApi(fallbackSlug);
-      if (fb.price !== null) { price = fb.price; image = fb.image; cls = fb.cls; usedSlug = fallbackSlug; break; }
+      if (fb.price !== null || fb.image !== null) {
+        info = fb;
+        usedSlug = fallbackSlug;
+        break;
+      }
     }
+  }
+
+  // Fallback manufacturer from vehicle name prefix if wiki infobox didn't yield one.
+  if (!info.manufacturer) {
+    const split = splitManufacturerAndModel(vehicleName);
+    if (split.manufacturer) info.manufacturer = split.manufacturer;
   }
 
   // Update in-memory cache with image and/or register synthetic link.
   const cacheData = loadVehicleLinks();
   const resolvedUrl = `${WIKI_BASE}${usedSlug}`;
+  info.wikiUrl = link ? toCanonicalWikiUrl(link.url) : resolvedUrl;
+
   for (const k of [normalizeKey(vehicleName), normalizeKey(usedSlug.replace(/_/g, ' '))]) {
     if (!k) continue;
     if (!cacheData.vehicles[k]) {
-      if (price !== null) {
-        cacheData.vehicles[k] = { name: vehicleName, url: resolvedUrl, ...(image ? { image } : {}) };
+      if (info.price !== null || info.image !== null) {
+        cacheData.vehicles[k] = { name: vehicleName, url: resolvedUrl, ...(info.image ? { image: info.image } : {}) };
       }
-    } else if (image && !cacheData.vehicles[k].image) {
-      cacheData.vehicles[k].image = image;
+    } else if (info.image && !cacheData.vehicles[k].image) {
+      cacheData.vehicles[k].image = info.image;
     }
   }
 
-  console.log(`    [prices] RESULT "${vehicleName}" → price=${price === null ? 'null' : `$${price.toLocaleString('en-US')}`} image=${image ? 'yes' : 'null'}`);
-  return { price, image, cls };
+  console.log(
+    `    [prices] "${vehicleName}" → price=${info.price === null ? 'null' : `$${info.price.toLocaleString('en-US')}`} store=${info.store ?? 'infer'} img=${info.image ? 'yes' : 'no'}`,
+  );
+  infoMemo.set(memoKey, info);
+  return info;
+}
+
+export async function fetchWikiEntityInfo(name: string, wikiUrl?: string | null): Promise<VehicleInfo> {
+  const memoKey = `ent:${normalizeKey(name)}:${wikiUrl ?? ''}`;
+  const cached = infoMemo.get(memoKey);
+  if (cached) return cached;
+
+  let slug = '';
+  if (wikiUrl && wikiUrl.includes('/w/')) {
+    slug = decodeURIComponent(wikiUrl.split('/w/')[1].split(/[?#]/)[0]);
+  } else if (wikiUrl && wikiUrl.includes('/wiki/')) {
+    slug = decodeURIComponent(wikiUrl.split('/wiki/')[1].split(/[?#]/)[0]);
+  } else {
+    slug = name.trim().replace(/\s+/g, '_');
+  }
+
+  if (!slug) {
+    const empty: VehicleInfo = { price: null, image: null, manufacturer: null, vehicleClass: null, store: null };
+    infoMemo.set(memoKey, empty);
+    return empty;
+  }
+
+  const info = await tryParseApi(slug);
+  infoMemo.set(memoKey, info);
+  return info;
+}
+
+export async function fetchVehiclePrice(vehicleName: string): Promise<number | null> {
+  return (await fetchVehicleInfo(vehicleName)).price;
 }

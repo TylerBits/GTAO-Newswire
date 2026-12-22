@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { salvageBoxes, salvageMultiplier } from './format';
+import { salvageMultiplier, toDesignData } from './adapter';
 import { fetchWeekly, SOURCES, parseBoss, parsePug, parseWikiSalvage, type PugPost, type Weekly } from './sources';
 import { deadline, weekStart } from './week';
 
@@ -102,15 +102,18 @@ test('wiki salvage table: this week only, * marks claimable', () => {
   assert.equal(parseWikiSalvage(WIKI, new Date('2026-12-17T10:00:00Z')), null);
 });
 
-test('salvage values: weekly modifier and claimable card', () => {
+test('salvage modifier', () => {
   assert.equal(salvageMultiplier(['**2X** Salvage Yard Robberies']), 2);
   assert.equal(salvageMultiplier(['**2X** Salvage Yard Tow Truck Service', '**4X** Skydives']), 1);
-  const data = { bonuses: ['**2X** Salvage Yard Robberies'], prices: { 'Maibatsu Penumbra FF': 1380000 } } as unknown as Weekly;
-  const boxes = JSON.stringify(salvageBoxes(data, parseWikiSalvage(WIKI, WEEK)!, []));
-  assert.equal(salvageBoxes(data, parseWikiSalvage(WIKI, WEEK)!, []).length, 2);
-  for (const expected of ['$516,000', '$412,800', 'Full price: **$1,380,000**', 'Claim fee', '2X this week']) {
-    assert.ok(boxes.includes(expected), expected);
-  }
+});
+
+test('adapter keeps discounts, podium, salvage and credit for the designer', () => {
+  const data = parseBoss(BOSS, WEEK)!;
+  const design = toDesignData({ ...data, salvage: parseWikiSalvage(WIKI, WEEK)! });
+  assert.equal(design.discounts.flatMap((d) => d.vehicles).length, data.discounts.length);
+  assert.equal(design.bonuses.length, data.bonuses.length);
+  assert.equal(design.salvage?.length, 2);
+  assert.equal(design.source?.name, 'GTA Boss');
 });
 
 test('GTA Boss: GTA+ perks', () => {

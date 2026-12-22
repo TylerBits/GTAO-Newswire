@@ -1,0 +1,893 @@
+{
+  "_builtAt": "2026-12-22T17:52:08.762Z",
+  "items": {
+    "weapons in gta v": {
+      "name": "Weapons in GTA V",
+      "url": "https://gta.wiki/w/Weapons_in_GTA_V"
+    },
+    "rockstar social club": {
+      "name": "Rockstar Social Club",
+      "url": "https://gta.wiki/w/Rockstar_Games_Social_Club"
+    },
+    "attachment": {
+      "name": "attachment",
+      "url": "https://gta.wiki/w/Attachments"
+    },
+    "xbox one": {
+      "name": "Xbox One",
+      "url": "https://gta.wiki/w/Xbox_One"
+    },
+    "playstation 4": {
+      "name": "PlayStation 4",
+      "url": "https://gta.wiki/w/PlayStation_4"
+    },
+    "pc": {
+      "name": "PC",
+      "url": "https://gta.wiki/w/Personal_Computer"
+    },
+    "playstation 5": {
+      "name": "PlayStation 5",
+      "url": "https://gta.wiki/w/PlayStation_5"
+    },
+    "xbox series x s": {
+      "name": "Xbox Series X|S",
+      "url": "https://gta.wiki/w/Xbox_Series_X_and_Series_S"
+    },
+    "attachments": {
+      "name": "Attachments",
+      "url": "https://gta.wiki/w/Attachments"
+    },
+    "pistol": {
+      "name": "Pistol",
+      "url": "https://gta.wiki/w/Pistol"
+    },
+    "weapon wheel": {
+      "name": "Weapon Wheel",
+      "url": "https://gta.wiki/w/Weapon_Wheel"
+    },
+    "antique cavalry dagger": {
+      "name": "Antique Cavalry Dagger",
+      "url": "https://gta.wiki/w/Antique_Cavalry_Dagger"
+    },
+    "baseball bat": {
+      "name": "Baseball Bat",
+      "url": "https://gta.wiki/w/Baseball_Bat"
+    },
+    "battle axe": {
+      "name": "Battle Axe",
+      "url": "https://gta.wiki/w/Battle_Axe"
+    },
+    "bottle": {
+      "name": "Bottle",
+      "url": "https://gta.wiki/w/Bottle"
+    },
+    "candy cane": {
+      "name": "Candy Cane",
+      "url": "https://gta.wiki/w/Candy_Cane"
+    },
+    "crowbar": {
+      "name": "Crowbar",
+      "url": "https://gta.wiki/w/Crowbar"
+    },
+    "fist": {
+      "name": "Fist",
+      "url": "https://gta.wiki/w/Fist"
+    },
+    "flashlight": {
+      "name": "Flashlight",
+      "url": "https://gta.wiki/w/Flashlight"
+    },
+    "golf club": {
+      "name": "Golf Club",
+      "url": "https://gta.wiki/w/Golf_Club"
+    },
+    "hammer": {
+      "name": "Hammer",
+      "url": "https://gta.wiki/w/Hammer"
+    },
+    "hatchet": {
+      "name": "Hatchet",
+      "url": "https://gta.wiki/w/Hatchet"
+    },
+    "knife": {
+      "name": "Knife",
+      "url": "https://gta.wiki/w/Knife"
+    },
+    "knuckledusters": {
+      "name": "Knuckledusters",
+      "url": "https://gta.wiki/w/Brass_Knuckles"
+    },
+    "machete": {
+      "name": "Machete",
+      "url": "https://gta.wiki/w/Machete"
+    },
+    "nightstick": {
+      "name": "Nightstick",
+      "url": "https://gta.wiki/w/Nightstick"
+    },
+    "pipe wrench": {
+      "name": "Pipe Wrench",
+      "url": "https://gta.wiki/w/Pipe_Wrench"
+    },
+    "pool cue": {
+      "name": "Pool Cue",
+      "url": "https://gta.wiki/w/Pool_Cue"
+    },
+    "the shocker": {
+      "name": "The Shocker",
+      "url": "https://gta.wiki/w/The_Shocker"
+    },
+    "stone hatchet": {
+      "name": "Stone Hatchet",
+      "url": "https://gta.wiki/w/Stone_Hatchet"
+    },
+    "switchblade": {
+      "name": "Switchblade",
+      "url": "https://gta.wiki/w/Switchblade"
+    },
+    "ap pistol": {
+      "name": "AP Pistol",
+      "url": "https://gta.wiki/w/AP_Pistol"
+    },
+    "ceramic pistol": {
+      "name": "Ceramic Pistol",
+      "url": "https://gta.wiki/w/Ceramic_Pistol"
+    },
+    "combat pistol": {
+      "name": "Combat Pistol",
+      "url": "https://gta.wiki/w/Combat_Pistol"
+    },
+    "double action revolver": {
+      "name": "Double-Action Revolver",
+      "url": "https://gta.wiki/w/Double-Action_Revolver"
+    },
+    "flare gun": {
+      "name": "Flare Gun",
+      "url": "https://gta.wiki/w/Flare_Gun"
+    },
+    "heavy pistol": {
+      "name": "Heavy Pistol",
+      "url": "https://gta.wiki/w/Heavy_Pistol"
+    },
+    "heavy revolver": {
+      "name": "Heavy Revolver",
+      "url": "https://gta.wiki/w/Heavy_Revolver"
+    },
+    "heavy revolver mk ii": {
+      "name": "Heavy Revolver Mk II",
+      "url": "https://gta.wiki/w/Heavy_Revolver_Mk_II"
+    },
+    "marksman pistol": {
+      "name": "Marksman Pistol",
+      "url": "https://gta.wiki/w/Marksman_Pistol"
+    },
+    "navy revolver": {
+      "name": "Navy Revolver",
+      "url": "https://gta.wiki/w/Navy_Revolver"
+    },
+    "pistol mk ii": {
+      "name": "Pistol Mk II",
+      "url": "https://gta.wiki/w/Pistol_Mk_II"
+    },
+    "perico pistol": {
+      "name": "Perico Pistol",
+      "url": "https://gta.wiki/w/Perico_Pistol"
+    },
+    "pistol 50": {
+      "name": "Pistol .50",
+      "url": "https://gta.wiki/w/Pistol_.50"
+    },
+    "sns pistol": {
+      "name": "SNS Pistol",
+      "url": "https://gta.wiki/w/SNS_Pistol"
+    },
+    "sns pistol mk ii": {
+      "name": "SNS Pistol Mk II",
+      "url": "https://gta.wiki/w/SNS_Pistol_Mk_II"
+    },
+    "stun gun": {
+      "name": "Stun Gun",
+      "url": "https://gta.wiki/w/Stun_Gun"
+    },
+    "up n atomizer": {
+      "name": "Up-n-Atomizer",
+      "url": "https://gta.wiki/w/Up-n-Atomizer"
+    },
+    "vintage pistol": {
+      "name": "Vintage Pistol",
+      "url": "https://gta.wiki/w/Vintage_Pistol"
+    },
+    "wm 29 pistol": {
+      "name": "WM 29 Pistol",
+      "url": "https://gta.wiki/w/WM_29_Pistol"
+    },
+    "assault shotgun": {
+      "name": "Assault Shotgun",
+      "url": "https://gta.wiki/w/Assault_Shotgun"
+    },
+    "bullpup shotgun": {
+      "name": "Bullpup Shotgun",
+      "url": "https://gta.wiki/w/Bullpup_Shotgun"
+    },
+    "combat shotgun": {
+      "name": "Combat Shotgun",
+      "url": "https://gta.wiki/w/Combat_Shotgun"
+    },
+    "double barrel shotgun": {
+      "name": "Double Barrel Shotgun",
+      "url": "https://gta.wiki/w/Double_Barrel_Shotgun"
+    },
+    "heavy shotgun": {
+      "name": "Heavy Shotgun",
+      "url": "https://gta.wiki/w/Heavy_Shotgun"
+    },
+    "musket": {
+      "name": "Musket",
+      "url": "https://gta.wiki/w/Musket"
+    },
+    "pump shotgun": {
+      "name": "Pump Shotgun",
+      "url": "https://gta.wiki/w/Pump_Shotgun"
+    },
+    "pump shotgun mk ii": {
+      "name": "Pump Shotgun Mk II",
+      "url": "https://gta.wiki/w/Pump_Shotgun_Mk_II"
+    },
+    "sawed off shotgun": {
+      "name": "Sawed-Off Shotgun",
+      "url": "https://gta.wiki/w/Sawed-Off_Shotgun"
+    },
+    "sweeper shotgun": {
+      "name": "Sweeper Shotgun",
+      "url": "https://gta.wiki/w/Sweeper_Shotgun"
+    },
+    "assault smg": {
+      "name": "Assault SMG",
+      "url": "https://gta.wiki/w/Assault_SMG"
+    },
+    "combat mg": {
+      "name": "Combat MG",
+      "url": "https://gta.wiki/w/Combat_MG"
+    },
+    "combat mg mk ii": {
+      "name": "Combat MG Mk II",
+      "url": "https://gta.wiki/w/Combat_MG_Mk_II"
+    },
+    "combat pdw": {
+      "name": "Combat PDW",
+      "url": "https://gta.wiki/w/Combat_PDW"
+    },
+    "gusenberg sweeper": {
+      "name": "Gusenberg Sweeper",
+      "url": "https://gta.wiki/w/Gusenberg_Sweeper"
+    },
+    "machine pistol": {
+      "name": "Machine Pistol",
+      "url": "https://gta.wiki/w/Machine_Pistol"
+    },
+    "mg": {
+      "name": "MG",
+      "url": "https://gta.wiki/w/MG"
+    },
+    "micro smg": {
+      "name": "Micro SMG",
+      "url": "https://gta.wiki/w/Micro_SMG"
+    },
+    "mini smg": {
+      "name": "Mini SMG",
+      "url": "https://gta.wiki/w/Mini_SMG"
+    },
+    "smg": {
+      "name": "SMG",
+      "url": "https://gta.wiki/w/SMG"
+    },
+    "smg mk ii": {
+      "name": "SMG Mk II",
+      "url": "https://gta.wiki/w/SMG_Mk_II"
+    },
+    "tactical smg": {
+      "name": "Tactical SMG",
+      "url": "https://gta.wiki/w/Tactical_SMG"
+    },
+    "unholy hellbringer": {
+      "name": "Unholy Hellbringer",
+      "url": "https://gta.wiki/w/Unholy_Hellbringer"
+    },
+    "advanced rifle": {
+      "name": "Advanced Rifle",
+      "url": "https://gta.wiki/w/Advanced_Rifle"
+    },
+    "assault rifle": {
+      "name": "Assault Rifle",
+      "url": "https://gta.wiki/w/Assault_Rifle"
+    },
+    "assault rifle mk ii": {
+      "name": "Assault Rifle Mk II",
+      "url": "https://gta.wiki/w/Assault_Rifle_Mk_II"
+    },
+    "battle rifle": {
+      "name": "Battle Rifle",
+      "url": "https://gta.wiki/w/Battle_Rifle"
+    },
+    "bullpup rifle": {
+      "name": "Bullpup Rifle",
+      "url": "https://gta.wiki/w/Bullpup_Rifle"
+    },
+    "bullpup rifle mk ii": {
+      "name": "Bullpup Rifle Mk II",
+      "url": "https://gta.wiki/w/Bullpup_Rifle_Mk_II"
+    },
+    "carbine rifle": {
+      "name": "Carbine Rifle",
+      "url": "https://gta.wiki/w/Carbine_Rifle"
+    },
+    "carbine rifle mk ii": {
+      "name": "Carbine Rifle Mk II",
+      "url": "https://gta.wiki/w/Carbine_Rifle_Mk_II"
+    },
+    "compact rifle": {
+      "name": "Compact Rifle",
+      "url": "https://gta.wiki/w/Compact_Rifle"
+    },
+    "el strickler": {
+      "name": "El Strickler",
+      "url": "https://gta.wiki/w/El_Strickler"
+    },
+    "heavy rifle": {
+      "name": "Heavy Rifle",
+      "url": "https://gta.wiki/w/Heavy_Rifle"
+    },
+    "military rifle": {
+      "name": "Military Rifle",
+      "url": "https://gta.wiki/w/Military_Rifle"
+    },
+    "service carbine": {
+      "name": "Service Carbine",
+      "url": "https://gta.wiki/w/Service_Carbine"
+    },
+    "special carbine": {
+      "name": "Special Carbine",
+      "url": "https://gta.wiki/w/Special_Carbine"
+    },
+    "special carbine mk ii": {
+      "name": "Special Carbine Mk II",
+      "url": "https://gta.wiki/w/Special_Carbine_Mk_II"
+    },
+    "heavy sniper": {
+      "name": "Heavy Sniper",
+      "url": "https://gta.wiki/w/Heavy_Sniper"
+    },
+    "heavy sniper mk ii": {
+      "name": "Heavy Sniper Mk II",
+      "url": "https://gta.wiki/w/Heavy_Sniper_Mk_II"
+    },
+    "marksman rifle": {
+      "name": "Marksman Rifle",
+      "url": "https://gta.wiki/w/Marksman_Rifle"
+    },
+    "marksman rifle mk ii": {
+      "name": "Marksman Rifle Mk II",
+      "url": "https://gta.wiki/w/Marksman_Rifle_Mk_II"
+    },
+    "precision rifle": {
+      "name": "Precision Rifle",
+      "url": "https://gta.wiki/w/Precision_Rifle"
+    },
+    "sniper rifle": {
+      "name": "Sniper Rifle",
+      "url": "https://gta.wiki/w/Sniper_Rifle"
+    },
+    "compact emp launcher": {
+      "name": "Compact EMP Launcher",
+      "url": "https://gta.wiki/w/Compact_EMP_Launcher"
+    },
+    "compact grenade launcher": {
+      "name": "Compact Grenade Launcher",
+      "url": "https://gta.wiki/w/Compact_Grenade_Launcher"
+    },
+    "firework launcher": {
+      "name": "Firework Launcher",
+      "url": "https://gta.wiki/w/Firework_Launcher"
+    },
+    "grenade launcher": {
+      "name": "Grenade Launcher",
+      "url": "https://gta.wiki/w/Grenade_Launcher"
+    },
+    "homing launcher": {
+      "name": "Homing Launcher",
+      "url": "https://gta.wiki/w/Homing_Launcher"
+    },
+    "minigun": {
+      "name": "Minigun",
+      "url": "https://gta.wiki/w/Minigun"
+    },
+    "railgun": {
+      "name": "Railgun",
+      "url": "https://gta.wiki/w/Railgun"
+    },
+    "rpg": {
+      "name": "RPG",
+      "url": "https://gta.wiki/w/RPG"
+    },
+    "snowball launcher": {
+      "name": "Snowball Launcher",
+      "url": "https://gta.wiki/w/Snowball_Launcher"
+    },
+    "widowmaker": {
+      "name": "Widowmaker",
+      "url": "https://gta.wiki/w/Widowmaker"
+    },
+    "acid package": {
+      "name": "Acid Package",
+      "url": "https://gta.wiki/w/Acid_Package"
+    },
+    "bz gas": {
+      "name": "BZ Gas",
+      "url": "https://gta.wiki/w/BZ_Gas"
+    },
+    "fertilizer can": {
+      "name": "Fertilizer Can",
+      "url": "https://gta.wiki/w/Fertilizer_Can"
+    },
+    "flare": {
+      "name": "Flare",
+      "url": "https://gta.wiki/w/Flare"
+    },
+    "grenade": {
+      "name": "Grenade",
+      "url": "https://gta.wiki/w/Grenades"
+    },
+    "jerry can": {
+      "name": "Jerry Can",
+      "url": "https://gta.wiki/w/Jerry_Can"
+    },
+    "hazardous jerry can": {
+      "name": "Hazardous Jerry Can",
+      "url": "https://gta.wiki/w/Hazardous_Jerry_Can"
+    },
+    "molotov cocktail": {
+      "name": "Molotov Cocktail",
+      "url": "https://gta.wiki/w/Molotov_Cocktails"
+    },
+    "newspaper": {
+      "name": "Newspaper",
+      "url": "https://gta.wiki/w/Newspaper"
+    },
+    "proximity mine": {
+      "name": "Proximity Mine",
+      "url": "https://gta.wiki/w/Proximity_Mines"
+    },
+    "pipe bomb": {
+      "name": "Pipe Bomb",
+      "url": "https://gta.wiki/w/Pipe_Bomb"
+    },
+    "snowball": {
+      "name": "Snowball",
+      "url": "https://gta.wiki/w/Snowballs"
+    },
+    "sticky bomb": {
+      "name": "Sticky Bomb",
+      "url": "https://gta.wiki/w/Sticky_Bombs"
+    },
+    "tear gas": {
+      "name": "Tear Gas",
+      "url": "https://gta.wiki/w/Tear_Gas"
+    },
+    "hacking device": {
+      "name": "Hacking Device",
+      "url": "https://gta.wiki/w/Hacking_Device"
+    },
+    "orbital cannon": {
+      "name": "Orbital Cannon",
+      "url": "https://gta.wiki/w/Orbital_Cannon"
+    },
+    "metal detector": {
+      "name": "Metal Detector",
+      "url": "https://gta.wiki/w/Metal_Detector"
+    },
+    "high life update": {
+      "name": "High Life Update",
+      "url": "https://gta.wiki/w/High_Life_Update"
+    },
+    "ammu nation": {
+      "name": "Ammu-Nation",
+      "url": "https://gta.wiki/w/Ammu-Nation_(HD_Universe)"
+    },
+    "righteous slaughter 7": {
+      "name": "Righteous Slaughter 7",
+      "url": "https://gta.wiki/w/Righteous_Slaughter_7"
+    },
+    "die already 4": {
+      "name": "Die Already 4",
+      "url": "https://gta.wiki/w/Die_Already_4"
+    },
+    "gruppe sechs": {
+      "name": "Gruppe Sechs",
+      "url": "https://gta.wiki/w/Gruppe_Sechs_(HD_Universe)"
+    },
+    "lspd": {
+      "name": "LSPD",
+      "url": "https://gta.wiki/w/Los_Santos_Police_Department_(HD_Universe)"
+    },
+    "merryweather": {
+      "name": "Merryweather",
+      "url": "https://gta.wiki/w/Merryweather_Security"
+    },
+    "patriot beer": {
+      "name": "Patriot Beer",
+      "url": "https://gta.wiki/w/Patriot_Beer"
+    },
+    "the underbelly of paradise": {
+      "name": "The Underbelly Of Paradise",
+      "url": "https://gta.wiki/w/The_Underbelly_Of_Paradise"
+    },
+    "the simian": {
+      "name": "The Simian",
+      "url": "https://gta.wiki/w/The_Simian"
+    },
+    "chimpanzee": {
+      "name": "chimpanzee",
+      "url": "https://gta.wiki/w/Chimpanzees"
+    },
+    "gordon moorehead rides again": {
+      "name": "Gordon Moorehead Rides Again",
+      "url": "https://gta.wiki/w/Gordon_Moorehead_Rides_Again"
+    },
+    "gordon": {
+      "name": "Gordon",
+      "url": "https://gta.wiki/w/Gordon_Moorehead"
+    },
+    "molly": {
+      "name": "Molly",
+      "url": "https://gta.wiki/w/Molly_Malmstein"
+    },
+    "redwood cigarettes": {
+      "name": "Redwood Cigarettes",
+      "url": "https://gta.wiki/w/Redwood_Cigarettes"
+    },
+    "grand theft auto iv": {
+      "name": "Grand Theft Auto IV",
+      "url": "https://gta.wiki/w/Grand_Theft_Auto_IV"
+    },
+    "benny s original motor works": {
+      "name": "Benny's Original Motor Works",
+      "url": "https://gta.wiki/w/Benny's_Original_Motor_Works"
+    },
+    "rhino tank": {
+      "name": "Rhino Tank",
+      "url": "https://gta.wiki/w/Rhino_(HD_Universe)"
+    },
+    "insurgent pick up": {
+      "name": "Insurgent Pick-Up",
+      "url": "https://gta.wiki/w/Insurgent_Pick-Up"
+    },
+    "wreck": {
+      "name": "wreck",
+      "url": "https://gta.wiki/w/Wrecks"
+    },
+    "rusty tank": {
+      "name": "Rusty Tank",
+      "url": "https://gta.wiki/w/Rusty_Tank"
+    },
+    "rogers salvage and scrap": {
+      "name": "Rogers Salvage and Scrap",
+      "url": "https://gta.wiki/w/Rogers_Salvage_and_Scrap"
+    },
+    "uss luxington att 16": {
+      "name": "USS Luxington ATT-16",
+      "url": "https://gta.wiki/w/USS_Luxington_ATT-16"
+    },
+    "grand theft auto v": {
+      "name": "Grand Theft Auto V",
+      "url": "https://gta.wiki/w/Grand_Theft_Auto_V"
+    },
+    "loudhailer": {
+      "name": "Loudhailer",
+      "url": "https://gta.wiki/w/Loudhailer"
+    },
+    "fire extinguisher": {
+      "name": "Fire Extinguisher",
+      "url": "https://gta.wiki/w/Fire_Extinguisher"
+    },
+    "npcs": {
+      "name": "NPCs",
+      "url": "https://gta.wiki/w/Pedestrians"
+    },
+    "dynasty 8": {
+      "name": "Dynasty 8",
+      "url": "https://gta.wiki/w/Dynasty_8"
+    },
+    "dynasty 8 executive": {
+      "name": "Dynasty 8 Executive",
+      "url": "https://gta.wiki/w/Dynasty_8_Executive"
+    },
+    "maze bank foreclosures": {
+      "name": "Maze Bank Foreclosures",
+      "url": "https://gta.wiki/w/Maze_Bank_Foreclosures"
+    },
+    "the open road": {
+      "name": "The Open Road",
+      "url": "https://gta.wiki/w/The_Open_Road"
+    },
+    "arenawar": {
+      "name": "Arenawar",
+      "url": "https://gta.wiki/w/Arenawar"
+    },
+    "the diamond casino resort": {
+      "name": "The Diamond Casino & Resort",
+      "url": "https://gta.wiki/w/The_Diamond_Casino_&_Resort"
+    },
+    "docktease": {
+      "name": "DockTease",
+      "url": "https://gta.wiki/w/DockTease"
+    },
+    "prix luxury real estate": {
+      "name": "Prix Luxury Real Estate",
+      "url": "https://gta.wiki/w/Prix_Luxury"
+    },
+    "safehouses in gta online": {
+      "name": "Safehouses in GTA Online",
+      "url": "https://gta.wiki/w/Safehouses_in_GTA_Online"
+    },
+    "vinewood hills": {
+      "name": "Vinewood Hills",
+      "url": "https://gta.wiki/w/Vinewood_Hills"
+    },
+    "garage": {
+      "name": "garage",
+      "url": "https://gta.wiki/w/Garages"
+    },
+    "eating": {
+      "name": "eating",
+      "url": "https://gta.wiki/w/eating"
+    },
+    "personal vehicles": {
+      "name": "personal vehicles",
+      "url": "https://gta.wiki/w/Personal_Vehicles"
+    },
+    "eclipse boulevard garage": {
+      "name": "Eclipse Boulevard Garage",
+      "url": "https://gta.wiki/w/Eclipse_Boulevard_Garage"
+    },
+    "brendan darcy": {
+      "name": "Brendan Darcy",
+      "url": "https://gta.wiki/w/Brendan_Darcy"
+    },
+    "organization": {
+      "name": "Organization",
+      "url": "https://gta.wiki/w/Organizations"
+    },
+    "securoserv": {
+      "name": "SecuroServ",
+      "url": "https://gta.wiki/w/SecuroServ"
+    },
+    "special cargo": {
+      "name": "Special Cargo",
+      "url": "https://gta.wiki/w/Special_Cargo"
+    },
+    "vehicle cargo": {
+      "name": "Vehicle Cargo",
+      "url": "https://gta.wiki/w/Vehicle_Cargo"
+    },
+    "special vehicle work": {
+      "name": "Special Vehicle Work",
+      "url": "https://gta.wiki/w/Special_Vehicle_Work"
+    },
+    "assistant": {
+      "name": "assistant",
+      "url": "https://gta.wiki/w/assistant"
+    },
+    "laptop": {
+      "name": "laptop",
+      "url": "https://gta.wiki/w/Computers"
+    },
+    "sell missions": {
+      "name": "Sell Missions",
+      "url": "https://gta.wiki/w/Special_Cargo/Sell_Missions"
+    },
+    "brickade": {
+      "name": "Brickade",
+      "url": "https://gta.wiki/w/Brickade"
+    },
+    "cuban 800": {
+      "name": "Cuban 800",
+      "url": "https://gta.wiki/w/Cuban_800"
+    },
+    "titan": {
+      "name": "Titan",
+      "url": "https://gta.wiki/w/Titan"
+    },
+    "tug": {
+      "name": "Tug",
+      "url": "https://gta.wiki/w/Tug"
+    },
+    "steal missions": {
+      "name": "Steal Missions",
+      "url": "https://gta.wiki/w/Special_Cargo/Steal_Missions"
+    },
+    "office": {
+      "name": "Office",
+      "url": "https://gta.wiki/w/Office"
+    },
+    "special vehicles": {
+      "name": "Special Vehicles",
+      "url": "https://gta.wiki/w/Special_Vehicles_(Import/Export)"
+    },
+    "tended": {
+      "name": "tended",
+      "url": "https://gta.wiki/w/Sindy"
+    },
+    "playable dartboard": {
+      "name": "playable dartboard",
+      "url": "https://gta.wiki/w/Darts"
+    },
+    "arm wrestling": {
+      "name": "Arm Wrestling",
+      "url": "https://gta.wiki/w/Arm_Wrestling"
+    },
+    "bike service": {
+      "name": "Bike Service",
+      "url": "https://gta.wiki/w/Bike_Service"
+    },
+    "motorcycle clubs": {
+      "name": "Motorcycle Clubs",
+      "url": "https://gta.wiki/w/Motorcycle_Clubs"
+    },
+    "cocaine lockup": {
+      "name": "Cocaine Lockup",
+      "url": "https://gta.wiki/w/Cocaine_Lockup"
+    },
+    "weed farm": {
+      "name": "Weed Farm",
+      "url": "https://gta.wiki/w/Weed_Farm"
+    },
+    "counterfeit cash factory": {
+      "name": "Counterfeit Cash Factory",
+      "url": "https://gta.wiki/w/Counterfeit_Cash_Factory"
+    },
+    "methamphetamine lab": {
+      "name": "Methamphetamine Lab",
+      "url": "https://gta.wiki/w/Methamphetamine_Lab"
+    },
+    "document forgery office": {
+      "name": "Document Forgery Office",
+      "url": "https://gta.wiki/w/Document_Forgery_Office"
+    },
+    "mobile operations center": {
+      "name": "Mobile Operations Center",
+      "url": "https://gta.wiki/w/Mobile_Operations_Center"
+    },
+    "weaponized vehicles": {
+      "name": "Weaponized Vehicles",
+      "url": "https://gta.wiki/w/Weaponized_Vehicles"
+    },
+    "disruption logistics": {
+      "name": "Disruption Logistics",
+      "url": "https://gta.wiki/w/Disruption_Logistics"
+    },
+    "free trade shipping co": {
+      "name": "Free Trade Shipping Co",
+      "url": "https://gta.wiki/w/Free_Trade_Shipping_Co"
+    },
+    "series": {
+      "name": "series",
+      "url": "https://gta.wiki/w/The_Doomsday_Heist"
+    },
+    "heists": {
+      "name": "heists",
+      "url": "https://gta.wiki/w/Heists_in_GTA_Online"
+    },
+    "avenger": {
+      "name": "Avenger",
+      "url": "https://gta.wiki/w/Avenger"
+    },
+    "terrorbyte": {
+      "name": "Terrorbyte",
+      "url": "https://gta.wiki/w/Terrorbyte"
+    },
+    "arena points": {
+      "name": "Arena Points",
+      "url": "https://gta.wiki/w/Arena_Points"
+    },
+    "sacha yetarian": {
+      "name": "Sacha Yetarian",
+      "url": "https://gta.wiki/w/Sacha_Yetarian"
+    },
+    "mechanic": {
+      "name": "mechanic",
+      "url": "https://gta.wiki/w/Benny's_OMW_Mechanic"
+    },
+    "agatha baker": {
+      "name": "Agatha Baker",
+      "url": "https://gta.wiki/w/Agatha_Baker"
+    },
+    "the diamond casino heist": {
+      "name": "The Diamond Casino Heist",
+      "url": "https://gta.wiki/w/The_Diamond_Casino_Heist"
+    },
+    "contracts": {
+      "name": "Contracts",
+      "url": "https://gta.wiki/w/Contracts_(mission_series)"
+    },
+    "freemode": {
+      "name": "freemode",
+      "url": "https://gta.wiki/w/Free_Mode"
+    },
+    "sessanta": {
+      "name": "Sessanta",
+      "url": "https://gta.wiki/w/Sessanta"
+    },
+    "tailgater s": {
+      "name": "Tailgater S",
+      "url": "https://gta.wiki/w/Tailgater_S"
+    },
+    "auto shop service": {
+      "name": "Auto Shop Service",
+      "url": "https://gta.wiki/w/Auto_Shop_Service"
+    },
+    "f clinton and partner": {
+      "name": "F. Clinton and Partner",
+      "url": "https://gta.wiki/w/F._Clinton_and_Partner"
+    },
+    "robberies": {
+      "name": "robberies",
+      "url": "https://gta.wiki/w/Salvage_Yard_Robberies"
+    },
+    "jamal amir": {
+      "name": "Jamal Amir",
+      "url": "https://gta.wiki/w/Jamal_Amir"
+    },
+    "tow truck service": {
+      "name": "tow truck service",
+      "url": "https://gta.wiki/w/Tow_Truck_Service"
+    },
+    "bounties": {
+      "name": "Bounties",
+      "url": "https://gta.wiki/w/Bounties_(Bail_Office)"
+    },
+    "pavel": {
+      "name": "Pavel",
+      "url": "https://gta.wiki/w/Pavel"
+    },
+    "fib": {
+      "name": "FIB",
+      "url": "https://gta.wiki/w/Federal_Investigation_Bureau"
+    },
+    "jodi marshall": {
+      "name": "Jodi Marshall",
+      "url": "https://gta.wiki/w/Jodi_Marshall"
+    },
+    "oscar guzman flies again": {
+      "name": "Oscar Guzman Flies Again",
+      "url": "https://gta.wiki/w/Oscar_Guzman_Flies_Again"
+    },
+    "oscar guzman": {
+      "name": "Oscar Guzman",
+      "url": "https://gta.wiki/w/Oscar_Guzman"
+    },
+    "mr faber": {
+      "name": "Mr. Faber",
+      "url": "https://gta.wiki/w/Mr._Faber"
+    },
+    "car wash": {
+      "name": "Car Wash",
+      "url": "https://gta.wiki/w/Car_Wash"
+    },
+    "raf de angelis": {
+      "name": "Raf De Angelis",
+      "url": "https://gta.wiki/w/Raf_De_Angelis"
+    },
+    "helicopter tour": {
+      "name": "Helicopter Tour",
+      "url": "https://gta.wiki/w/Helicopter_Tour"
+    },
+    "weed delivery": {
+      "name": "Weed Delivery",
+      "url": "https://gta.wiki/w/Weed_Delivery"
+    },
+    "ai assistant": {
+      "name": "AI Assistant",
+      "url": "https://gta.wiki/w/Prix_Luxury_AI_Concierge"
+    }
+  }
+}

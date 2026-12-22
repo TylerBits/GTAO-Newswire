@@ -1,5 +1,5 @@
 {
-  "_builtAt": "2026-12-17T20:33:05.782Z",
+  "_builtAt": "2026-12-22T17:52:08.050Z",
   "vehicles": {
     "811": {
       "name": "811",
@@ -20,6 +20,10 @@
     "8f drafter": {
       "name": "8F Drafter",
       "url": "https://gta.wiki/w/8F_Drafter"
+    },
+    "9f": {
+      "name": "9F",
+      "url": "https://gta.wiki/w/9F"
     },
     "9f cabrio": {
       "name": "9F Cabrio",
