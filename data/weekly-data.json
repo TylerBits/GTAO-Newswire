@@ -1,0 +1,204 @@
+{
+  "week": "2026-12-17",
+  "data": {
+    "prices": {
+      "BF Dune FAV": 1130500,
+      "HVY Nightshark": 749886,
+      "Maxwell Vagrant": 1228400,
+      "Ocelot Ardent": 701640,
+      "Übermacht Revolter": 1610000,
+      "Annis Hardy": 1380000,
+      "Benefactor LRC GT": 2650000,
+      "Penaud La Coureuse": 1990000,
+      "Nagasaki Shinobi": 2480500,
+      "Pegassi Tempesta": 1329000,
+      "Pfister Neon": 1500000,
+      "Schyster Deviant": 512000,
+      "Vinewood Car Club with the following vehicles available for test drive and purchase at an exclusive discount: Benefactor LRC GT (Free) Bravado Buffalo EVX": 1303638,
+      "Bravado Buffalo EVX": 1303638,
+      "Imponte Deluxo": 3464209,
+      "Pegassi Oppressor": 1652269,
+      "Pegassi Toreador": 2562078,
+      "Übermacht Sentinel XS4": 874423,
+      "Vapid Caracara 4×4": 542280
+    },
+    "prizeTask": "Place Top 4 in the LS Car Meet Series for three consecutive days.",
+    "source": "Power Up Gaming",
+    "url": "https://powerupgaming.co.uk/2026/12/17/gta-online-weekly-update-december-17-december-23/",
+    "bonuses": [
+      "**5X** Pizza Deliveries",
+      "**3X** Community Series",
+      "**3X** Holiday Adversary Modes",
+      "**3X** Snowball Deathmatches",
+      "**2X** Cocaine Sell Missions",
+      "**2X** Street Dealers"
+    ],
+    "discounts": [
+      {
+        "name": "HSW Upgrades",
+        "pct": 40
+      },
+      {
+        "name": "BF Dune FAV",
+        "pct": 30,
+        "was": 1130500,
+        "now": 791350
+      },
+      {
+        "name": "Classique Broadway",
+        "pct": 30
+      },
+      {
+        "name": "Declasse Drift Yosemite",
+        "pct": 30
+      },
+      {
+        "name": "Declasse Tulip M-100",
+        "pct": 30
+      },
+      {
+        "name": "Grotti Turismo Classic",
+        "pct": 30
+      },
+      {
+        "name": "HVY Nightshark",
+        "pct": 30,
+        "was": 749886
+      },
+      {
+        "name": "Invetero Coquette D1",
+        "pct": 30
+      },
+      {
+        "name": "Maxwell Vagrant",
+        "pct": 30,
+        "was": 1228400,
+        "now": 859880
+      },
+      {
+        "name": "Ocelot Ardent",
+        "pct": 30,
+        "was": 701640
+      },
+      {
+        "name": "Pegassi Tempesta",
+        "pct": 30,
+        "was": 1329000,
+        "now": 930300
+      },
+      {
+        "name": "Pfister Neon",
+        "pct": 30,
+        "was": 1500000,
+        "now": 1050000
+      },
+      {
+        "name": "Schyster Deviant",
+        "pct": 30,
+        "was": 512000,
+        "now": 358400
+      },
+      {
+        "name": "Übermacht Revolter",
+        "pct": 30,
+        "was": 1610000,
+        "now": 1127000
+      },
+      {
+        "name": "Vapid Trophy Truck",
+        "pct": 30
+      },
+      {
+        "name": "Vapid Winky",
+        "pct": 30
+      }
+    ],
+    "extras": [
+      [
+        "FIB Priority File",
+        [
+          "The Fine Art File"
+        ]
+      ],
+      [
+        "Salvage Yard",
+        [
+          "Benefactor Stirling GT",
+          "Överflöd Autarch",
+          "Pegassi Torero"
+        ]
+      ],
+      [
+        "Weekly Challenge",
+        [
+          "Win five Adversary Modes and receive GTA$200,000"
+        ]
+      ],
+      [
+        "Gun Van",
+        [
+          "Widowmaker 50% off",
+          "GTA+ free: Candy Cane, Firework Launcher and Snowball Launcher, El Strickler, Molotovs, Railgun, Sticky Bombs, Stun Gun, Tear Gas, Unholy Hellbringer, and Up-n-Atomizer"
+        ]
+      ],
+      [
+        "Podium Vehicle",
+        [
+          "Nagasaki Shinobi"
+        ]
+      ],
+      [
+        "Prize Ride",
+        [
+          "Übermacht SC1"
+        ]
+      ],
+      [
+        "Premium Deluxe Motorsport",
+        [
+          "BF Dune FAV",
+          "HVY Nightshark",
+          "Maxwell Vagrant",
+          "Ocelot Ardent",
+          "Übermacht Revolter"
+        ]
+      ],
+      [
+        "Luxury Autos",
+        [
+          "Annis Hardy",
+          "Benefactor LRC GT"
+        ]
+      ],
+      [
+        "HSW Test Ride",
+        [
+          "Penaud La Coureuse"
+        ]
+      ],
+      [
+        "GTA+ Free",
+        [
+          "Benefactor LRC GT",
+          "Anodized Blue Pearl Chameleon Wheel Paint",
+          "Turquoise/Red Flip Chameleon Paint",
+          "Turquoise/Red Flip Chameleon Wheel Paint",
+          "Blue Camo Yeti Bomber and Cuffed Sweats",
+          "The Red-Nosed Costume",
+          "The Nutcracker Costume",
+          "Eclipse Towers Penthouse Suite 3",
+          "All Weapons & Throwables in the Gun Van"
+        ]
+      ],
+      [
+        "GTA+ Bonuses",
+        [
+          "Agency Properties including Mods and Upgrades (50% Off)",
+          "Security Contracts (2x GTA$ and RP)",
+          "Payphone Hits (3x GTA$ and RP)",
+          "Freemode Events & Challenges (4x GTA$ and RP)"
+        ]
+      ]
+    ]
+  }
+}

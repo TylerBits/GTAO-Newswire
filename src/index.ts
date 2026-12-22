@@ -8,7 +8,7 @@ import { buildItemLinkCache } from './items';
 import { alert, deleteMessage, postMessage } from './poster';
 import { buildVehicleLinkCache, setSourcePrices } from './prices';
 import { fetchWeekly, fetchWikiSalvage, SOURCES, type Weekly } from './sources';
-import { getPosted, markPosted } from './tracker';
+import { getPosted, markPosted, savedWeekly, saveWeekly } from './tracker';
 import { deadline, weekStart } from './week';
 
 const flag = (name: string): boolean => process.env[name] === 'true';
@@ -79,7 +79,8 @@ async function main(): Promise<void> {
   }
 
   const result = await fetchWeekly(start);
-  const data = result.data;
+  if (result.data) saveWeekly(week, result.data);
+  const data = result.data ?? savedWeekly(week);
   problems.push(...result.problems);
 
   let hasValues = false;
