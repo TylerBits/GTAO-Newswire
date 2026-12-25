@@ -1,93 +1,30 @@
 {
   "week": "2026-12-24",
   "data": {
-    "prices": {
-      "BF Dune FAV": 1130500,
-      "HVY Nightshark": 749886,
-      "Maxwell Vagrant": 1228400,
-      "Ocelot Ardent": 701640,
-      "Übermacht Revolter": 1610000,
-      "Annis Hardy": 1380000,
-      "Benefactor LRC GT": 2650000,
-      "Penaud La Coureuse": 1990000,
-      "Nagasaki Shinobi": 2480500,
-      "Pegassi Tempesta": 1329000,
-      "Pfister Neon": 1500000,
-      "Schyster Deviant": 512000,
-      "Vinewood Car Club with the following vehicles available for test drive and purchase at an exclusive discount: Benefactor LRC GT (Free) Bravado Buffalo EVX": 1303638,
-      "Bravado Buffalo EVX": 1303638,
-      "Imponte Deluxo": 3464209,
-      "Pegassi Oppressor": 1652269,
-      "Pegassi Toreador": 2562078,
-      "Übermacht Sentinel XS4": 874423,
-      "Vapid Caracara 4×4": 542280
-    },
-    "prizeTask": "Place Top 4 in the LS Car Meet Series for three consecutive days.",
-    "source": "Power Up Gaming",
-    "url": "https://powerupgaming.co.uk/2026/12/23/gta-online-weekly-update-december-24-30/",
+    "source": "GTA Boss",
+    "url": "https://gtaboss.gg/gta-5-online/gta-online-weekly-updates",
     "bonuses": [
       "**5X** Pizza Deliveries",
-      "**3X** Community Series",
-      "**3X** Holiday Adversary Modes",
       "**3X** Snowball Deathmatches",
-      "**2X** Cocaine Sell Missions",
-      "**2X** Street Dealers"
+      "**3X** Holiday Adversary Modes: Entourage (Festive Remix) & Beast vs. Slasher",
+      "**3X** Community Series",
+      "**2X** Cocaine Sell Missions"
     ],
     "discounts": [
       {
-        "name": "HSW Upgrades",
-        "pct": 40
-      },
-      {
-        "name": "BF Dune FAV",
+        "name": "Ocelot Ardent",
         "pct": 30,
-        "was": 1130500,
-        "now": 791350
+        "was": 1150000,
+        "now": 805000
       },
       {
         "name": "Classique Broadway",
-        "pct": 30
-      },
-      {
-        "name": "Declasse Drift Yosemite",
-        "pct": 30
-      },
-      {
-        "name": "Declasse Tulip M-100",
-        "pct": 30
-      },
-      {
-        "name": "Grotti Turismo Classic",
-        "pct": 30
-      },
-      {
-        "name": "HVY Nightshark",
         "pct": 30,
-        "was": 749886
+        "was": 925000,
+        "now": 647500
       },
       {
         "name": "Invetero Coquette D1",
-        "pct": 30
-      },
-      {
-        "name": "Maxwell Vagrant",
-        "pct": 30,
-        "was": 1228400,
-        "now": 859880
-      },
-      {
-        "name": "Ocelot Ardent",
-        "pct": 30,
-        "was": 701640
-      },
-      {
-        "name": "Pegassi Tempesta",
-        "pct": 30,
-        "was": 1329000,
-        "now": 930300
-      },
-      {
-        "name": "Pfister Neon",
         "pct": 30,
         "was": 1500000,
         "now": 1050000
@@ -99,21 +36,79 @@
         "now": 358400
       },
       {
+        "name": "Declasse Drift Yosemite",
+        "pct": 30,
+        "was": 1308000,
+        "now": 915600
+      },
+      {
+        "name": "BF Dune FAV",
+        "pct": 30,
+        "was": 1130500,
+        "now": 791350
+      },
+      {
+        "name": "Pfister Neon",
+        "pct": 30,
+        "was": 1500000,
+        "now": 1050000
+      },
+      {
+        "name": "HVY Nightshark",
+        "pct": 30,
+        "was": 1245000,
+        "now": 871500
+      },
+      {
         "name": "Übermacht Revolter",
         "pct": 30,
-        "was": 1610000,
-        "now": 1127000
+        "was": 866000,
+        "now": 606200
+      },
+      {
+        "name": "Pegassi Tempesta",
+        "pct": 30,
+        "was": 1329000,
+        "now": 930300
       },
       {
         "name": "Vapid Trophy Truck",
-        "pct": 30
+        "pct": 30,
+        "was": 550000,
+        "now": 385000
+      },
+      {
+        "name": "Declasse Tulip M-100",
+        "pct": 30,
+        "was": 894800,
+        "now": 626360
+      },
+      {
+        "name": "Grotti Turismo Classic",
+        "pct": 30,
+        "was": 705000,
+        "now": 493500
+      },
+      {
+        "name": "Maxwell Vagrant",
+        "pct": 30,
+        "was": 1228400,
+        "now": 859880
       },
       {
         "name": "Vapid Winky",
-        "pct": 30
+        "pct": 30,
+        "was": 1100000,
+        "now": 770000
       }
     ],
     "extras": [
+      [
+        "Weekly Challenge",
+        [
+          "Win five Snowball Deathmatches to get GTA$200,000"
+        ]
+      ],
       [
         "FIB Priority File",
         [
@@ -123,22 +118,9 @@
       [
         "Salvage Yard",
         [
-          "Grotti Cheetah Classic",
+          "Vapid Clique",
           "Karin Hotring Everon",
-          "Vapid Clique"
-        ]
-      ],
-      [
-        "Weekly Challenge",
-        [
-          "Win five Snowball Deathmatches and receive GTA$200,000"
-        ]
-      ],
-      [
-        "Gun Van",
-        [
-          "Widowmaker 50% off",
-          "GTA+ free: Candy Cane, Firework Launcher and Snowball Launcher, El Strickler, Molotovs, Railgun, Sticky Bombs, Stun Gun, Tear Gas, Unholy Hellbringer, and Up-n-Atomizer"
+          "Grotti Cheetah Classic"
         ]
       ],
       [
@@ -156,11 +138,11 @@
       [
         "Premium Deluxe Motorsport",
         [
-          "BF Dune FAV",
           "HVY Nightshark",
-          "Maxwell Vagrant",
+          "BF Dune FAV",
           "Ocelot Ardent",
-          "Übermacht Revolter"
+          "Übermacht Revolter",
+          "Maxwell Vagrant"
         ]
       ],
       [
@@ -179,26 +161,65 @@
       [
         "GTA+ Free",
         [
-          "Benefactor LRC GT",
-          "Anodized Blue Pearl Chameleon Wheel Paint",
-          "Turquoise/Red Flip Chameleon Paint",
-          "Turquoise/Red Flip Chameleon Wheel Paint",
-          "Blue Camo Yeti Bomber and Cuffed Sweats",
+          "LRC GT",
+          "Kuruma (Armored)",
+          "Eclipse Towers Penthouse Suite 3",
+          "Turquoise/Red Flip Chameleon Paints & Anodized Blue Pearl Chameleon Wheel Paint",
+          "Blue Camo Yeti Bomber & Cuffed Sweats",
           "The Red-Nosed Costume",
           "The Nutcracker Costume",
-          "Eclipse Towers Penthouse Suite 3",
-          "All Weapons & Throwables in the Gun Van"
+          "Weapons in the Gun Van"
         ]
       ],
       [
         "GTA+ Bonuses",
         [
-          "Agency Properties including Mods and Upgrades (50% Off)",
-          "Security Contracts (2x GTA$ and RP)",
-          "Payphone Hits (3x GTA$ and RP)",
-          "Freemode Events & Challenges (4x GTA$ and RP)"
+          "Agency (50% off)",
+          "Security Contracts (2X GTA$ & RP)",
+          "Payphone Hits (3X GTA$ & RP)",
+          "Freemode Challenges & Events (4X GTA$ & RP)"
         ]
       ]
+    ],
+    "salvage": [
+      {
+        "name": "Vapid Clique",
+        "robbery": "The Podium Robbery",
+        "claimable": true
+      },
+      {
+        "name": "Karin Hotring Everon",
+        "robbery": "The Duggan Robbery",
+        "claimable": false
+      },
+      {
+        "name": "Grotti Cheetah Classic",
+        "robbery": "The Gangbanger Robbery",
+        "claimable": false
+      }
+    ],
+    "prices": {
+      "Maibatsu MonstroCiti": 1485000,
+      "Nagasaki Shinobi": 2480500,
+      "Übermacht SC1": 761800,
+      "Vapid Clique": 909000,
+      "Karin Hotring Everon": 947000,
+      "Grotti Cheetah Classic": 865000,
+      "Pegassi Tempesta": 1329000,
+      "Pfister Neon": 1500000,
+      "Schyster Deviant": 512000,
+      "Penaud La Coureuse": 1990000,
+      "Annis Hardy": 1380000,
+      "Benefactor LRC GT": 2650000,
+      "HVY Nightshark": 1245000,
+      "BF Dune FAV": 1130500,
+      "Ocelot Ardent": 1150000,
+      "Übermacht Revolter": 866000,
+      "Maxwell Vagrant": 1228400
+    },
+    "prizeTask": "Place Top 4 in the LS Car Meet Series for three days in a row",
+    "removed": [
+      "Vapid Clique"
     ]
   }
 }
